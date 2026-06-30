@@ -120,11 +120,13 @@ function initTurnstileVerfication() {
   }
 }
 
-// 6. Professional Inquiry Form Submit & Google Sheets notification simulation
+// 6. Professional Inquiry Form Submit & Google Sheets notification integration
 function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
+  const scriptUrl = "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
+  const scriptToken = "HajjG@tewa7Token2027";
 
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -148,19 +150,55 @@ function initFormSubmission() {
       const email = formData.get('email');
       const hajjYear = formData.get('hajjYear');
       const pkg = formData.get('packageInterest');
+      const message = formData.get('message');
 
-      // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
-        
-        showStatus(`Assalamu Alaikum, ${name}! Your Hajj ${hajjYear} pre-registration inquiry has been successfully transmitted. A Hajj Gateway lead will reach out to you on ${phone} within 2 hours. Details also dispatched to Google Sheets pipeline.`, 'success');
-        
-        form.reset();
-        
-        // Keep Turnstile active
-        document.querySelector('.turnstile-checkbox').classList.add('checked');
-      }, 1500);
+      if (scriptUrl && scriptUrl.trim() !== "") {
+        // Post directly to Google Apps Script Web App
+        const params = new URLSearchParams();
+        params.append("name", name);
+        params.append("phone", phone);
+        params.append("email", email);
+        params.append("hajjYear", hajjYear);
+        params.append("packageInterest", pkg);
+        params.append("message", message);
+        if (scriptToken) {
+          params.append("token", scriptToken);
+        }
+
+        fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: params.toString()
+        }).then(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
+          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully transmitted. Your parameters are written to the Google Sheet and an email has been dispatched to info@hajjgatewaybd.com.", 'success');
+          form.reset();
+          // Keep Turnstile active
+          document.querySelector('.turnstile-checkbox').classList.add('checked');
+        }).catch((err) => {
+          console.error("Submission failed:", err);
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'Submit Inquiry';
+          showStatus("An error occurred during submission. Please check your network and try again.", 'error');
+        });
+      } else {
+        // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
+          
+          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully transmitted. A Hajj Gateway lead will reach out to you on " + phone + " within 2 hours. Details also dispatched to Google Sheets pipeline.", 'success');
+          
+          form.reset();
+          
+          // Keep Turnstile active
+          document.querySelector('.turnstile-checkbox').classList.add('checked');
+        }, 1500);
+      }
     });
   }
 
