@@ -135,7 +135,7 @@ function initFormSubmission() {
       // Check Turnstile check
       const turnstileChecked = document.querySelector('.turnstile-checkbox').classList.contains('checked');
       if (!turnstileChecked) {
-        showStatus('Please confirm you are human using the Cloudflare Turnstile verification check.', 'error');
+        showStatus('Please tick the verification checkbox.', 'error');
         return;
       }
 
