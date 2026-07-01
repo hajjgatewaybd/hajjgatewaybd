@@ -1569,18 +1569,90 @@ section {
     background-color: var(--color-navy-dark);
     flex-direction: column;
     padding: 2rem;
-    gap: 1.5rem;
-    border-bottom: 2px solid var(--color-gold-bright);
+    gap: 1.25rem;
+    border-bottom: 3px solid var(--color-gold-bright);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-10px);
     transition: var(--transition-normal);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
   }
   
   .nav-menu.active {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);
+  }
+
+  /* Ensure links inside mobile menu have perfect contrast and beautiful gold active state */
+  .nav-menu .nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 1.05rem;
+    font-weight: 500;
+    width: 100%;
+    text-align: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    transition: var(--transition-fast);
+  }
+
+  .nav-menu .nav-link:hover, 
+  .nav-menu .nav-link.active {
+    color: var(--color-gold-bright) !important;
+    text-shadow: 0 0 10px rgba(229, 193, 88, 0.2);
+  }
+
+  .nav-menu .nav-link::after {
+    display: none; /* Hide desktop underline slide */
+  }
+
+  /* Style mobile language switcher */
+  .nav-menu .lang-switcher {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 0.25rem 0;
+  }
+
+  .nav-menu .lang-btn {
+    color: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: transparent !important;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .nav-menu .lang-dropdown {
+    background-color: var(--color-navy-light) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) translateY(10px) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important;
+  }
+
+  .nav-menu .lang-switcher:hover .lang-dropdown {
+    transform: translateX(-50%) translateY(0) !important;
+  }
+
+  .nav-menu .lang-option {
+    color: var(--color-white) !important;
+  }
+
+  .nav-menu .lang-option:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .nav-menu .lang-option-disabled {
+    color: rgba(255, 255, 255, 0.4) !important;
+  }
+
+  /* Style CTA button inside mobile menu */
+  .nav-menu .nav-cta {
+    width: 100%;
+    text-align: center;
+    margin-top: 0.5rem;
+    padding: 0.8rem 1.5rem;
   }
   
   .pre-reg-banner {
