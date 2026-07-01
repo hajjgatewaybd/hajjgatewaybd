@@ -10,6 +10,73 @@
   --color-accent: var(--color-gold-bright);
   --color-text-dark: #1f242e;
   --color-text-light: #64748b;
+
+  /* Button Role Customizations */
+  --btn-topNavPreReg-bg: #e5c158;
+  --btn-topNavPreReg-hover: #c5a03d;
+  --btn-topNavPreReg-text: #0c1033;
+  --btn-topNavPreReg-border: none;
+
+  --btn-heroPrimary-bg: #e5c158;
+  --btn-heroPrimary-hover: #c5a03d;
+  --btn-heroPrimary-text: #0c1033;
+  --btn-heroPrimary-border: none;
+
+  --btn-heroSecondary-bg: transparent;
+  --btn-heroSecondary-hover: rgba(12, 16, 51, 0.05);
+  --btn-heroSecondary-text: #0c1033;
+  --btn-heroSecondary-border: 1px solid rgba(12, 16, 51, 0.2);
+
+  --btn-preReg-bg: #e5c158;
+  --btn-preReg-hover: #c5a03d;
+  --btn-preReg-text: #0c1033;
+  --btn-preReg-border: none;
+
+  --btn-standardPkg-bg: #0c1033;
+  --btn-standardPkg-hover: #181f5a;
+  --btn-standardPkg-text: #ffffff;
+  --btn-standardPkg-border: none;
+
+  --btn-premiumPkg-bg: #e5c158;
+  --btn-premiumPkg-hover: #c5a03d;
+  --btn-premiumPkg-text: #0c1033;
+  --btn-premiumPkg-border: none;
+
+  --btn-postponedCall-bg: #0c1033;
+  --btn-postponedCall-hover: #181f5a;
+  --btn-postponedCall-text: #ffffff;
+  --btn-postponedCall-border: none;
+
+  --btn-postponedWhatsapp-bg: #10b981;
+  --btn-postponedWhatsapp-hover: #059669;
+  --btn-postponedWhatsapp-text: #ffffff;
+  --btn-postponedWhatsapp-border: none;
+
+  --btn-contactSubmit-bg: #e5c158;
+  --btn-contactSubmit-hover: #c5a03d;
+  --btn-contactSubmit-text: #0c1033;
+  --btn-contactSubmit-border: none;
+
+  /* Card Role Customizations */
+  --card-whyUs-bg: #ffffff;
+  --card-whyUs-text: #1e2229;
+  --card-whyUs-border: 1px solid rgba(30, 34, 41, 0.05);
+
+  --card-preRegCard-bg: #ffffff;
+  --card-preRegCard-text: #1e2229;
+  --card-preRegCard-border: 1px solid rgba(30, 34, 41, 0.05);
+
+  --card-standardPkgCard-bg: #ffffff;
+  --card-standardPkgCard-text: #1e2229;
+  --card-standardPkgCard-border: 1px solid rgba(30, 34, 41, 0.05);
+
+  --card-premiumPkgCard-bg: #0c1033;
+  --card-premiumPkgCard-text: #ffffff;
+  --card-premiumPkgCard-border: 2px solid #e5c158;
+
+  --card-contactFormCard-bg: #fbfaf6;
+  --card-contactFormCard-text: #1e2229;
+  --card-contactFormCard-border: 1px solid rgba(30, 34, 41, 0.05);
   
   /* Fonts */
   --font-sans: "Inter", sans-serif;
@@ -179,6 +246,97 @@ section {
 
 .btn-whatsapp:hover {
   background-color: #128C7E;
+  transform: translateY(-2px);
+}
+
+/* Dynamic customizable buttons mapping to CSS variables */
+.btn-topNavPreReg {
+  background-color: var(--btn-topNavPreReg-bg);
+  color: var(--btn-topNavPreReg-text);
+  border: var(--btn-topNavPreReg-border);
+}
+.btn-topNavPreReg:hover {
+  background-color: var(--btn-topNavPreReg-hover);
+  transform: translateY(-2px);
+}
+
+.btn-heroPrimary {
+  background-color: var(--btn-heroPrimary-bg);
+  color: var(--btn-heroPrimary-text);
+  border: var(--btn-heroPrimary-border);
+}
+.btn-heroPrimary:hover {
+  background-color: var(--btn-heroPrimary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-heroSecondary {
+  background-color: var(--btn-heroSecondary-bg);
+  color: var(--btn-heroSecondary-text);
+  border: var(--btn-heroSecondary-border);
+}
+.btn-heroSecondary:hover {
+  background-color: var(--btn-heroSecondary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-preReg {
+  background-color: var(--btn-preReg-bg);
+  color: var(--btn-preReg-text);
+  border: var(--btn-preReg-border);
+}
+.btn-preReg:hover {
+  background-color: var(--btn-preReg-hover);
+  transform: translateY(-2px);
+}
+
+.btn-standardPkg {
+  background-color: var(--btn-standardPkg-bg);
+  color: var(--btn-standardPkg-text);
+  border: var(--btn-standardPkg-border);
+}
+.btn-standardPkg:hover {
+  background-color: var(--btn-standardPkg-hover);
+  transform: translateY(-2px);
+}
+
+.btn-premiumPkg {
+  background-color: var(--btn-premiumPkg-bg);
+  color: var(--btn-premiumPkg-text);
+  border: var(--btn-premiumPkg-border);
+}
+.btn-premiumPkg:hover {
+  background-color: var(--btn-premiumPkg-hover);
+  transform: translateY(-2px);
+}
+
+.btn-postponedCall {
+  background-color: var(--btn-postponedCall-bg);
+  color: var(--btn-postponedCall-text);
+  border: var(--btn-postponedCall-border);
+}
+.btn-postponedCall:hover {
+  background-color: var(--btn-postponedCall-hover);
+  transform: translateY(-2px);
+}
+
+.btn-postponedWhatsapp {
+  background-color: var(--btn-postponedWhatsapp-bg);
+  color: var(--btn-postponedWhatsapp-text);
+  border: var(--btn-postponedWhatsapp-border);
+}
+.btn-postponedWhatsapp:hover {
+  background-color: var(--btn-postponedWhatsapp-hover);
+  transform: translateY(-2px);
+}
+
+.btn-contactSubmit {
+  background-color: var(--btn-contactSubmit-bg);
+  color: var(--btn-contactSubmit-text);
+  border: var(--btn-contactSubmit-border);
+}
+.btn-contactSubmit:hover {
+  background-color: var(--btn-contactSubmit-hover);
   transform: translateY(-2px);
 }
 
@@ -581,6 +739,38 @@ section {
   transform: translateY(-5px);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
   border-color: rgba(229, 193, 88, 0.25);
+}
+
+/* Custom Card Roles mappings to CSS variables */
+.card-whyUs {
+  background-color: var(--card-whyUs-bg) !important;
+  color: var(--card-whyUs-text) !important;
+  border: var(--card-whyUs-border) !important;
+}
+
+.card-preRegCard {
+  background-color: var(--card-preRegCard-bg) !important;
+  color: var(--card-preRegCard-text) !important;
+  border: var(--card-preRegCard-border) !important;
+  border-left: 4px solid var(--color-gold-bright) !important;
+}
+
+.card-standardPkgCard {
+  background-color: var(--card-standardPkgCard-bg) !important;
+  color: var(--card-standardPkgCard-text) !important;
+  border: var(--card-standardPkgCard-border) !important;
+}
+
+.card-premiumPkgCard {
+  background-color: var(--card-premiumPkgCard-bg) !important;
+  color: var(--card-premiumPkgCard-text) !important;
+  border: var(--card-premiumPkgCard-border) !important;
+}
+
+.card-contactFormCard {
+  background-color: var(--card-contactFormCard-bg) !important;
+  color: var(--card-contactFormCard-text) !important;
+  border: var(--card-contactFormCard-border) !important;
 }
 
 .feature-icon-wrapper {
