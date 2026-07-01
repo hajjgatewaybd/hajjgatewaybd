@@ -175,7 +175,7 @@ function initFormSubmission() {
         }).then(() => {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
-          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully transmitted. Your parameters are written to the Google Sheet and an email has been dispatched to info@hajjgatewaybd.com.", 'success');
+          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully submitted. A Hajj Gateway representative will reach out to you soon.", 'success');
           form.reset();
           // Keep Turnstile active
           document.querySelector('.turnstile-checkbox').classList.add('checked');
@@ -191,7 +191,7 @@ function initFormSubmission() {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
           
-          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully transmitted. A Hajj Gateway lead will reach out to you on " + phone + " within 2 hours. Details also dispatched to Google Sheets pipeline.", 'success');
+          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully submitted. A Hajj Gateway representative will reach out to you soon.", 'success');
           
           form.reset();
           
