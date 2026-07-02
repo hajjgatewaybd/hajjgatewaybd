@@ -1330,9 +1330,17 @@ section {
   justify-content: center;
 }
 
+.turnstile-checkbox i {
+  display: none !important;
+}
+
 .turnstile-checkbox.checked {
   background-color: #10b981;
   border-color: #10b981;
+}
+
+.turnstile-checkbox.checked i {
+  display: block !important;
 }
 
 @keyframes turnstileSpin {
