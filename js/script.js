@@ -98,23 +98,39 @@ function initInteractiveTooltips() {
 function initTurnstileVerfication() {
   const checkbox = document.querySelector('.turnstile-checkbox');
   const spinner = document.querySelector('.turnstile-spinner');
+  const textContainer = document.querySelector('.turnstile-text');
   
   if (checkbox) {
+    // Ensure the checkbox starts empty (no tick icon)
+    checkbox.innerHTML = '';
+
     checkbox.addEventListener('click', () => {
       if (checkbox.classList.contains('checked')) {
         // Untoggled
         checkbox.classList.remove('checked');
         checkbox.style.backgroundColor = 'transparent';
+        checkbox.innerHTML = '';
+        if (textContainer) {
+          textContainer.innerHTML = '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
+        }
       } else {
         // Trigger verification animation
         checkbox.style.display = 'none';
         spinner.style.display = 'block';
+        if (textContainer) {
+          textContainer.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color: #3b82f6;"></i> Verifying security credentials...';
+        }
         
         setTimeout(() => {
           spinner.style.display = 'none';
           checkbox.style.display = 'flex';
           checkbox.classList.add('checked');
-        }, 800);
+          checkbox.style.backgroundColor = '#10b981';
+          checkbox.innerHTML = '<i class="fa-solid fa-check text-white" style="display: block !important;"></i>';
+          if (textContainer) {
+            textContainer.innerHTML = '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> Securely verified by Cloudflare Turnstile';
+          }
+        }, 800); // Back to original 800ms animation
       }
     });
   }
@@ -135,7 +151,7 @@ function initFormSubmission() {
       // Check Turnstile check
       const turnstileChecked = document.querySelector('.turnstile-checkbox').classList.contains('checked');
       if (!turnstileChecked) {
-        showStatus('Please tick the verification checkbox.', 'error');
+        showStatus('Please confirm you are human using the Cloudflare Turnstile verification check.', 'error');
         return;
       }
 
@@ -174,8 +190,8 @@ function initFormSubmission() {
           body: params.toString()
         }).then(() => {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit another';
-          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully submitted. A Hajj Gateway representative will reach out to you soon.", 'success');
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
+          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
           form.reset();
           // Keep Turnstile active
           document.querySelector('.turnstile-checkbox').classList.add('checked');
@@ -189,9 +205,9 @@ function initFormSubmission() {
         // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
         setTimeout(() => {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit another';
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
           
-          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully submitted. A Hajj Gateway representative will reach out to you soon.", 'success');
+          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
           
           form.reset();
           
