@@ -1058,6 +1058,16 @@ section {
   transition: var(--transition-fast);
 }
 
+.info-item:has(.fa-whatsapp-square) .info-icon,
+.info-item:has(.fa-whatsapp) .info-icon {
+    background-color: rgba(37, 211, 102, 0.12);
+}
+
+.info-item:has(.fa-whatsapp-square) .info-icon i,
+.info-item:has(.fa-whatsapp) .info-icon i {
+    color: #25D366;
+}
+
 .info-item:hover {
   transform: translateX(5px);
 }
