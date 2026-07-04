@@ -141,9 +141,8 @@ function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
-  const scriptUrl = "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
-  const scriptToken = "HajjG@tewa7Token2027";
-
+  const workerUrl = "https://hajj-contact-api.tight-queen-8a24.workers.dev/";
+  
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -168,39 +167,64 @@ function initFormSubmission() {
       const pkg = formData.get('packageInterest');
       const message = formData.get('message');
 
-      if (scriptUrl && scriptUrl.trim() !== "") {
-        // Post directly to Google Apps Script Web App
-        const params = new URLSearchParams();
-        params.append("name", name);
-        params.append("phone", phone);
-        params.append("email", email);
-        params.append("hajjYear", hajjYear);
-        params.append("packageInterest", pkg);
-        params.append("message", message);
-        if (scriptToken) {
-          params.append("token", scriptToken);
+      // Send to Cloudflare Worker
+      const payload = {
+        name,
+        phone,
+        email,
+        hajjYear,
+        packageInterest: pkg,
+        message
+      };
+      
+      fetch(workerUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(async (response) => {
+      
+        if (!response.ok) {
+          throw new Error("Submission failed");
         }
-
-        fetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: params.toString()
-        }).then(() => {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
-          showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
-          form.reset();
-          // Keep Turnstile active
-          document.querySelector('.turnstile-checkbox').classList.add('checked');
-        }).catch((err) => {
-          console.error("Submission failed:", err);
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = 'Submit Inquiry';
-          showStatus("An error occurred during submission. Please check your network and try again.", 'error');
-        });
+      
+        const result = await response.json();
+      
+        if (!result.success) {
+          throw new Error("Submission failed");
+        }
+      
+        submitBtn.disabled = false;
+        submitBtn.innerHTML =
+          '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
+      
+        showStatus(
+          "Assalamu Alaikum, " +
+            name +
+            "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.",
+          "success"
+        );
+      
+        form.reset();
+      
+        document.querySelector(".turnstile-checkbox").classList.add("checked");
+      
+      })
+      .catch((err) => {
+      
+        console.error(err);
+      
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = "Submit Inquiry";
+      
+        showStatus(
+          "An error occurred during submission. Please try again.",
+          "error"
+        );
+      
+      });
       } else {
         // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
         setTimeout(() => {
