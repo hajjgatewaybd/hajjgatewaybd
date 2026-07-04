@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
+  <script type="module" src="/@vite/client"></script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 
   <!-- Browser Tab Icon -->
   <link rel="icon" type="image/png" href="src/assets/images/icon.png">
   
   <!-- SEO Meta Tags -->
-  <title>Hajj Gateway | Worship. Sunnah. Comfort.</title>
+  <title>About Us | Hajj Gateway | Worship. Sunnah. Comfort.</title>
   <meta name="description" content="A spiritually enriching Hajj journey guided by authentic Sunnah, knowledge, care, and comfort. Pre-registration is now open for Hajj 2027....">
   <meta name="keywords" content="Hajj Gateway, Hajj Bangladesh, Hajj 2027 Pre-registration, Hajj Gateway Bangladesh, Sunnah Hajj, Dhaka Fakirerpool Hajj, Premium Hajj Packages">
   <meta name="author" content="Hajj Gateway">
@@ -28,16 +30,20 @@
   <!-- Canonical Link -->
   <link rel="canonical" href="https://hajjgatewaybd.com/">
 
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+
 
   <!-- FontAwesome for Icons (or similar light SVG injection) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
+
 
   <!-- Structured Data (JSON-LD Organization Schema) -->
   <script type="application/ld+json">
@@ -61,35 +67,39 @@
     "priceRange": "$$$"
   }
   </script>
-</head>
+<script src="/_aistudio-iframe.js"></script><style id="dynamic-theme-overrides">
+  :root {
+    --color-navy-dark: #0c1033 !important;
+    --color-navy-light: #181f5a !important;
+    --color-gold-bright: #e5c158 !important;
+    --color-gold-dark: #c5a03d !important;
+    --color-cream: #fbfaf6 !important;
+  }
+    </style></head>
 <body>
+
 
   <!-- Navigation Bar -->
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="#" class="nav-logo">
         
-        <img 
-          src="src/assets/images/logo.png" 
-          alt="Hajj Gateway" 
-          class="logo-img" 
-          style="height: 72px; width: auto; object-fit: contain;"
-          onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';"
-        />
+        <img src="src/assets/images/logo.png" alt="Hajj Gateway" class="logo-img" style="height: 72px; width: auto; object-fit: contain;" onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';">
         
         <div class="logo-icon" id="header-logo-fallback" style="display: none;">
           <!-- Simplified Vector Icon Representing Dome/Gate -->
           <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"/>
-            <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"/>
-            <circle cx="50" cy="52" r="5" fill="currentColor"/>
+            <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"></path>
+            <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"></path>
+            <circle cx="50" cy="52" r="5" fill="currentColor"></circle>
           </svg>
         </div>
         <div class="logo-text">
-          <span class="brand-name">Hajj Gateway</span>
-          <span class="brand-sub">Worship. Sunnah. Comfort.</span>
+          <span class="brand-name" data-custom-key="brandName">Hajj Gateway</span>
+          <span class="brand-sub" data-custom-key="brandSlogan">Worship. Sunnah. Comfort.</span>
         </div>
       </a>
+
 
       <!-- Hamburger Menu for Mobile -->
       <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
@@ -97,6 +107,7 @@
         <span></span>
         <span></span>
       </button>
+
 
       <!-- Navigation Links -->
       <ul class="nav-menu" id="nav-menu">
@@ -118,6 +129,7 @@
       </ul>
     </div>
   </nav>
+
 
   <!-- Hero Section -->
   <header class="hero-section">
@@ -155,6 +167,7 @@
     </div>
   </header>
 
+
   <!-- Pre-Registration Alert Banner (Floating dynamic accent) -->
   <section class="banner-section">
     <div class="container">
@@ -162,19 +175,21 @@
         <div class="banner-text">
           <i class="fa-solid fa-shield-halved banner-icon" style="color: var(--color-gold-dark);"></i>
           <div>
-            <strong style="display: block; margin-bottom: 2px;">Hajj 2027 Pre-Registration Deadline: 26 September 2026</strong>
+            <strong style="display: block; margin-bottom: 2px;">Hajj 2027 Pre-Registration Deadline: <span data-custom-key="deadline">26 September 2026</span></strong>
             <span style="font-size: 13px; opacity: 0.9; display: block; white-space: pre-line;">Pre-registration applications will be accepted on a first come first serve basis until annual quota is filled up.
+
 
 Requirements:
 - National ID (NID) or Passport
 - Active mobile number
-- BDT 30,000 as govt. fee</span>
+- <span data-custom-key="govtFee">BDT 30,000</span> as govt. fee</span>
           </div>
         </div>
         <a href="#contact" class="btn btn-preReg text-sm" style="white-space: nowrap;">Secure Pre-Reg Slot</a>
       </div>
     </div>
   </section>
+
 
   <!-- Why Choose Us Section -->
   <section id="about" class="why-choose-section">
@@ -185,6 +200,7 @@ Requirements:
         <div class="header-divider"></div>
         <p class="section-subtitle">We prioritize spirituality, comfort, and authentic guidance at every step of your journey.</p>
       </div>
+
 
       <div class="features-grid">
         
@@ -200,7 +216,7 @@ Requirements:
           <div class="feature-icon-wrapper">
             <i class="fa-solid fa-users"></i>
           </div>
-          <h3 class="feature-card-title">Trusted Guidance & Support</h3>
+          <h3 class="feature-card-title">Trusted Guidance &amp; Support</h3>
           <p class="feature-card-desc">Personally led by trusted Islamic guides and supported by a dedicated team throughout your pilgrimage.</p>
         </div>
         
@@ -208,7 +224,7 @@ Requirements:
           <div class="feature-icon-wrapper">
             <i class="fa-solid fa-hands-holding-child"></i>
           </div>
-          <h3 class="feature-card-title">Personalized Care & Attention</h3>
+          <h3 class="feature-card-title">Personalized Care &amp; Attention</h3>
           <p class="feature-card-desc">We limit our group sizes to ensure every individual pilgrim receives personalized, warm attention and practical help.</p>
         </div>
         
@@ -216,7 +232,7 @@ Requirements:
           <div class="feature-icon-wrapper">
             <i class="fa-solid fa-hotel"></i>
           </div>
-          <h3 class="feature-card-title">Comfortable Stay & Transport</h3>
+          <h3 class="feature-card-title">Comfortable Stay &amp; Transport</h3>
           <p class="feature-card-desc">Carefully selected accommodations closer to the Haram in Makkah and Madinah with modern, reliable transportation.</p>
         </div>
         
@@ -224,7 +240,7 @@ Requirements:
           <div class="feature-icon-wrapper">
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
-          <h3 class="feature-card-title">Pre-Hajj Training & Workshops</h3>
+          <h3 class="feature-card-title">Pre-Hajj Training &amp; Workshops</h3>
           <p class="feature-card-desc">Comprehensive multi-session preparation training classes, workshops and resources before departure.</p>
         </div>
         
@@ -249,6 +265,7 @@ Requirements:
         <p class="section-subtitle">Select the group arrangement that best fits your requirements. Both packages include full guidance and support.</p>
       </div>
 
+
       <div class="packages-grid">
         <!-- Standard Package Card -->
         <div class="package-card card-standardPkgCard">
@@ -264,11 +281,11 @@ Requirements:
           <div class="package-features-title">Package Inclusions:</div>
           <ul class="package-features-list">
             
-              <li><i class="fa-solid fa-check text-accent"></i> Pre-Hajj orientation & physical guide books</li>
+              <li><i class="fa-solid fa-check text-accent"></i> Pre-Hajj orientation &amp; physical guide books</li>
             
-              <li><i class="fa-solid fa-check text-accent"></i> Standard high-quality hotel stay in Makkah & Madinah (500 - 700 meter)</li>
+              <li><i class="fa-solid fa-check text-accent"></i> Standard high-quality hotel stay in Makkah &amp; Madinah (500 - 700 meter)</li>
             
-              <li><i class="fa-solid fa-check text-accent"></i> Authentic guided Hajj rituals & daily lectures</li>
+              <li><i class="fa-solid fa-check text-accent"></i> Authentic guided Hajj rituals &amp; daily lectures</li>
             
               <li><i class="fa-solid fa-check text-accent"></i> Full board buffet local catering</li>
             
@@ -284,6 +301,7 @@ Requirements:
           </div>
         </div>
 
+
         <!-- Premium Package Card -->
         <div class="package-card premium-card card-premiumPkgCard">
           <div class="package-badge badge-gold"><i class="fa-solid fa-crown"></i> RECOMMENDED</div>
@@ -298,11 +316,11 @@ Requirements:
           <div class="package-features-title text-white">Premium Package Inclusions:</div>
           <ul class="package-features-list text-gray-300">
             
-              <li><i class="fa-solid fa-star text-accent"></i> Pre-Hajj orientation & physical guide books</li>
+              <li><i class="fa-solid fa-star text-accent"></i> Pre-Hajj orientation &amp; physical guide books</li>
             
-              <li><i class="fa-solid fa-star text-accent"></i> Premium high-quality hotel stay in Makkah & Madinah (400 - 500 meter)</li>
+              <li><i class="fa-solid fa-star text-accent"></i> Premium high-quality hotel stay in Makkah &amp; Madinah (400 - 500 meter)</li>
             
-              <li><i class="fa-solid fa-star text-accent"></i> Authentic guided Hajj rituals & daily lectures</li>
+              <li><i class="fa-solid fa-star text-accent"></i> Authentic guided Hajj rituals &amp; daily lectures</li>
             
               <li><i class="fa-solid fa-star text-accent"></i> Full board premium buffet catering</li>
             
@@ -321,6 +339,7 @@ Requirements:
     </div>
   </section>
 
+
   <!-- CTA Hub Section -->
   <section class="cta-hub-section">
     <div class="cta-hub-bg-overlay"></div>
@@ -336,6 +355,7 @@ Requirements:
     </div>
   </section>
 
+
   <!-- Contact & Location Section -->
   <section id="contact" class="contact-section">
     <div class="container">
@@ -345,6 +365,7 @@ Requirements:
         <div class="header-divider"></div>
         <p class="section-subtitle">Have questions about Hajj 2027 pre-registration or package customizability? Our friendly team in Dhaka is here to help.</p>
       </div>
+
 
       <div class="contact-grid">
         <!-- Contact Information Block -->
@@ -357,42 +378,47 @@ Requirements:
               <div class="info-icon"><i class="fa-solid fa-map-location-dot"></i></div>
               <div class="info-text">
                 <span class="info-label">Dhaka Head Office Address:</span>
-                <span class="info-value font-semibold text-white">169 (Level 2) Fakirerpool, Dhaka 1000</span>
+                <span class="info-value font-semibold text-white" data-custom-key="address">169 (Level 2) Fakirerpool, Dhaka 1000</span>
               </div>
             </div>
+
 
             <div class="info-item" data-tooltip="Click to call our hotline directly from your phone">
               <div class="info-icon"><i class="fa-solid fa-phone-volume"></i></div>
               <div class="info-text">
                 <span class="info-label">Direct Office Hotlines:</span>
-                <span class="info-value"><a href="tel:01710471385">01710471385</a></span>
+                <span class="info-value"><a href="tel:01710471385" data-custom-key="phone-link">01710471385</a></span>
               </div>
             </div>
+
 
             <div class="info-item" data-tooltip="Message us for quick replies and document submission">
               <div class="info-icon"><i class="fa-brands fa-whatsapp-square"></i></div>
               <div class="info-text">
                 <span class="info-label">Official WhatsApp Helpline:</span>
-                <span class="info-value"><a href="https://wa.me/8801710471385" target="_blank" rel="noopener noreferrer">01710471385</a></span>
+                <span class="info-value"><a href="https://wa.me/8801710471385" target="_blank" rel="noopener noreferrer" data-custom-key="whatsapp-link">01710471385</a></span>
               </div>
             </div>
+
 
             <div class="info-item" data-tooltip="Official inquiries regarding group agreements">
               <div class="info-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
               <div class="info-text">
                 <span class="info-label">Official Email Inquiries:</span>
-                <span class="info-value"><a href="mailto:info@hajjgatewaybd.com">info@hajjgatewaybd.com</a></span>
+                <span class="info-value"><a href="mailto:info@hajjgatewaybd.com" data-custom-key="email-link">info@hajjgatewaybd.com</a></span>
               </div>
             </div>
+
 
             <div class="info-item" data-tooltip="Our government issued permit for peace of mind">
               <div class="info-icon"><i class="fa-solid fa-passport"></i></div>
               <div class="info-text">
                 <span class="info-label">Licensing Association:</span>
-                <span class="info-value">Working in association with licensed partner (Govt. License No. 0502)</span>
+                <span class="info-value">Working in association with licensed partner (<span data-custom-key="licenseNo">Govt. License No. 0502</span>)</span>
               </div>
             </div>
           </div>
+
 
           <div class="social-block">
             <span>Connect on Social Networks:</span>
@@ -401,18 +427,20 @@ Requirements:
             </div>
           </div>
 
+
           <!-- Google Map Mock / Interactive Map Widget -->
           <div class="map-widget-container">
             <div class="map-overlay">
               <i class="fa-solid fa-map-pin map-pin-icon pulse-subtle"></i>
               <h4>Interactive Location Map</h4>
               <p>169 Fakirerpool Water Tank Circle, Dhaka 1000</p>
-              <a href="https://www.google.com/maps/place/23%C2%B043'56.5%22N+90%C2%B024'56.0%22E/@23.7323498,90.4152443,20z/data=!4m4!3m3!8m2!3d23.7323498!4d90.4155662?entry=ttu&g_ep=EgoyMDI2MDYyOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-accent">Open Google Maps</a>
+              <a href="https://www.google.com/maps/place/23%C2%B043'56.5%22N+90%C2%B024'56.0%22E/@23.7323498,90.4152443,20z/data=!4m4!3m3!8m2!3d23.7323498!4d90.4155662?entry=ttu&amp;g_ep=EgoyMDI2MDYyOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-accent">Open Google Maps</a>
             </div>
             <!-- Custom Styled Google Map Placeholder -->
             <div class="map-placeholder"></div>
           </div>
         </div>
+
 
         <!-- Professional Contact & Inquire Form -->
         <div class="contact-form-block card-contactFormCard">
@@ -426,27 +454,30 @@ Requirements:
               <label for="form-name">Full Pilgrim Name (as in NID/Passport) <span class="req">*</span></label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-user input-icon"></i>
-                <input type="text" id="form-name" name="name" placeholder="E.g., Abdullah" required>
+                <input type="text" id="form-name" name="name" placeholder="E.g., Abdullah" required="">
               </div>
             </div>
+
 
             <div class="form-grid">
               <div class="form-group">
                 <label for="form-phone">Mobile Phone Number <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-mobile-screen input-icon"></i>
-                  <input type="tel" id="form-phone" name="phone" placeholder="E.g., 017XXXXXXXX" required>
+                  <input type="tel" id="form-phone" name="phone" placeholder="E.g., 017XXXXXXXX" required="">
                 </div>
               </div>
+
 
               <div class="form-group">
                 <label for="form-email">Email Address <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-envelope input-icon"></i>
-                  <input type="email" id="form-email" name="email" placeholder="E.g., name@example.com" required>
+                  <input type="email" id="form-email" name="email" placeholder="E.g., name@example.com" required="">
                 </div>
               </div>
             </div>
+
 
             <div class="form-grid">
               <div class="form-group">
@@ -454,12 +485,13 @@ Requirements:
                 <div class="input-wrapper">
                   <i class="fa-solid fa-calendar-check input-icon"></i>
                   <select id="form-year" name="hajjYear">
-                    <option value="2027" selected>Hajj 2027 (Pre-Registration Open)</option>
+                    <option value="2027" selected="">Hajj 2027 (Pre-Registration Open)</option>
                     <option value="2028">Hajj 2028 (Advance Booking)</option>
                     <option value="2029">Hajj 2029 (Long-Term Plan)</option>
                   </select>
                 </div>
               </div>
+
 
               <div class="form-group">
                 <label for="form-package">Package Interest</label>
@@ -474,6 +506,7 @@ Requirements:
               </div>
             </div>
 
+
             <div class="form-group">
               <label for="form-message">Spiritual Requirements / Room occupancy request</label>
               <div class="input-wrapper">
@@ -481,6 +514,7 @@ Requirements:
                 <textarea id="form-message" name="message" rows="4" placeholder="Mention if you are registering with family members, room sharing preferences, or health requirements..."></textarea>
               </div>
             </div>
+
 
             <!-- Cloudflare Turnstile CAPTCHA Placeholder -->
             <div class="turnstile-container">
@@ -496,9 +530,11 @@ Requirements:
               <p class="turnstile-sub">Protects against automated form submissions.</p>
             </div>
 
+
             <button type="submit" class="btn btn-contactSubmit btn-block" id="form-submit-btn">
               <i class="fa-solid fa-paper-plane"></i> Submit Hajj Inquiry
             </button>
+
 
             <div id="form-status-message" class="form-status hidden"></div>
           </form>
@@ -507,6 +543,7 @@ Requirements:
     </div>
   </section>
 
+
   <!-- Footer -->
   <footer class="footer">
     <div class="footer-top">
@@ -514,26 +551,21 @@ Requirements:
         <div class="footer-brand-column">
           <div class="footer-logo">
             
-            <img 
-              src="src/assets/images/logo.png" 
-              alt="Hajj Gateway" 
-              class="logo-img" 
-              style="height: 40px; width: auto; object-fit: contain; margin-right: 12px;"
-              onerror="this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';"
-            />
+            <img src="src/assets/images/logo.png" alt="Hajj Gateway" class="logo-img" style="height: 40px; width: auto; object-fit: contain; margin-right: 12px;" onerror="this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';">
             
             <div class="logo-icon text-accent" id="footer-logo-fallback" style="display: none;">
               <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"/>
-                <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"/>
-                <circle cx="50" cy="52" r="5" fill="currentColor"/>
+                <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"></path>
+                <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"></path>
+                <circle cx="50" cy="52" r="5" fill="currentColor"></circle>
               </svg>
             </div>
-            <span class="footer-brand-title">Hajj Gateway</span>
+            <span class="footer-brand-title" data-custom-key="brandName">Hajj Gateway</span>
           </div>
           <p class="footer-brand-desc">Facilitating premium Hajj services for Bangladeshi pilgrims. Our mission is to deliver authentic ritual execution according to the Sunnah paired with complete comfort.</p>
-          <div class="footer-slogan">"Worship. Sunnah. Comfort."</div>
+          <div class="footer-slogan">"<span data-custom-key="brandSlogan">Worship. Sunnah. Comfort.</span>"</div>
         </div>
+
 
         <div class="footer-links-column">
           <h4>Essential Links</h4>
@@ -545,30 +577,33 @@ Requirements:
           </ul>
         </div>
 
+
         <div class="footer-links-column">
           <h4>Pilgrim Resources</h4>
           <ul>
             
-              <li><a href="https://www.youtube.com/watch?v=3lfxTYM_I4Y&list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"><i class="fa-solid fa-chevron-right text-accent"></i> Hajj & Umrah Guideline</a></li>
+              <li><a href="https://www.youtube.com/watch?v=3lfxTYM_I4Y&amp;list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"><i class="fa-solid fa-chevron-right text-accent"></i> Hajj &amp; Umrah Guideline</a></li>
             
               <li><a href="#resources"><i class="fa-solid fa-chevron-right text-accent"></i> Luggage Checklist</a></li>
             
           </ul>
         </div>
 
+
         <div class="footer-contact-column">
           <h4>Emergency Contact</h4>
-          <p><i class="fa-solid fa-map-marker text-accent"></i> 169 (Level 2) Fakirerpool, Dhaka 1000</p>
-          <p><i class="fa-solid fa-phone text-accent"></i> Hotline: <a href="tel:01710471385">01710471385</a></p>
-          <p><i class="fa-solid fa-envelope text-accent"></i> Email: <a href="mailto:info@hajjgatewaybd.com">info@hajjgatewaybd.com</a></p>
-          <p class="license-tag"><i class="fa-solid fa-id-card text-accent"></i> In association with licensed partner (Govt. License No. 0502)</p>
+          <p><i class="fa-solid fa-map-marker text-accent"></i> <span data-custom-key="address">169 (Level 2) Fakirerpool, Dhaka 1000</span></p>
+          <p><i class="fa-solid fa-phone text-accent"></i> Hotline: <a href="tel:01710471385" data-custom-key="phone-link">01710471385</a></p>
+          <p><i class="fa-solid fa-envelope text-accent"></i> Email: <a href="mailto:info@hajjgatewaybd.com" data-custom-key="email-link">info@hajjgatewaybd.com</a></p>
+          <p class="license-tag"><i class="fa-solid fa-id-card text-accent"></i> In association with licensed partner (<span data-custom-key="licenseNo">Govt. License No. 0502</span>)</p>
         </div>
       </div>
     </div>
 
+
     <div class="footer-bottom">
       <div class="container footer-bottom-flex">
-        <p class="copyright-text">&copy; Hajj Gateway Bangladesh. All Rights Reserved.</p>
+        <p class="copyright-text">© Hajj Gateway Bangladesh. All Rights Reserved.</p>
         <p class="footer-links-row">
           <a href="https://www.facebook.com/people/Hajj-Gateway/61577401474845/" target="_blank" rel="noopener noreferrer" class="hover:text-accent"><i class="fa-brands fa-facebook"></i> Facebook Group</a>
         </p>
@@ -576,10 +611,13 @@ Requirements:
     </div>
   </footer>
 
+
   <!-- Universal Interactive Tooltip Container (Vanilla JS targets this) -->
   <div class="interactive-tooltip" id="global-tooltip"></div>
 
+
   <!-- Custom Script -->
-  <script src="js/script.js"></script>
-</body>
-</html>
+  <script src="/js/script.js"></script>
+
+
+</body></html>
