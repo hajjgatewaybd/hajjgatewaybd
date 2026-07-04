@@ -225,20 +225,6 @@ function initFormSubmission() {
         );
       
       });
-      } else {
-        // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
-        setTimeout(() => {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
-          
-          showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
-          
-          form.reset();
-          
-          // Keep Turnstile active
-          document.querySelector('.turnstile-checkbox').classList.add('checked');
-        }, 1500);
-      }
     });
   }
 
