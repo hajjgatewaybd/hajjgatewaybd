@@ -1376,6 +1376,13 @@ section {
   border: 1px solid #a7f3d0;
 }
 
+.form-status.error {
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #dc2626;   /* Red text */
+  font-weight: bold;
+}
+
 .form-status.hidden {
   display: none;
 }
