@@ -190,7 +190,7 @@ function initFormSubmission() {
           body: params.toString()
         }).then(() => {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
           showStatus("Assalamu Alaikum, " + name + "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
           form.reset();
           // Keep Turnstile active
@@ -205,7 +205,7 @@ function initFormSubmission() {
         // Simulate API Endpoint to Email & Google Sheets Saving (Production pipeline ready)
         setTimeout(() => {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received!';
+          submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
           
           showStatus("Assalamu Alaikum, " + name + "! Your Hajj " + hajjYear + " pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.", 'success');
           
