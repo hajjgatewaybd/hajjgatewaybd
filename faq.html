@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Browser Tab Icon -->
+  <link rel="icon" type="image/png" href="src/assets/images/icon.png">
+  
+  <!-- SEO Meta Tags -->
+  <title>Frequently Asked Questions | Hajj Gateway | Worship. Sunnah. Comfort.</title>
+  <meta name="description" content="Find quick and reliable answers to common questions about Hajj, Umrah, preparation, booking, packages, and Islamic rulings with Hajj Gateway.">
+  <meta name="keywords" content="Hajj FAQ, Umrah FAQ, Hajj Gateway Questions, Bangladesh Hajj Booking, Islamic Travel FAQ">
+  <meta name="author" content="Hajj Gateway">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Frequently Asked Questions | Hajj Gateway">
+  <meta property="og:description" content="Find quick and reliable answers to common questions about Hajj, Umrah, preparation, booking, packages, and Islamic rulings with Hajj Gateway.">
+  <meta property="og:image" content="https://hajjgatewaybd.com/src/assets/images/hero_meta.jpg">
+  <meta property="og:url" content="https://hajjgatewaybd.com/faq.html">
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="Frequently Asked Questions | Hajj Gateway">
+  <meta property="twitter:description" content="Find quick and reliable answers to common questions about Hajj, Umrah, preparation, booking, packages, and Islamic rulings with Hajj Gateway.">
+  
+  <!-- Canonical Link -->
+  <link rel="canonical" href="https://hajjgatewaybd.com/faq.html">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Mobile Menu Contrast Hotfix & Accordion Styles -->
+  <style>
+    @media (max-width: 768px) {
+      .nav-menu {
+        background-color: #0c1033 !important;
+      }
+      .nav-menu .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+      .nav-menu .nav-link:hover,
+      .nav-menu .nav-link.active {
+        color: #e5c158 !important;
+      }
+      .nav-menu .lang-btn {
+        color: rgba(255, 255, 255, 0.9) !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
+      }
+    }
+
+    /* FAQ Styles */
+    .faq-container {
+      max-width: 950px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    
+    .faq-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    
+    .faq-pill {
+      background-color: var(--color-white);
+      color: var(--color-navy-dark);
+      border: 1px solid rgba(12, 16, 51, 0.08);
+      border-radius: 50px;
+      padding: 0.6rem 1.35rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.01);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .faq-pill:hover {
+      background-color: var(--color-gold-bright);
+      color: var(--color-navy-dark);
+      border-color: var(--color-gold-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(229, 193, 88, 0.2);
+    }
+    
+    .faq-section {
+      padding: 4.5rem 0;
+    }
+    
+    .faq-section:nth-child(even) {
+      background-color: var(--color-cream);
+    }
+    
+    .faq-section-header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+      border-bottom: 2px solid var(--color-gold-bright);
+      padding-bottom: 0.75rem;
+    }
+    
+    .faq-section-icon {
+      font-size: 1.5rem;
+      color: var(--color-gold-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: rgba(197, 160, 61, 0.08);
+      flex-shrink: 0;
+    }
+    
+    .faq-section-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      color: var(--color-navy-dark);
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    .faq-accordion-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    
+    .faq-accordion-item {
+      background-color: var(--color-white);
+      border: 1px solid rgba(12, 16, 51, 0.06);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
+      transition: all 0.3s ease;
+    }
+    
+    .faq-accordion-item:hover {
+      border-color: rgba(197, 160, 61, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.02);
+    }
+    
+    .faq-accordion-item.active {
+      border-color: rgba(197, 160, 61, 0.35);
+      box-shadow: 0 8px 25px rgba(12, 16, 51, 0.03);
+    }
+    
+    .faq-accordion-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      background: none;
+      border: none;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--color-navy-dark);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    
+    .faq-accordion-header:focus-visible {
+      outline: 2px solid var(--color-gold-bright);
+      outline-offset: -2px;
+    }
+    
+    .faq-chevron {
+      color: var(--color-gold-dark);
+      transition: transform 0.3s ease;
+      font-size: 0.85rem;
+      margin-left: 1rem;
+      flex-shrink: 0;
+    }
+    
+    .faq-accordion-item.active .faq-chevron {
+      transform: rotate(180deg);
+    }
+    
+    .faq-accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .faq-accordion-content {
+      padding: 0 1.5rem 1.5rem 1.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--color-text-light);
+      font-weight: 300;
+    }
+
+    .section-disclaimer {
+      background-color: rgba(245, 158, 11, 0.04);
+      border: 1px dashed rgba(197, 160, 61, 0.25);
+      border-left: 4px solid var(--color-gold-dark);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: var(--color-navy-dark);
+      line-height: 1.5;
+    }
+
+    .disclaimer-icon {
+      color: var(--color-gold-dark);
+      margin-right: 0.5rem;
+    }
+  </style>
+
+  <!-- Structured Data for FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Who is required to perform Hajj?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hajj is obligatory (Fard) once in a lifetime for every adult Muslim who has the physical and financial capability (Istita'ah)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Hajj obligatory only once?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, Hajj is obligatory once in a lifetime for those who are able. Any subsequent Hajj is voluntary (Nafl) and carries immense rewards."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <img 
+          src="src/assets/images/logo.png" 
+          alt="Hajj Gateway" 
+          class="logo-img" 
+          style="height: 72px; width: auto; object-fit: contain;"
+          onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';"
+        />
+        <div class="logo-icon" id="header-logo-fallback" style="display: none;">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+            <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"/>
+            <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"/>
+            <circle cx="50" cy="52" r="5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="brand-name" data-custom-key="brandName">Hajj Gateway</span>
+          <span class="brand-sub" data-custom-key="brandSlogan">Worship. Sunnah. Comfort.</span>
+        </div>
+      </a>
+
+      <!-- Hamburger Menu for Mobile -->
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <!-- Navigation Links -->
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html" class="nav-link" data-tooltip="Return to the Hajj Gateway home page">Home</a></li>
+        <li><a href="about.html" class="nav-link" data-tooltip="Meet Hajj Gateway">About Us</a></li>
+        <li><a href="resources.html" class="nav-link" data-tooltip="Essential resources to prepare for your journey">Resources</a></li>
+        <li><a href="faq.html" class="nav-link active">FAQ</a></li>
+        <li><a href="index.html#contact" class="nav-link" data-tooltip="Locate our office or write to us">Contact</a></li>
+        <li class="lang-switcher">
+          <button class="lang-btn" id="lang-btn" data-tooltip="Bilingual Support (Coming Soon)">
+            <i class="fa-solid fa-globe"></i> English <i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
+          <div class="lang-dropdown">
+            <a href="#" class="lang-option active">English</a>
+            <a href="#" class="lang-option-disabled">বাংলা (Soon)</a>
+          </div>
+        </li>
+        <li><a href="index.html#contact" class="btn btn-topNavPreReg nav-cta">Pre-Register Now</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-section" style="padding: 7rem 0 3.5rem; text-align: center;">
+    <div class="hero-overlay" style="background: radial-gradient(circle, rgba(251, 250, 246, 0.95) 0%, rgba(255, 255, 255, 1) 100%);"></div>
+    <div class="container" style="position: relative; z-index: 2; max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
+      <span class="hero-tagline pulse-subtle" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-circle-question"></i> HAVE QUESTIONS?</span>
+      <h1 class="hero-title" style="font-family: var(--font-serif); font-size: 2.75rem; color: var(--color-navy-dark); margin-bottom: 1.5rem; line-height: 1.25;">Frequently Asked Questions</h1>
+      <p class="hero-description" style="font-size: 1.05rem; color: rgba(30, 34, 41, 0.85); margin-bottom: 2rem; max-width: 650px; line-height: 1.6;">
+        Quick answers to common questions about Hajj, Umrah, travel preparation, booking and Islamic rulings.
+      </p>
+      
+      <!-- Quick navigation pills -->
+      <div class="faq-quick-links" id="quick-links">
+        <a href="#planning" class="faq-pill"><i class="fa-solid fa-map-location-dot"></i> Planning Your Pilgrimage</a>
+        <a href="#religious" class="faq-pill"><i class="fa-solid fa-book"></i> Religious Questions</a>
+        <a href="#journey" class="faq-pill"><i class="fa-solid fa-plane-departure"></i> During Your Journey</a>
+        <a href="#booking" class="faq-pill"><i class="fa-solid fa-wallet"></i> Booking & Payments</a>
+      </div>
+    </div>
+    
+    <!-- Wave separator -->
+    <div class="hero-bottom-curve" style="bottom: -1px;">
+      <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,32L80,48C160,64,320,96,480,96C640,96,800,64,960,48C1120,32,1280,32,1360,32L1440,32L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="var(--color-cream)"></path>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Introduction Card Section -->
+  <section style="background-color: var(--color-cream); padding: 3rem 0 1.5rem;">
+    <div class="faq-container">
+      <div style="background-color: var(--color-white); border: 1px solid rgba(197, 160, 61, 0.15); border-left: 5px solid var(--color-gold-bright); border-radius: 8px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01); display: flex; flex-direction: column; gap: 1.25rem;">
+        <p style="color: var(--color-navy-dark); font-size: 1.05rem; line-height: 1.65; font-weight: 500; margin: 0;">
+          We have gathered answers to some of the questions most frequently asked by prospective pilgrims.
+        </p>
+        <p style="color: var(--color-text-light); font-size: 0.95rem; line-height: 1.6; margin: 0; font-weight: 300;">
+          These answers provide brief guidance only. For detailed learning about performing Hajj and Umrah, please visit our <a href="resources.html" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 500;">Resources page</a>.
+        </p>
+        <p style="color: var(--color-text-light); font-size: 0.95rem; line-height: 1.6; margin: 0; font-weight: 300;">
+          Religious answers are based upon authentic scholarship following the Qur'an and Sunnah. Individual circumstances may differ, therefore pilgrims should consult qualified scholars for personal rulings.
+        </p>
+        <div style="margin-top: 0.5rem; display: flex;">
+          <a href="resources.html" class="btn btn-primary" style="background-color: var(--color-navy-dark); color: white; border: none; font-size: 0.9rem; padding: 0.75rem 1.5rem; border-radius: 4px; font-weight: 500; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+            <i class="fa-solid fa-book-open"></i> Explore Detailed Resources
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: Planning Your Pilgrimage -->
+  <section class="faq-section" id="planning">
+    <div class="faq-container">
+      <div class="faq-section-header">
+        <div class="faq-section-icon">
+          <i class="fa-solid fa-map-location-dot"></i>
+        </div>
+        <h2 class="faq-section-title">Planning Your Pilgrimage</h2>
+      </div>
+
+      <div class="faq-accordion-group">
+        <!-- Q1 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Who is required to perform Hajj?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Hajj is obligatory (Fard) once in a lifetime for every adult Muslim who has the physical and financial capability (Istita'ah). To learn more about the requirements of eligibility, please check out the eligibility checklist on our <a href="resources.html" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 500;">Resources page</a>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Who should perform Umrah?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Umrah is a highly recommended Sunnah (and obligatory once in a lifetime according to the stronger scholarly opinion) for those who have the means. You can find comparative rulings and preparation steps on our <a href="resources.html" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 500;">Resources page</a>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Which Hajj package is suitable for me?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              We offer two main packages: the <strong>Standard Package</strong> (40-45 Days) suitable for those who wish to spend extended time in the holy cities, and the <strong>Premium Package</strong> (15-18 Days) designed for busy professionals and senior citizens who prefer a shorter, more structured trip. Feel free to contact our specialists to discuss customizability.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can elderly pilgrims travel?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, we specialize in providing dedicated assistance for senior citizens, especially in our Premium Package. We highly recommend registering with an accompanying family member to assist them during transit and rituals.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can children accompany their parents?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, children can accompany their parents. However, parents should be prepared for the physical demands of the journey. Please speak to us directly for family booking rates and specific logistical considerations.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I travel alone?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes. For men, traveling alone within our guided groups is highly organized. For women traveling without a mahram, please see the specific guidelines regarding mahram requirements in the Religious Questions section below.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            How early should I begin preparing?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              We recommend preparing at least 6 to 12 months in advance. This includes physical conditioning (walking), spiritual preparation (studying rites), and financial pre-registration. Check the <a href="resources.html#before-you-begin" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 500;">Before You Begin</a> section on our Resources page for foundations.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What documents are usually required?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Key documents include a valid Passport (with at least 6 months validity from the travel date), National ID (NID) card, passport-sized photographs, and medical/vaccination certificates. We will guide you through the submission process after booking.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What vaccinations are recommended?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              The Saudi Ministry of Health requires the Meningococcal Meningitis vaccination for all pilgrims. Seasonal Influenza and COVID-19 vaccinations are also highly recommended. We will provide the updated official list of requirements as your travel date approaches.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Where can I find the luggage checklist?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              We have created a comprehensive, printable luggage checklist for both men and women on our <a href="resources.html#luggage-checklist" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 500;">Resources page</a>. It lists everything from Ihram garments to medicine and daily essentials.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Religious Questions -->
+  <section class="faq-section" id="religious">
+    <div class="faq-container">
+      <div class="faq-section-header">
+        <div class="faq-section-icon">
+          <i class="fa-solid fa-book"></i>
+        </div>
+        <h2 class="faq-section-title">Religious Questions</h2>
+      </div>
+
+      <!-- Section Disclaimer -->
+      <div class="section-disclaimer">
+        <i class="fa-solid fa-circle-info disclaimer-icon"></i>
+        The answers below provide concise guidance only. They do not replace seeking knowledge from qualified scholars or obtaining a fatwa for your individual circumstances.
+      </div>
+
+      <div class="faq-accordion-group">
+        <!-- Q1 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Is Hajj obligatory only once?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, Hajj is obligatory once in a lifetime for those who are able. Any subsequent Hajj is considered voluntary (Nafl) and carries immense rewards.
+              <br><a href="https://islamqa.info/en/answers/109272/is-hajj-obligatory-more-than-once" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Is Umrah obligatory?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              According to the most correct scholarly view, performing Umrah once in a lifetime is obligatory (Fard) for those who have the financial and physical capability, just like Hajj.
+              <br><a href="https://islamqa.info/en/answers/4011/is-umrah-obligatory" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Is a mahram required?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, the Prophet (ﷺ) prohibited women from traveling without a mahram. This is the safest and most authentic opinion. We encourage all sister pilgrims to travel in the company of their husband or a close, qualifying male relative (mahram).
+              <br><a href="https://islamqa.info/en/answers/34380/is-a-mahram-required-for-hajj" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can someone perform Hajj on behalf of another person?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, proxy Hajj (Hajj Badal) is permissible, provided that the person performing it has already performed their own obligatory Hajj first, and the person on whose behalf it is performed is either deceased or permanently unable to travel due to terminal illness or old age.
+              <br><a href="https://islamqa.info/en/answers/111811/conditions-for-performing-hajj-on-behalf-of-another" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can women perform Hajj during menstruation?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, a menstruating woman can enter Ihram and perform all rites of Hajj (standing in Arafat, Muzdalifah, stoning) except performing Tawaf around the Kaaba and its subsequent Sa'i. She must delay her Tawaf al-Ifadah until her cycle ends and she has purified herself.
+              <br><a href="https://islamqa.info/en/answers/39121/what-does-a-woman-do-if-her-menses-begins-during-hajj" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I perform more than one Umrah during the same trip?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              While permissible, the Sunnah of the Prophet (ﷺ) and the Companions was to perform one Umrah per trip. It is generally more virtuous to spend your time performing voluntary Tawaf around the Kaaba and dedicating yourself to prayer, rather than exiting the Haram limits to enter Ihram again.
+              <br><a href="https://islamqa.info/en/answers/114949/performing-multiple-umrahs-on-one-trip" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I combine Hajj and Umrah?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, there are three types of Hajj: Tamattu' (performing Umrah, exiting Ihram, then entering Ihram for Hajj—highly recommended), Qiran (combining both in a single Ihram), and Ifrad (Hajj only). We primarily organize and guide our pilgrims to perform Hajj al-Tamattu' as it is the most recommended.
+              <br><a href="https://islamqa.info/en/answers/106587/the-three-types-of-hajj" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What happens if I make a mistake during Hajj?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Minor mistakes or omissions of mandatory acts (Wajib) can generally be expiated by offering a compensatory sacrifice (Dam) in Makkah. However, skipping a core pillar (Rukn), such as the Standing at Arafat or Tawaf al-Ifadah, cannot be expiated by sacrifice and must be completed for the Hajj to be valid. Consult our on-site guides immediately if any mistake occurs.
+              <br><a href="https://islamqa.info/en/answers/106545/mistakes-made-during-hajj" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I make du'aa in my own language?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, absolutely. Allah understands all languages, and you can supplicate with whatever is in your heart during Arafat, Tawaf, Sa'i, and all other holy sites. While reciting Sunnah supplications in Arabic is highly virtuous, sincerity and understanding are paramount.
+              <br><a href="https://islamqa.info/en/answers/12028/making-dua-in-languages-other-than-arabic" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: During Your Journey -->
+  <section class="faq-section" id="journey">
+    <div class="faq-container">
+      <div class="faq-section-header">
+        <div class="faq-section-icon">
+          <i class="fa-solid fa-plane-departure"></i>
+        </div>
+        <h2 class="faq-section-title">During Your Journey</h2>
+      </div>
+
+      <div class="faq-accordion-group">
+        <!-- Q1 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            How much walking should I expect?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Hajj is a physically demanding journey. You should expect to walk 10 to 15 kilometers daily during the peak days of Hajj (especially stoning at Jamarat and performing Tawaf/Sa'i). We strongly advise starting a daily walking regimen several months before departure to build stamina.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Will there be group leaders?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes. Every group is personally accompanied by experienced, English and Bengali-speaking group leaders, alongside qualified Islamic mentors who provide regular lectures and answer ritual-related questions.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What if I become separated from my group?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Do not panic. Before traveling, we provide every pilgrim with a dedicated ID card, wristband, hotel card, and a local Saudi SIM card. We also share live GPS locations of our tents and hotels via mobile messaging groups so you can easily navigate back or request assistance.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I use my mobile phone?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, we recommend bringing an unlocked smartphone. Upon arrival, we will assist you in obtaining a local Saudi SIM card with data, which is essential for communication, navigation, and using the official Nusuk application.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Will Wi-Fi be available?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, complimentary Wi-Fi is available in our hotels in Makkah and Madinah. However, connection speeds can vary due to the high density of pilgrims, so we highly recommend securing a personal mobile data package on your Saudi SIM card.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What weather should I expect?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Saudi Arabia generally experiences very hot weather during the Hajj season, with temperatures often exceeding 40°C (104°F). It is vital to stay hydrated, carry an umbrella, use sunscreen, and seek shade whenever possible.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I wash my Ihram garments?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, you can wash your Ihram sheets with unscented soap while in state of Ihram, or use regular detergent once you have completed your Umrah or exited Ihram. We recommend bringing at least two sets of Ihram garments.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            How much spending money should I carry?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              This depends entirely on your personal habits, as meals and transport are already covered in your package. We suggest carrying around BDT 30,000 to BDT 50,000 equivalent in Saudi Riyals (SAR) or carrying an international debit/credit card for shopping, optional sacrifices, or charity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Booking & Payments -->
+  <section class="faq-section" id="booking">
+    <div class="faq-container">
+      <div class="faq-section-header">
+        <div class="faq-section-icon">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <h2 class="faq-section-title">Booking & Payments</h2>
+      </div>
+
+      <div class="faq-accordion-group">
+        <!-- Q1 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            How do I reserve my place?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              You can begin your process by filling out the booking form on our home page or getting in touch with us directly. To secure a pre-registration slot, you will need to submit your National ID or Passport copy and pay the government pre-registration deposit.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can I pay in instalments?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, we provide flexible installment options for our Hajj packages leading up to the final payment deadline set by the Ministry of Hajj. Our specialists can design a custom payment plan to suit your budget.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What is the cancellation policy?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Cancellations are processed in accordance with the official guidelines set by the Bangladesh Ministry of Religious Affairs and the Saudi Ministry of Hajj. Any non-refundable government deposits or visa processing fees will be deducted. Please speak with our specialists for further specific details.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            When will travel documents be issued?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Visas, flight tickets, and hotel vouchers are typically finalized and handed over during our pre-departure seminar, approximately 7 to 14 days before your scheduled flight.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            What happens if my visa is delayed?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              We work closely with government authorities to ensure timely submissions. In the rare event of a visa processing delay, our dedicated desk will coordinate directly with the Hajj Office and keep you fully informed. All packages are subject to Saudi regulatory approvals.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Call to Action Section -->
+  <section class="cta-hub-section">
+    <div class="cta-hub-bg-overlay"></div>
+    <div class="container">
+      <div class="cta-hub-content">
+        <span class="section-tag" style="color: var(--color-gold-bright);">STILL HAVE A QUESTION?</span>
+        <h2 style="font-family: var(--font-serif); font-size: 2.5rem; color: var(--color-navy-dark); margin-bottom: 1.5rem; margin-top: 0.5rem;">Still have a question?</h2>
+        <p style="color: rgba(30,34,41,0.85); font-size: 1.05rem; line-height: 1.7; max-width: 650px; margin: 0 auto 2.5rem;">
+          If your question is not answered here, our team will be pleased to assist you.
+        </p>
+        <div class="cta-hub-buttons">
+          <a href="index.html#contact" class="btn btn-primary btn-lg" style="background-color: var(--color-navy-dark); color: white; border: none; text-decoration: none;"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+          <a href="resources.html" class="btn btn-accent btn-lg" style="background-color: var(--color-gold-bright); color: var(--color-navy-dark); text-decoration: none;"><i class="fa-solid fa-book-open"></i> Explore Resources</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="container footer-grid-layout">
+        <div class="footer-brand-column">
+          <div class="footer-logo">
+            <img 
+              src="src/assets/images/logo.png" 
+              alt="Hajj Gateway" 
+              class="logo-img" 
+              style="height: 40px; width: auto; object-fit: contain; margin-right: 12px;"
+              onerror="this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';"
+            />
+            <div class="logo-icon text-accent" id="footer-logo-fallback" style="display: none;">
+              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"/>
+                <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"/>
+                <circle cx="50" cy="52" r="5" fill="currentColor"/>
+              </svg>
+            </div>
+            <span class="footer-brand-title" data-custom-key="brandName">Hajj Gateway</span>
+          </div>
+          <p class="footer-brand-desc">Facilitating premium Hajj services for Bangladeshi pilgrims. Our mission is to deliver authentic ritual execution according to the Sunnah paired with complete physical comfort.</p>
+          <div class="footer-slogan">"<span data-custom-key="brandSlogan">Worship. Sunnah. Comfort.</span>"</div>
+        </div>
+
+        <div class="footer-links-column">
+          <h4>Essential Links</h4>
+          <ul>
+            <li><a href="index.html"><i class="fa-solid fa-chevron-right text-accent"></i> Home Page</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-chevron-right text-accent"></i> About Hajj Gateway</a></li>
+            <li><a href="index.html#packages"><i class="fa-solid fa-chevron-right text-accent"></i> Core Packages</a></li>
+            <li><a href="index.html#contact"><i class="fa-solid fa-chevron-right text-accent"></i> Physical Head Office</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-column">
+          <h4>Pilgrim Resources</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=3lfxTYM_I4Y&list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"><i class="fa-solid fa-chevron-right text-accent"></i> Hajj & Umrah Guideline</a></li>
+            <li><a href="resources.html#checklist"><i class="fa-solid fa-chevron-right text-accent"></i> Luggage Checklist</a></li>
+            <li><a href="faq.html"><i class="fa-solid fa-chevron-right text-accent"></i> FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-contact-column">
+          <h4>Emergency Contact</h4>
+          <p><i class="fa-solid fa-map-marker text-accent"></i> <span data-custom-key="address">169 (Level 2) Fakirerpool, Dhaka 1000</span></p>
+          <p><i class="fa-solid fa-phone text-accent"></i> Hotline: <a href="tel:01710471385" data-custom-key="phone-link">01710471385</a></p>
+          <p><i class="fa-solid fa-envelope text-accent"></i> Email: <a href="mailto:info@hajjgatewaybd.com" data-custom-key="email-link">info@hajjgatewaybd.com</a></p>
+          <p class="license-tag"><i class="fa-solid fa-id-card text-accent"></i> In association with licensed partner (<span data-custom-key="licenseNo">Govt. License No. 0502</span>)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-flex">
+        <p class="copyright-text">&copy; Hajj Gateway Bangladesh. All Rights Reserved.</p>
+        <p class="footer-links-row">
+          <a href="https://www.facebook.com/people/Hajj-Gateway/61577401474845/" target="_blank" rel="noopener noreferrer" class="hover:text-accent"><i class="fa-brands fa-facebook"></i> Facebook Group</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Universal Interactive Tooltip Container -->
+  <div class="interactive-tooltip" id="global-tooltip"></div>
+
+  <!-- Custom Script -->
+  <script src="js/script.js"></script>
+
+  <!-- Accordion Controller Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const accordionHeaders = document.querySelectorAll('.faq-accordion-header');
+      
+      accordionHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+          const item = header.closest('.faq-accordion-item');
+          const body = item.querySelector('.faq-accordion-body');
+          const isActive = item.classList.contains('active');
+          
+          // Close all other accordions on the entire page
+          const allItems = document.querySelectorAll('.faq-accordion-item');
+          allItems.forEach(otherItem => {
+            if (otherItem !== item) {
+              otherItem.classList.remove('active');
+              const otherBody = otherItem.querySelector('.faq-accordion-body');
+              if (otherBody) {
+                otherBody.style.maxHeight = null;
+              }
+              const otherHeader = otherItem.querySelector('.faq-accordion-header');
+              if (otherHeader) {
+                otherHeader.setAttribute('aria-expanded', 'false');
+              }
+            }
+          });
+          
+          // Toggle current accordion
+          if (isActive) {
+            item.classList.remove('active');
+            body.style.maxHeight = null;
+            header.setAttribute('aria-expanded', 'false');
+          } else {
+            item.classList.add('active');
+            body.style.maxHeight = body.scrollHeight + 'px';
+            header.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Quick links smooth scroll with offset for sticky header
+      const quickLinks = document.querySelectorAll('.faq-pill');
+      quickLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          const targetId = link.getAttribute('href');
+          if (targetId.startsWith('#')) {
+            e.preventDefault();
+            const targetEl = document.querySelector(targetId);
+            if (targetEl) {
+              const navbar = document.getElementById('navbar');
+              const navbarHeight = navbar ? navbar.offsetHeight : 80;
+              const targetTop = targetEl.getBoundingClientRect().top + window.scrollY;
+              
+              window.scrollTo({
+                top: targetTop - navbarHeight - 20,
+                behavior: 'smooth'
+              });
+            }
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
