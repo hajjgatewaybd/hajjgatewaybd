@@ -289,7 +289,7 @@ function initJourneyNavigators() {
         node.setAttribute('aria-label', `Go to Step ${i + 1}`);
         node.setAttribute('role', 'button');
         node.addEventListener('click', () => {
-          goToStep(i);
+          goToStep(i, true);
         });
         milestonesContainer.appendChild(node);
       }
@@ -303,7 +303,7 @@ function initJourneyNavigators() {
         dot.className = 'journey-dot';
         dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
         dot.addEventListener('click', () => {
-          goToStep(i);
+          goToStep(i, true);
         });
         dotsContainer.appendChild(dot);
       }
@@ -313,7 +313,7 @@ function initJourneyNavigators() {
     const dots = dotsContainer ? dotsContainer.querySelectorAll('.journey-dot') : [];
     
     // Go To Specific Step with clean transitions
-    function goToStep(index) {
+    function goToStep(index, shouldScroll = false) {
       if (index < 0 || index >= totalSteps) return;
       
       // Update index
@@ -375,12 +375,22 @@ function initJourneyNavigators() {
           btnNext.innerHTML = 'Next <i class="fa-solid fa-arrow-right"></i>';
         }
       }
+
+      // Smooth scroll back to the top of the container if triggered by an interaction
+      if (shouldScroll) {
+        const elementPosition = container.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.scrollY - 100; // 100px offset for the fixed navbar
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      }
     }
     
     // Register Button Events
     if (btnPrev) {
       btnPrev.addEventListener('click', () => {
-        goToStep(currentStepIndex - 1);
+        goToStep(currentStepIndex - 1, true);
       });
     }
     
@@ -391,7 +401,7 @@ function initJourneyNavigators() {
           btnNext.style.transform = 'scale(1.05)';
           setTimeout(() => { btnNext.style.transform = 'none'; }, 200);
         } else {
-          goToStep(currentStepIndex + 1);
+          goToStep(currentStepIndex + 1, true);
         }
       });
     }
@@ -401,10 +411,10 @@ function initJourneyNavigators() {
     container.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        goToStep(currentStepIndex - 1);
+        goToStep(currentStepIndex - 1, true);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        goToStep(currentStepIndex + 1);
+        goToStep(currentStepIndex + 1, true);
       }
     });
     
@@ -424,9 +434,9 @@ function initJourneyNavigators() {
     function handleSwipe() {
       const swipeThreshold = 50;
       if (touchEndX < touchStartX - swipeThreshold) {
-        goToStep(currentStepIndex + 1); // Swipe Left -> Next
+        goToStep(currentStepIndex + 1, true); // Swipe Left -> Next
       } else if (touchEndX > touchStartX + swipeThreshold) {
-        goToStep(currentStepIndex - 1); // Swipe Right -> Prev
+        goToStep(currentStepIndex - 1, true); // Swipe Right -> Prev
       }
     }
     
