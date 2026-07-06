@@ -2993,6 +2993,16 @@ section {
   align-items: start;
 }
 
+.journey-dua-arabic {
+  font-family: 'Amiri', Georgia, serif;
+  font-size: 1.65rem;
+  color: var(--color-navy-dark);
+  text-align: right;
+  line-height: 1.8;
+  margin: 0.75rem 0;
+  direction: rtl;
+}
+
 @media (max-width: 768px) {
   .journey-card-layout-ihram {
     grid-template-columns: 1fr;
