@@ -992,6 +992,11 @@ section {
   border: 2px solid var(--color-gold-bright);
 }
 
+.premium-card .package-name,
+.premium-card .package-features-title {
+    color: var(--color-white);
+}
+
 
 .package-badge {
   position: absolute;
