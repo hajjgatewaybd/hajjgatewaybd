@@ -159,6 +159,7 @@ function initFormSubmission() {
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
   const workerUrl = "https://hajj-contact-api.tight-queen-8a24.workers.dev/";
+  const isBangla = document.documentElement.lang === "bn";
   
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -167,14 +168,22 @@ function initFormSubmission() {
       // Check Turnstile check
       const turnstileChecked = document.querySelector('.turnstile-checkbox').classList.contains('checked');
       if (!turnstileChecked) {
-        showStatus('Please confirm you are human using the Cloudflare Turnstile verification check.', 'error');
+        showStatus(
+          isBangla
+            ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করে নিশ্চিত করুন যে আপনি রোবট নন।"
+            : "Please confirm you are human using the Cloudflare Turnstile verification check.",
+          "error"
+        );
         return;
       }
-
+      
       // Show submitting state
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Inquiry...';
-
+      submitBtn.innerHTML =
+        isBangla
+          ? '<i class="fa-solid fa-spinner fa-spin"></i> সাবমিট হচ্ছে...'
+          : '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Inquiry...';
+      
       // Capture Form Data
       const formData = new FormData(form);
       const name = formData.get('name');
@@ -204,26 +213,39 @@ function initFormSubmission() {
       .then(async (response) => {
       
         if (!response.ok) {
-          throw new Error("Submission failed");
+            throw new Error(
+              isBangla
+                ? "তথ্য পাঠানো সম্ভব হয়নি।"
+                : "Submission failed"
+            );        
         }
       
         const result = await response.json();
       
         if (!result.success) {
-          throw new Error("Submission failed");
+            throw new Error(
+              isBangla
+                ? "তথ্য পাঠানো সম্ভব হয়নি।"
+                : "Submission failed"
+            );        
         }
       
         submitBtn.disabled = false;
         submitBtn.innerHTML =
-          '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
-      
+          isBangla
+            ? '<i class="fa-solid fa-check-double"></i> সাবমিট সফল হয়েছে। পরবর্তীটি  সাবমিট করুন'
+            : '<i class="fa-solid fa-check-double"></i> Inquiry Received! Submit Another';
+        
         showStatus(
-          "Assalamu Alaikum, " +
-            name +
-            "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.",
+          isBangla
+            ? "আসসালামু 'আলাইকুম, " +
+              name +
+              "! আপনার প্রদত্ত তথ্য আমরা সফলভাবে গ্রহণ করেছি। হজ্জ গেটওয়ের একজন প্রতিনিধি শীঘ্রই আপনার সঙ্গে যোগাযোগ করবেন।"
+            : "Assalamu 'alaikum, " +
+              name +
+              "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.",
           "success"
-        );
-      
+        );      
         form.reset();
       
         document.querySelector(".turnstile-checkbox").classList.add("checked");
@@ -234,13 +256,14 @@ function initFormSubmission() {
         console.error(err);
       
         submitBtn.disabled = false;
-        submitBtn.innerHTML = "Submit Inquiry";
+        submitBtn.innerHTML = isBangla ? "অনুসন্ধান সাবমিট করুন" : "Submit Inquiry";
       
         showStatus(
-          "An error occurred during submission. Please try again.",
+          isBangla
+            ? "সাবমিট করার সময় একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
+            : "An error occurred during submission. Please try again.",
           "error"
-        );
-      
+        );      
       });
     });
   }
