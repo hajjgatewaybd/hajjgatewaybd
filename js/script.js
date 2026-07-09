@@ -166,7 +166,7 @@ function initTurnstileVerfication() {
           if (textContainer) {
             textContainer.innerHTML = 
               isBangla
-              ? '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ক্লাউডফ্লেয়ার টার্নস্টাইল দ্বারা ভেরিফাইড' 
+              ? '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ক্লাউডফ্লেয়ার টার্নস্টাইল দ্বারা যাচাইকৃত' 
               : '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> Securely verified by Cloudflare Turnstile';
           }
         }, 800); // Back to original 800ms animation
