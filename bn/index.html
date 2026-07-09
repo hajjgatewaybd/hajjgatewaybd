@@ -77,7 +77,7 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="#" class="nav-logo">
-        <img src="../src/assets/images/logo.png" alt="Hajj Gateway" class="logo-img" style="height: 72px; width: auto; object-fit: contain;" onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';">
+        <img src="../src/assets/images/logo.png" alt="হজ্জ গেটওয়ে" class="logo-img" style="height: 72px; width: auto; object-fit: contain;" onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';">
         
         <div class="logo-icon" id="header-logo-fallback" style="display: none;">
           <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -87,17 +87,10 @@
           </svg>
         </div>
         <div class="logo-text">
-          <span class="brand-name">হজ্জ গেটওয়ে</span>
+          <span class="brand-name" data-custom-key="brandName">হজ্জ গেটওয়ে</span>
           <span class="brand-sub" data-custom-key="brandSlogan">ইবাদাহ। সুন্নাহ। স্বাচ্ছন্দ্য।</span>
         </div>
       </a>
-
-      <!-- Hamburger Menu for Mobile -->
-      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
 
       <!-- Navigation Links -->
       <ul class="nav-menu" id="nav-menu">
@@ -106,17 +99,25 @@
         <li class=""><a href="resources.html" class="nav-link" data-tooltip="আপনার সফরের প্রস্তুতির জন্য প্রয়োজনীয় গাইড">নির্দেশিকা ও সহায়ক তথ্য</a></li>
         <li class=""><a href="faq.html" class="nav-link" data-tooltip="হজ্জ ও উমরাহ সংক্রান্ত সাধারণ জিজ্ঞাসা">জিজ্ঞাসিত প্রশ্নাবলি</a></li>
         <li class=""><a href="#contact" class="nav-link" data-tooltip="আমাদের প্রধান কার্যালয় এবং যোগাযোগ">যোগাযোগ</a></li>
-        <li class="lang-switcher">
-          <button class="lang-btn" id="lang-btn">
-            <i class="fa-solid fa-globe"></i> বাংলা <i class="fa-solid fa-chevron-down text-xs"></i>
-          </button>
-          <div class="lang-dropdown">
-            <a href="../index.html" class="lang-option">English</a>
-            <a href="#" class="lang-option active">বাংলা</a>
-          </div>
-        </li>
-        <li class=""><a href="#contact" class="btn btn-topNavPreReg nav-cta">প্রাক-নিবন্ধন করুন</a></li>
+        <li class="mobile-only-cta"><a href="#contact" class="btn btn-topNavPreReg nav-cta">প্রাক-নিবন্ধন করুন</a></li>
       </ul>
+
+      <!-- Language Toggle & Mobile Hamburger Group -->
+      <div class="nav-right-group">
+        <div class="lang-toggle-switch">
+          <a href="../index.html" class="lang-toggle-btn" id="lang-toggle-en">EN</a>
+          <a href="#" class="lang-toggle-btn active" id="lang-toggle-bn">বাং</a>
+        </div>
+
+        <a href="#contact" class="btn btn-topNavPreReg nav-cta desktop-only-cta">প্রাক-নিবন্ধন করুন</a>
+
+        <!-- Hamburger Menu for Mobile -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </nav>
 
