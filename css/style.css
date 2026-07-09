@@ -99,13 +99,6 @@
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  /* Bengali Typography Overrides to prevent broken/oversized complex conjunct ligatures */
-  html[lang="bn"] .hero-slogan-stamp,
-  html[lang="bn"] .brand-sub,
-  html[lang="bn"] .hero-tagline {
-    font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
-    letter-spacing: normal !important;
-  }
 
   /* Spacing & Transitions */
   --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -589,7 +582,20 @@ section {
 }
 
 
-.lang-switcher:hover .lang-dropdown {
+/* Invisible bridge to allow smooth hover transition from button to dropdown */
+.lang-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 0;
+  right: 0;
+  height: 0.6rem;
+  background: transparent;
+}
+
+
+.lang-switcher:hover .lang-dropdown,
+.lang-switcher.active .lang-dropdown {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -777,6 +783,15 @@ section {
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
   z-index: 3;
   border-radius: 2px;
+}
+
+
+/* Bengali Typography Overrides to prevent broken/oversized complex conjunct ligatures */
+html[lang="bn"] .hero-slogan-stamp,
+html[lang="bn"] .brand-sub,
+html[lang="bn"] .hero-tagline {
+  font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
+  letter-spacing: normal !important;
 }
 
 
@@ -1009,6 +1024,23 @@ section {
 .premium-card .package-name,
 .premium-card .package-features-title {
     color: var(--color-white);
+}
+
+
+.premium-card .package-name {
+  color: var(--color-white) !important;
+}
+
+.premium-card .package-desc {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.premium-card .price-notice {
+  color: var(--color-gold-bright) !important;
+}
+
+.premium-card .package-features-title {
+  color: var(--color-white) !important;
 }
 
 
@@ -3029,4 +3061,146 @@ section {
   }
 }
 
+/* ==========================================================================
+   Language Toggle Switcher & Mobile Overflow Fixes
+   ========================================================================== */
 
+/* Navbar Right Group (aligns language switch and mobile toggle) */
+.nav-right-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Beautiful Pill Language Toggle Switch */
+.lang-toggle-switch {
+  display: inline-flex;
+  background-color: rgba(30, 34, 41, 0.06);
+  padding: 3px;
+  border-radius: 30px;
+  border: 1px solid rgba(30, 34, 41, 0.1);
+  align-items: center;
+  gap: 2px;
+  position: relative;
+  user-select: none;
+  z-index: 1002;
+}
+
+.lang-toggle-btn {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  color: var(--color-charcoal);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.lang-toggle-btn:hover {
+  color: var(--color-gold-dark);
+}
+
+.lang-toggle-btn.active {
+  background-color: var(--color-navy-dark);
+  color: var(--color-gold-bright) !important;
+  box-shadow: 0 2px 8px rgba(13, 23, 45, 0.15);
+}
+
+/* Adjustments on desktop to position nav-menu correctly with order */
+@media (min-width: 1025px) {
+  .nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-logo {
+    order: 1;
+  }
+  .nav-menu {
+    order: 2;
+    margin-left: auto;
+    margin-right: 1.5rem;
+  }
+  .nav-right-group {
+    order: 3;
+  }
+}
+
+/* Responsive Overrides & Mobile Overflow Fixes (Bangla & English navbar fixes) */
+@media (max-width: 1024px) {
+  /* Reduce navbar container padding to make more space */
+  .nav-container {
+    padding: 0.6rem 1rem !important;
+  }
+  
+  /* Shrink logo-img dynamically */
+  .logo-img {
+    height: 48px !important; /* Smaller height so it fits on mobile screens */
+    width: auto !important;
+  }
+  
+  /* Shorter gap between logo image and logo text */
+  .nav-logo {
+    gap: 0.4rem !important;
+  }
+  
+  /* Reduce logo font sizes on mobile to prevent horizontal navbar expansion */
+  .brand-name {
+    font-size: 1.1rem !important;
+  }
+  .brand-sub {
+    font-size: 0.55rem !important;
+    margin-top: 2px !important;
+    letter-spacing: 0.05em !important;
+  }
+  
+  /* Make language toggle switcher slightly more compact on mobile */
+  .lang-toggle-btn {
+    font-size: 0.7rem !important;
+    padding: 0.25rem 0.55rem !important;
+  }
+  
+  /* Ensure the navbar itself does not overflow */
+  .navbar {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+  
+  /* Fix nav-menu to have max-width and not cause overflow */
+  .nav-menu {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+}
+
+/* Extra safety for very narrow viewports (e.g., <= 360px) */
+@media (max-width: 360px) {
+  .brand-sub {
+    display: none !important; /* Hide small subtitle on tiny devices to save space */
+  }
+  .nav-right-group {
+    gap: 0.5rem !important;
+  }
+}
+
+/* CTA Visibility Control */
+.desktop-only-cta {
+  display: inline-flex !important;
+}
+.mobile-only-cta {
+  display: none !important;
+}
+
+@media (max-width: 1024px) {
+  .desktop-only-cta {
+    display: none !important;
+  }
+  .mobile-only-cta {
+    display: block !important;
+  }
+}
