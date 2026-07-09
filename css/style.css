@@ -127,12 +127,16 @@ html {
   background-color: var(--color-cream);
   color: var(--color-text-dark);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+  width: 100%;
 }
 
 
 body {
   line-height: 1.6;
   overflow-x: hidden;
+  width: 100%;
+  position: relative;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -788,10 +792,18 @@ section {
 
 /* Bengali Typography Overrides to prevent broken/oversized complex conjunct ligatures */
 html[lang="bn"] .hero-slogan-stamp,
-html[lang="bn"] .brand-sub,
 html[lang="bn"] .hero-tagline {
   font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
   letter-spacing: normal !important;
+}
+
+/* Ensure consistent Bangla navbar font-size and typography on desktop */
+@media (min-width: 1025px) {
+  html[lang="bn"] .nav-link {
+    font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+  }
 }
 
 
