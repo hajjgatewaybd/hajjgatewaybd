@@ -99,6 +99,13 @@
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
 
+  /* Bengali Typography Overrides to prevent broken/oversized complex conjunct ligatures */
+  html[lang="bn"] .hero-slogan-stamp,
+  html[lang="bn"] .brand-sub,
+  html[lang="bn"] .hero-tagline {
+    font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
+    letter-spacing: normal !important;
+  }
 
   /* Spacing & Transitions */
   --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
