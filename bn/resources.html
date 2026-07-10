@@ -38,8 +38,37 @@
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="/css/style.css">
-
   <style>
+    .rite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      cursor: help;
+      transition: all 0.2s ease;
+      line-height: 1.3;
+    }
+    .rite-pillar {
+      background-color: rgba(220, 38, 38, 0.06);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.2);
+    }
+    .rite-obligatory {
+      background-color: rgba(217, 119, 6, 0.06);
+      color: #d97706;
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+    .rite-sunnah {
+      background-color: rgba(5, 150, 105, 0.06);
+      color: #059669;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
     /* Integrate Noto Sans Bengali cleanly into the typography */
     body, html, button, input, select, textarea {
       font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
@@ -546,7 +575,7 @@
         </div>
   
         <div class="journey-step-counter">
-          ধাপ <span class="current-step-num">১</span> / <span class="total-steps-num">৬</span>
+          ধাপ <span class="current-step-num">1</span> / <span class="total-steps-num">6</span>
         </div>
   
         <!-- Steps Viewport -->
@@ -602,7 +631,7 @@
                     </ul>
           
                     <div style="margin-top: 0.65rem; font-size: 0.75rem; opacity: 0.85; font-family: var(--font-sans); text-align: left;">
-                      সূত্র:
+                      বিস্তারিত:
                       <a href="https://islamqa.info/bn/answers/31819/%E0%A6%89%E0%A6%AE%E0%A6%B0%E0%A6%BE-%E0%A6%95%E0%A6%B0%E0%A6%BE%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
                          target="_blank"
                          rel="noopener noreferrer"
@@ -661,7 +690,7 @@
                     পুরুষরা মাঝারি উচ্চস্বরে তালবিয়া পাঠ করবেন, আর নারীরা কেবল নিজেরা শোনার মতো নিম্নস্বরে পাঠ করবেন। তালবিয়া অধিক পরিমাণে পাঠ করা একটি গুরুত্বপূর্ণ সুন্নাহ। তবে সমস্বরে বা দলবদ্ধভাবে তালবিয়া পাঠ করা সুন্নাহসম্মত নয়।
           
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      সূত্র:
+                      বিস্তারিত:
                       <a href="https://islamqa.info/en/answers/125399/talbiyah-in-unison-permissible"
                          target="_blank"
                          rel="noopener noreferrer"
@@ -717,7 +746,7 @@
                     রুকনে ইয়ামানী ও হাজরে আসওয়াদের মধ্যবর্তী দু'আ  ছাড়া তাওয়াফের প্রতিটি চক্করের জন্য নির্দিষ্ট কোনো দু'আ  সুন্নাহ দ্বারা প্রমাণিত নয়। তাই কুরআন তিলাওয়াত করুন, যিকির করুন, সুন্নাহসম্মত যেকোনো দু'আ  পড়ুন অথবা নিজের ভাষায় দুনিয়া ও আখিরাতের কল্যাণ কামনা করুন।
           
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      সূত্র:
+                      বিস্তারিত:
                       <a href="https://islamqa.info/bn/answers/31819/%E0%A6%89%E0%A6%AE%E0%A6%B0%E0%A6%BE-%E0%A6%95%E0%A6%B0%E0%A6%BE%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF#Tawafnbsp"
                          target="_blank"
                          rel="noopener noreferrer"
@@ -776,7 +805,7 @@
                     প্রথম রাকাআতে সূরা আল-কাফিরূন এবং দ্বিতীয় রাকাআতে সূরা আল-ইখলাস তিলাওয়াত করা সুন্নাহ। জমজমের পানি পান করার পর আল্লাহর কাছে আন্তরিকভাবে নিজের প্রয়োজন ও কল্যাণের জন্য দু'আ  করুন।
           
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      সূত্র:
+                      বিস্তারিত:
                       <a href="https://islamqa.info/en/answers/1698/merits-of-zamzam-water#How_to_drink_Zamzam_water"
                          target="_blank"
                          rel="noopener noreferrer"
@@ -843,7 +872,7 @@
                     সাঈ চলাকালীন কুরআন তিলাওয়াত করুন, যিকির করুন এবং বেশি বেশি দু'আ  করুন। পুরুষরা সবুজ চিহ্নিত দুই স্থানের মধ্যবর্তী অংশে হালকা দৌড়াবেন। সাফা ও মারওয়ার চূড়ায় কিবলামুখী হয়ে দু'আ  করুন। নবী ﷺ-এর দু'আ টি তিনবার পাঠ করা এবং প্রতিবারের মাঝখানে নিজের প্রয়োজন অনুযায়ী দু'আ  করা সুন্নাহ।
           
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      সূত্র:
+                      বিস্তারিত:
                       <a href="https://islamqa.info/bn/answers/31819/%E0%A6%89%E0%A6%AE%E0%A6%B0%E0%A6%BE-%E0%A6%95%E0%A6%B0%E0%A6%BE%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF#Sai"
                          target="_blank"
                          rel="noopener noreferrer"
@@ -938,10 +967,10 @@
   <section class="why-choose-section" style="background-color: var(--color-white); padding: 5rem 0;">
     <div class="container" style="max-width: 1000px;">
       <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
-        <span class="section-tag">THREE OPTIONS</span>
-        <h2 class="section-title">The Forms of Hajj</h2>
+        <span class="section-tag">হজ্জের ধরনি</span>
+        <h2 class="section-title">হজ্জ আদায়ের পদ্ধতিসমূহ</h2>
         <div class="header-divider"></div>
-        <p class="section-subtitle">There are three valid forms of Hajj. Understanding these helps clarify the ritual intents.</p>
+        <p class="section-subtitle">হজ্জ আদায়ের তিনটি শরঈভাবে বৈধ পদ্ধতি রয়েছে। এগুলোর পার্থক্য জানা থাকলে হজ্জের নিয়ত ও করণীয় সহজে বুঝতে সুবিধা হয়।</p>
       </div>
 
       <!-- Forms Comparison Grid -->
@@ -953,16 +982,16 @@
             <div style="width: 54px; height: 54px; background-color: rgba(229, 193, 88, 0.15); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.5rem;">
               <i class="fa-solid fa-people-group"></i>
             </div>
-            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">Tamattu'</h3>
-            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">Umrah followed by Hajj</div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">তামাত্তু'</h3>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">Umrah followed by Hajjপ্রথমে উমরাহ, এরপর হজ্জ</div>
             <p style="color: var(--color-text-light); font-size: 0.9rem; line-height: 1.7; font-weight: 300; margin-bottom: 1.5rem;">
-              The pilgrim enters Ihrām with the sole intention of performing Umrah during the Hajj season. After completing Umrah, the pilgrim exits Ihrām fully, wearing regular clothes. On the 8th of Dhul-Hijjah, a new Ihrām is worn to start Hajj.
+              হজ্জের মাসগুলোতে একজন হজ্জযাত্রী কেবল উমরাহর নিয়তে ইহরামে প্রবেশ করেন। উমরাহ সম্পন্ন করার পর ইহরাম থেকে সম্পূর্ণ বের হয়ে স্বাভাবিক পোশাকে এবং অবস্থায় থাকেন। এরপর ৮ জিলহজ্জে পুনরায় হজ্জের নিয়তে নতুন করে ইহরাম করেন।
             </p>
           </div>
           <ul style="text-align: left; font-size: 0.85rem; color: var(--color-charcoal); padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.25rem;">
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Separate Ihrām for each rite</li>
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Hady (Sacrifice) is required</li>
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Offers high convenience</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> উমরাহ এবং হজ্জের জন্য পৃথক ইহরাম</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> হাদী (কুরবানি) ওয়াজিব</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> অধিক সুবিধাজনক</li>
           </ul>
         </div>
 
@@ -972,16 +1001,16 @@
             <div style="width: 54px; height: 54px; background-color: rgba(24, 31, 90, 0.1); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.5rem;">
               <i class="fa-solid fa-link"></i>
             </div>
-            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">Qirān</h3>
-            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">Umrah and Hajj together</div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">ক্বিরান</h3>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">একই ইহরামে উমরাহ ও হজ্জ</div>
             <p style="color: var(--color-text-light); font-size: 0.9rem; line-height: 1.7; font-weight: 300; margin-bottom: 1.5rem;">
-              The pilgrim enters Ihrām with the joint intention of performing Umrah and Hajj together. The pilgrim completes Umrah first but remains in the state of Ihrām continuously without releasing it, proceeding to perform the Hajj rites in the same Ihrām.
+              হজ্জযাত্রী উমরাহ ও হজ্জ—উভয়ের নিয়তে একবারই ইহরাম প্রবেশ করেন। উমরাহ সম্পন্ন করলেও তিনি ইহরাম থেকে বের হন না; একই ইহরামে হজ্জের সকল আমল সম্পন্ন করেন।
             </p>
           </div>
           <ul style="text-align: left; font-size: 0.85rem; color: var(--color-charcoal); padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.25rem;">
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Continuous single Ihrām state</li>
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Hady (Sacrifice) is required</li>
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Demands great discipline</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> শুরু থেকে শেষ পর্যন্ত একই ইহরামে থাকা</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> হাদী (কুরবানি) ওয়াজিব</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> অধিক ধৈর্য ও সংযম প্রয়োজন</li>
           </ul>
         </div>
 
@@ -991,16 +1020,16 @@
             <div style="width: 54px; height: 54px; background-color: rgba(24, 31, 90, 0.1); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1.5rem;">
               <i class="fa-solid fa-person-praying"></i>
             </div>
-            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">Ifrād</h3>
-            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">Hajj only</div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">ইফরাদ</h3>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 1.25rem; letter-spacing: 0.05em;">শুধু হজ্জ</div>
             <p style="color: var(--color-text-light); font-size: 0.9rem; line-height: 1.7; font-weight: 300; margin-bottom: 1.5rem;">
-              The pilgrim enters Ihrām with the sole intention of performing Hajj only. No Umrah is included in this option. The pilgrim stays in the state of Ihrām continuously until completing the core rituals of Hajj, including stoning and cutting hair on Eid day.
+              হজ্জযাত্রী শুধুমাত্র হজ্জের নিয়তে ইহরাম বাঁধেন। এই পদ্ধতিতে উমরাহ অন্তর্ভুক্ত থাকে না। তিনি ঈদের দিন জামারাতে পাথর নিক্ষেপ এবং মাথা মুণ্ডন বা চুল ছাঁটা পর্যন্ত ইহরামের অবস্থায় থাকেন।
             </p>
           </div>
           <ul style="text-align: left; font-size: 0.85rem; color: var(--color-charcoal); padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.25rem;">
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Exclusive Hajj-only focus</li>
-            <li><i class="fa-solid fa-circle-xmark" style="color: #64748b; margin-right: 0.5rem;"></i> No Hady sacrifice required</li>
-            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> Ideal for local residents</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> কেবল হজ্জের জন্য নির্ধারিত</li>
+            <li><i class="fa-solid fa-circle-xmark" style="color: #64748b; margin-right: 0.5rem;"></i> হাদী (কুরবানি) ওয়াজিব নয়</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 0.5rem;"></i> মক্কার অধিবাসীদের জন্য অধিক উপযোগী</li>
           </ul>
         </div>
 
@@ -1009,7 +1038,7 @@
       <!-- Recommendation box -->
       <div style="background-color: var(--color-cream); border: 1px solid rgba(12, 16, 51, 0.08); border-left: 5px solid var(--color-navy-dark); border-radius: 6px; padding: 1.5rem 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.01);">
         <p style="color: var(--color-navy-dark); font-size: 0.95rem; line-height: 1.6; margin: 0; font-weight: 400;">
-          <strong>Recommendation Note:</strong> For most pilgrims travelling from Bangladesh through organised Hajj packages, <strong>Tamattu'</strong> is generally the form performed. This is also the best type of Hajj as the Prophet (ﷺ) enjoined upon his Companions and urged them to do. Your Hajj guide will explain the practical details and any exceptions.
+          <strong>বিশেষ দ্রষ্টব্য:</strong> বাংলাদেশ থেকে হজ্জে যাওয়া অধিকাংশ হাজী তামাত্তু' হজ্জ আদায় করেন। এটিই সর্বোত্তম হজ্জের পদ্ধতি; রাসূলুল্লাহ (ﷺ) তাঁর সাহাবীগণকে এ পদ্ধতিই গ্রহণ করতে নির্দেশ ও উৎসাহ দিয়েছিলেন। তবে বিশেষ পরিস্থিতিতে অন্য পদ্ধতিও অনুসরণ করা হতে পারে। আপনার হজ্জ গাইড এ বিষয়ে প্রয়োজনীয় দিকনির্দেশনা দেবেন।
         </p>
         <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
           Reference: <a href="https://islamqa.info/en/answers/31822/description-of-hajj#The_best_type_of_hajj" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i> IslamQA (The best type of Hajj)</a>
@@ -1022,10 +1051,9 @@
   <section class="why-choose-section" style="background-color: var(--color-cream); padding: 5rem 0;">
     <div class="container">
       <div class="section-header" style="text-align: center; margin-bottom: 3.5rem;">
-        <span class="section-tag">THE CENTREPIECE</span>
-        <h2 class="section-title">Interactive Journey of Hajj</h2>
-        <div class="header-divider"></div>
-        <p class="section-subtitle">A step-by-step walkthrough of the sacred rites of Hajj, starting from the 8th of Dhul Hijjah.</p>
+        <span class="section-tag">মূল পর্ব</span>
+        <h2 class="section-title">হজ্জের ধাপে ধাপে সফর</h2>
+        <p class="section-subtitle">৮ জিলহজ্জ থেকে শুরু করে হজ্জের প্রতিটি ধাপ সহজ ও ধারাবাহিকভাবে অনুসরণ করুন।</p>
       </div>
 
       <!-- Connecting Panel: Umrah to Hajj Tamattu' -->
@@ -1034,9 +1062,9 @@
           <i class="fa-solid fa-circle-nodes"></i>
         </div>
         <div>
-          <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.5rem; font-weight: 600;">Connecting Umrah &amp; Hajj Tamattu'</h4>
+          <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.5rem; font-weight: 600;">উমরাহ থেকে তামাত্তু' হজ্জ</h4>
           <p style="color: var(--color-text-light); font-size: 0.9rem; line-height: 1.6; margin: 0; font-weight: 300;">
-            Most pilgrims travelling from Bangladesh perform <strong>Hajj Tamattu'</strong>, which begins with an Umrah (the step-by-step guide detailed in the section above). Once your Umrah is complete, you exit the state of Ihrām and return to normal clothing. On the <strong>8th of Dhul Hijjah</strong>, you re-enter the state of Ihrām at your accommodation to begin the continuous rites of Hajj described below.
+            বাংলাদেশ থেকে আগত অধিকাংশ হজ্জযাত্রী <strong>তামাত্তু' হজ্জ</strong> আদায় করেন। এই পদ্ধতিতে প্রথমে উমরাহ আদায় করা হয় (যার ধাপে ধাপে নির্দেশনা উপরের অংশে দেওয়া হয়েছে)। উমরাহ সম্পন্ন হলে ইহরাম থেকে বের হয়ে স্বাভাবিক পোশাকে ফিরে আসা যায়। এরপর ৮ জিলহজ্জে নিজ অবস্থানস্থল থেকে পুনরায় ইহরাম বেঁধে হজ্জের ধারাবাহিক আমল শুরু হয়, যার ধাপগুলো নিচে তুলে ধরা হয়েছে।
           </p>
         </div>
       </div>
@@ -1066,113 +1094,184 @@
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-person-praying"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Re-enter Ihrām (8th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-pillar" data-tooltip="Pillar (Rukn): Essential for Hajj validity. If omitted, Hajj is invalid and cannot be compensated by a sacrifice. Reference: IslamQA.info">Pillar (Rukn)</span>
+                  <span>৮ জিলহজ্জ পুনরায় ইহরামে পুনঃপ্রবেশ</span>
+                  <span class="rite-badge rite-pillar" data-tooltip="রুকন: এটি হজ্জের অন্যতম মৌলিক রুকন। এটি বাদ পড়লে হজ্জ শুদ্ধ হবে না এবং দম প্রদান করেও এর ঘাটতি পূরণ হবে না। বিস্তারিত: IslamQA">রুকন</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  On the morning of the 8th of Dhul Hijjah, perform ghusl, apply perfume to your body (not garments and men only), put on the physical Ihrām sheets (men) or modest apparel (women), and declare your intention: <strong>"Labbayk Allāhumma Hajjan"</strong> to enter the sacred state of Ihrām. Once entered, all Ihrām prohibitions apply.
+                  ৮ জিলহজ্জের সকালে গোসল করুন। (পুরুষরা) শরীরে সুগন্ধি ব্যবহার করুন (ইহরামের কাপড়ে নয়), পুরুষরা ইহরামের দুই টুকরা কাপড় পরিধান করুন এবং নারীরা শালীন শরঈ পোশাক পরিধান করুন। এবং নিম্নের নিয়্যাতের মাধ্যমে ইহরামে প্রবেশ করুন। ইহরামে প্রবেশের পর ইহরাম অবস্থায় নিষিদ্ধ সকল বিষয় প্রযোজ্য হবে।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> Niyyah (Intention) for Hajj
+                    <i class="fa-solid fa-hands-praying"></i> হজ্জের নিয়্যাত
                   </div>
+          
                   <div class="journey-dua-arabic">
                     لَبَّيْكَ اللَّهُمَّ حَجًّا
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "O Allāh, here I am making Hajj."
+                    "হে আল্লাহ! আমি হজ্জের জন্য উপস্থিত হলাম।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    Begin reciting the Talbiyah continuously from this moment until you stone the first pillar at Jamarat al-Aqabah on Eid day.
+                    এ সময় থেকে ঈদের দিন জামরাতুল আকাবাহে প্রথম কঙ্কর নিক্ষেপ করা পর্যন্ত নিয়মিত তালবিয়াহ পাঠ করতে থাকুন।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/31819/%E0%A6%89%E0%A6%AE%E0%A6%B0%E0%A6%BE-%E0%A6%95%E0%A6%B0%E0%A6%BE%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (ইহরামের বর্ণনা)
+                  </a>
+                </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/11356/%E0%A6%87%E0%A6%B9%E0%A6%B0%E0%A6%BE%E0%A6%AE-%E0%A6%85%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE%E0%A7%9F-%E0%A6%A8%E0%A6%BF%E0%A6%B7%E0%A6%BF%E0%A6%A6%E0%A7%8D%E0%A6%A7-%E0%A6%AC%E0%A6%BF%E0%A6%B7%E0%A7%9F%E0%A6%BE%E0%A6%AC%E0%A6%B2%E0%A7%80"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (ইহরাম অবস্থায় নিষিদ্ধ বিষয়াবলী)
+                  </a>
+                </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/en/answers/125399/talbiyah-in-unison-permissible"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (সমস্বরে তালবিয়াহ পাঠের বিধান)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
-
+          
           <!-- Slide 2 -->
           <div class="journey-step-slide" data-step="2">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-campground"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Travel to Mina (8th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-sunnah" data-tooltip="Sunnah: Recommended prophetic act. If omitted, Hajj remains valid with no sacrifice required, but reward is reduced. Reference: IslamQA.info">Sunnah</span>
+                  <span>মিনার উদ্দেশ্যে রওনা (৮ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-sunnah" data-tooltip="সুন্নাহ: এটি রাসূলুল্লাহ (ﷺ)-এর সুন্নাহ। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে এবং দমও ওয়াজিব হবে না; তবে সুন্নাহ পালনের সওয়াব থেকে বঞ্চিত হতে হবে। বিস্তারিত: IslamQA">সুন্নাহ</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Proceed to Mina on the 8th of Dhul Hijjah. Stay in your designated tents and perform Dhuhr, Asr, Maghrib, Isha, and Fajr prayers.
+                  ৮ জিলহজ্জ মিনার উদ্দেশ্যে রওনা দিন। নির্ধারিত তাঁবুতে অবস্থান করুন এবং সেখানে যোহর, আসর, মাগরিব, ইশা ও ফজরের সালাত আদায় করুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> The Hajj Talbiyah
+                    <i class="fa-solid fa-hands-praying"></i> হজ্জের তালবিয়াহ
                   </div>
+          
                   <div class="journey-dua-arabic">
                     لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Here I am, O Allāh, here I am. Here I am, You have no partner, here I am. Verily all praise and grace are Yours, and sovereignty. You have no partner."
+                    "হে আল্লাহ! আমি আপনার ডাকে উপস্থিত। আমি আপনার ডাকে উপস্থিত। আপনার কোনো শরীক নেই, আমি আপনার ডাকে উপস্থিত। নিশ্চয়ই সকল প্রশংসা, সকল নিয়ামত এবং সার্বভৌমত্ব একমাত্র আপনারই। আপনার কোনো শরীক নেই।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    Each 4-Rak'ah prayer is shortened to 2 Rak'ah, but they are prayed at their respective times without combining.
+                    চার রাকআতবিশিষ্ট সালাতগুলো দুই রাকআত করে আদায় করুন। তবে কোনো সালাত একত্রে আদায় করবেন না; প্রত্যেকটি নিজ নিজ সময়েই আদায় করুন।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/en/answers/125399/talbiyah-in-unison-permissible"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (সমস্বরে তালবিয়াহ পাঠের বিধান)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
-
+         
           <!-- Slide 3 -->
           <div class="journey-step-slide" data-step="3">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-mountain"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Day of Arafah (9th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-pillar" data-tooltip="Pillar (Rukn): Essential for Hajj validity. If omitted, Hajj is invalid and cannot be compensated by a sacrifice. Reference: IslamQA.info">Pillar (Rukn)</span>
+                  <span>আরাফার দিন (৯ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-pillar" data-tooltip="রুকন: এটি হজ্জের অন্যতম মৌলিক রুকন। এটি বাদ পড়লে হজ্জ শুদ্ধ হবে না এবং দম প্রদান করেও এর ঘাটতি পূরণ হবে না। বিস্তারিত: IslamQA">রুকন</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Move to Arafah after sunrise on the 9th of Dhul Hijjah. Pray Dhuhr and Asr combined and shortened during Dhuhr time, then spend the entire afternoon in sincere supplication, standing (Wuquf) until sunset.
+                  ৯ জিলহজ্জ সূর্যোদয়ের পর আরাফার উদ্দেশ্যে রওনা দিন। যোহরের সময় যোহর ও আসরের সালাত একসাথে (জাম') এবং সংক্ষিপ্ত (কসর) করে আদায় করুন। এরপর সূর্যাস্ত পর্যন্ত উকূফে অবস্থান করে বিনয়, একাগ্রতা ও আন্তরিকতার সঙ্গে দোয়া, যিকির এবং আল্লাহর কাছে ক্ষমা প্রার্থনায় সময় অতিবাহিত করুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> Best Supplication on the Day of Arafah
+                    <i class="fa-solid fa-hands-praying"></i> আরাফার দিনের সর্বোত্তম দোয়া
                   </div>
+          
                   <div class="journey-dua-arabic">
                     لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "There is no deity worthy of worship except Allāh, alone, without partner. His is the sovereignty, and His is all praise, and He has power over all things."
+                    "আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই। তিনি এক, তাঁর কোনো শরীক নেই। রাজত্ব তাঁরই, সমস্ত প্রশংসা তাঁরই এবং তিনি সর্ব বিষয়ে সর্বশক্তিমান।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    This is the greatest pinnacle of Hajj. Seek forgiveness with extreme humility. The Prophet (ﷺ) said: <em>"Hajj is 'Arafah."</em>
+                    এ দিনটি হজ্জের সর্বশ্রেষ্ঠ ও সর্বাধিক গুরুত্বপূর্ণ দিন। অত্যন্ত বিনয়ের সঙ্গে আল্লাহর কাছে ক্ষমা, রহমত ও জান্নাত প্রার্থনা করুন। রাসূলুল্লাহ (ﷺ) বলেছেন:
+                    <em>"হজ্জ হলো আরাফা।"</em>
+          
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      Reference: <a href="https://islamqa.info/en/answers/31822/description-of-hajj#Going_to_lsquoArafahnbsp" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i> IslamQA (Standing in Arafah)</a>
+                      বিস্তারিত:
+                      <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         style="color: var(--color-gold-dark); text-decoration: underline;">
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                        IslamQA (আরাফাতে অবস্থান)
+                      </a>
                     </div>
                   </div>
                 </div>
+          
               </div>
             </div>
           </div>
@@ -1183,110 +1282,161 @@
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-star-and-crescent"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Muzdalifah (Night of the 10th)</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>মুযদালিফায় রাত্রিযাপন (৯ জিলহজ্জের রাত)</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি হজ্জের আবশ্যিক আমল। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে; তবে ক্ষতিপূরণ হিসেবে দম (পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  After sunset on the 9th, proceed to Muzdalifah without praying Maghrib in Arafah. Pray Maghrib and Isha combined and shortened upon arrival, and spend the night sleeping under the open sky.
+                  ৯ জিলহজ্জ সূর্যাস্তের পর মাগরিবের সালাত আদায় না করে মুযদালিফার উদ্দেশ্যে রওনা দিন। সেখানে পৌঁছে মাগরিব ও ইশার সালাত একসাথে আদায় করুন। এরপর রাতটি খোলা আকাশের নিচে বিশ্রাম ও ইবাদতে অতিবাহিত করুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-volume-high"></i> Continuing Talbiyah
+                    <i class="fa-solid fa-volume-high"></i> তালবিয়াহ পাঠ অব্যাহত রাখুন
                   </div>
+          
                   <div class="journey-dua-arabic">
                     لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Here I am, O Allāh, here I am. Here I am, You have no partner, here I am. Verily all praise and grace are Yours, and sovereignty. You have no partner."
+                    "হে আল্লাহ! আমি আপনার ডাকে উপস্থিত। আমি আপনার ডাকে উপস্থিত। আপনার কোনো শরীক নেই, আমি আপনার ডাকে উপস্থিত। নিশ্চয়ই সকল প্রশংসা, সকল নিয়ামত এবং সার্বভৌমত্ব একমাত্র আপনারই। আপনার কোনো শরীক নেই।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    Gather small pebbles (49 or 70) here for stoning the Jamarat in the coming days.
+                    পরবর্তী দিনগুলোতে জামারাতে নিক্ষেপের জন্য এখান থেকে ছোট আকারের ৪৯ অথবা ৭০টি কঙ্কর সংগ্রহ করুন।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (হজ্জ আদায়ের পদ্ধতি)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
-
+          
           <!-- Slide 5 -->
           <div class="journey-step-slide" data-step="5">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-campground"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Return to Mina (10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-sunnah" data-tooltip="Sunnah: Recommended prophetic act. If omitted, Hajj remains valid with no sacrifice required, but reward is reduced. Reference: IslamQA.info">Sunnah</span>
+                  <span>মিনায় প্রত্যাবর্তন (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-sunnah" data-tooltip="সুন্নাহ: এটি রাসূলুল্লাহ (ﷺ)-এর সুন্নাহ। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে এবং দমও ওয়াজিব হবে না; তবে সুন্নাহ পালনের সওয়াব থেকে বঞ্চিত হতে হবে। বিস্তারিত: IslamQA">সুন্নাহ</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  After praying Fajr at Muzdalifah, stand in supplication for a short while at the Sacred Site (Al-Mash'ar al-harām) until it's close to sunrise, then return to Mina before sunrise on the Day of Eid.
+                  মুযদালিফায় ফজরের সালাত আদায়ের পর মাশআরুল হারামের নিকট কিবলামুখী হয়ে কিছু সময় আল্লাহর যিকির ও দোয়ায় মশগুল থাকুন। সূর্যোদয়ের পূর্বেই মিনার উদ্দেশ্যে রওনা দিন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> Supplication at Al-Mash'ar Al-harām
+                    <i class="fa-solid fa-hands-praying"></i> মাশআরুল হারামে যিকির
                   </div>
+          
                   <div class="journey-dua-arabic">
                     اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Allāh is the Greatest. There is no deity worthy of worship except Allāh." (face the Qiblah and add other supplications).
+                    "আল্লাহ সর্বশ্রেষ্ঠ। আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই।" (কিবলামুখী হয়ে এর সঙ্গে অন্যান্য দোয়াও করুন।)
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    Be prepared for a long walk or slow traffic; pace your physical energy carefully.
+                    এ সময় প্রচুর ভিড় ও দীর্ঘ পথ অতিক্রম করতে হতে পারে। তাই ধৈর্য ধারণ করুন এবং শারীরিক শক্তি সঞ্চয় করে চলুন।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (হজ্জ আদায়ের পদ্ধতি)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
-
+                    
           <!-- Slide 6 -->
           <div class="journey-step-slide" data-step="6">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-circle-nodes"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Stoning Jamarat al-Aqabah (10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>জামরাতুল আকাবায় কঙ্কর নিক্ষেপ (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি হজ্জের আবশ্যিক আমল। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে; তবে ক্ষতিপূরণ হিসেবে দম (পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Upon reaching Mina on Eid morning, proceed to stone only the largest pillar (Jamarat al-Aqabah) with seven pebbles, saying <strong>"Allāhu Akbar"</strong> with each throw.
+                  ঈদের দিন সকালে মিনায় পৌঁছে শুধু বড় জামারাত (জামরাতুল আকাবাহ)-এ সাতটি কঙ্কর নিক্ষেপ করুন। প্রতিটি কঙ্কর নিক্ষেপের সময় <strong>“আল্লাহু আকবার”</strong> বলুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-bullseye"></i> Dhikr of Stoning
+                    <i class="fa-solid fa-bullseye"></i> কঙ্কর নিক্ষেপের যিকির
                   </div>
+          
                   <div class="journey-dua-arabic">
                     اللَّهُ أَكْبَرُ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Allāh is the Greatest." (Say this out loud with each single pebble thrown, and stop reciting Talbiyah as you throw the first pebble).
+                    "আল্লাহ সর্বশ্রেষ্ঠ।" (প্রতিটি কঙ্কর নিক্ষেপের সময় এটি বলুন। প্রথম কঙ্কর নিক্ষেপের সঙ্গে সঙ্গেই তালবিয়াহ পাঠ বন্ধ করুন।)
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    The Sunnah when stoning Jamrat al-‘Aqabah is to face the Jamarah with Makkah to one's left and Mina to one’s right
+                    সুন্নাহ হলো, জামরাতুল আকাবায় কঙ্কর নিক্ষেপের সময় মক্কাকে বাম পাশে এবং মিনাকে ডান পাশে রেখে জামারাতের মুখোমুখি হয়ে কঙ্কর নিক্ষেপ করা।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (জামারাতে কঙ্কর নিক্ষেপ)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
@@ -1297,38 +1447,55 @@
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-cow"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Sacrifice (Hady - 10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>হাদী (কুরবানি) (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি হজ্জের আবশ্যিক আমল। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে; তবে ক্ষতিপূরণ হিসেবে দম (পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Arrange the sacrificial slaughter of a sheep, goat, or cow. Most modern pilgrims purchase reliable, verified vouchers or use agency-managed digital sacrifice systems.
+                  হাদীর জন্য একটি ছাগল বা ভেড়া কুরবানির ব্যবস্থা করুন। বর্তমানে অধিকাংশ হাজী নির্ভরযোগ্য কুরবানি ভাউচার অথবা অনুমোদিত হজ্জ ব্যবস্থাপনার মাধ্যমে এই হাদী সম্পন্ন করেন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-cow"></i> Prophetic Slaughter Supplication
+                    <i class="fa-solid fa-cow"></i> কুরবানির সময় দোয়া
                   </div>
+          
                   <div class="journey-dua-arabic">
                     بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "In the name of Allāh, and Allāh is the Greatest. O Allāh, this is from You and for You."
+                    "আল্লাহর নামে, আল্লাহ সর্বশ্রেষ্ঠ। হে আল্লাহ! এটি আপনার পক্ষ থেকে এবং আপনারই উদ্দেশ্যে।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    This is an obligatory offering for those performing Tamattu' or Qirān Hajj.
+                    তামাত্তু' অথবা কিরান হজ্জ আদায়কারীদের জন্য হাদী প্রদান ওয়াজিব। ইফরাদ হজ্জ আদায়কারীর জন্য হাদী ওয়াজিব নয়।
                   </div>
                 </div>
+          
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                  বিস্তারিত:
+                  <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="color: var(--color-gold-dark); text-decoration: underline;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                    IslamQA (হাদী)
+                  </a>
+                </div>
+          
               </div>
             </div>
           </div>
- 
+          
           <!-- Slide 8 -->
           <div class="journey-step-slide" data-step="8">
             <div class="journey-card-layout">
@@ -1337,23 +1504,24 @@
               </div>
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Hair Cutting or Shaving (10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>চুল মুন্ডানো বা ছাঁটা (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি পালন করা আবশ্যক। ইচ্ছাকৃত বা অনিচ্ছাকৃতভাবে ছুটে গেলে হজ্জ সহীহ হবে, তবে দম (ক্ষতিপূরণস্বরূপ পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Shave your head (Halq - highly recommended for men) or cut hair evenly (Taqsir). Women cut a finger-joint's length from their hair.
+                  পুরুষরা মাথা সম্পূর্ণ মুন্ডিয়ে ফেলবেন (হালক), যা উত্তম; অথবা সমগ্র মাথার চুল সমানভাবে ছোট করবেন (তাকসীর)। নারীরা তাঁদের চুলের অগ্রভাগ থেকে আঙুলের এক গিঁট পরিমাণ কেটে ফেলবেন।
                 </p>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
                   <div>
-                    Once completed, you enter partial release from Ihrām (Tahal-lul al-Asghar). You can wear normal clothes and use perfume (men only); only marital relations remain prohibited.
+                    এটি সম্পন্ন হলে আপনি <strong>তাহাল্লুলে আসগার</strong> (ইহরামের আংশিক সমাপ্তি)-এ প্রবেশ করবেন। এখন আপনি স্বাভাবিক পোশাক পরতে পারবেন এবং পুরুষরা সুগন্ধি ব্যবহার করতে পারবেন। তবে দাম্পত্য সম্পর্ক তখনও নিষিদ্ধ থাকবে।
                   </div>
                 </div>
               </div>
             </div>
-          </div>
- 
+          </div> 
+
           <!-- Slide 9 -->
           <div class="journey-step-slide" data-step="9">
             <div class="journey-card-layout">
@@ -1362,39 +1530,44 @@
               </div>
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Tawāf al-Ifadah (10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-pillar" data-tooltip="Pillar (Rukn): Essential for Hajj validity. If omitted, Hajj is invalid and cannot be compensated by a sacrifice. Reference: IslamQA.info">Pillar (Rukn)</span>
+                  <span>তাওয়াফুল ইফাদাহ (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-pillar" data-tooltip="রুকন: হজ্জের বৈধতার জন্য অপরিহার্য। এটি ছুটে গেলে হজ্জ শুদ্ধ হবে না এবং দম দ্বারা পূরণ করা যাবে না। সূত্র: IslamQA">রুকন</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Head to Masjid al-harām in Makkah to perform the essential Tawāf of Hajj (Tawāf al-Ifadah), making seven circumambulations around the Holy Ka'bah.
+                  এরপর মক্কার <strong>মাসজিদুল হারামে</strong> গিয়ে হজ্জের অপরিহার্য তাওয়াফ <strong>(তাওয়াফুল ইফাদাহ)</strong> আদায় করুন। কা'বার চারদিকে সাত চক্কর সম্পন্ন করুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> Supplication Between Yemeni Corner &amp; Black Stone
+                    <i class="fa-solid fa-hands-praying"></i> রুকনে ইয়ামানী ও হাজরে আসওয়াদের মধ্যবর্তী দু'আ
                   </div>
                   <div class="journey-dua-arabic">
                     رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
                   </div>
                   <div class="journey-dua-trans">
-                    "Our Lord, give us in this world that which is good and in the Hereafter that which is good, and protect us from the punishment of the Fire."
+                    "হে আমাদের রব, আমাদেরকে দুনিয়াতে কল্যাণ দান করুন, আখিরাতেও কল্যাণ দান করুন এবং আমাদেরকে জাহান্নামের শাস্তি থেকে রক্ষা করুন।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
                   <div>
-                    This is an absolute cornerstone (Rukn) of Hajj that must be performed to complete the Hajj. It is better to perform this rite on the 10th. But it can be performed anytime during the subsequent days.
+                    এটি হজ্জের অন্যতম প্রধান <strong>রুকন</strong>। এটি আদায় না করলে হজ্জ সম্পূর্ণ হবে না। উত্তম হলো ১০ জিলহজ্জেই এটি আদায় করা; তবে পরবর্তী দিনগুলোতেও আদায় করা বৈধ।
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      Reference: <a href="https://islamqa.info/en/answers/36870/delaying-tawaf-al-ifadah-permissible" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i> IslamQA (Delaying Tawāf al-Ifadah)</a>
+                      সূত্র:
+                      <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;">
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                        IslamQA (হজ্জ আদায়ের পদ্ধতি - বিস্তারিত)
+                      </a>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
- 
+          
           <!-- Slide 10 -->
           <div class="journey-step-slide" data-step="10">
             <div class="journey-card-layout">
@@ -1403,129 +1576,160 @@
               </div>
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Sa'i of Hajj (10th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-pillar" data-tooltip="Pillar (Rukn): Essential for Hajj validity. If omitted, Hajj is invalid and cannot be compensated by a sacrifice. Reference: IslamQA.info">Pillar (Rukn)</span>
+                  <span>হজ্জের সা'ঈ (১০ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-pillar" data-tooltip="রুকন: হজ্জের বৈধতার জন্য অপরিহার্য। এটি বাদ পড়লে হজ্জ শুদ্ধ হবে না এবং কোনো দম দ্বারা তা পূরণ করা যাবে না। সূত্র: IslamQA">রুকন</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Walk seven circuits back and forth between Safa and Marwah for the Sa'i of Hajj. For those performing Tamattu', this second Sa'i is a separate pillar of Hajj.
+                  সাফা ও মারওয়ার মধ্যবর্তী পথে সাতবার যাতায়াত করে হজ্জের সা'ঈ সম্পন্ন করুন। যারা তামাত্তু' হজ্জ করছেন, তাদের জন্য এটি হজ্জের একটি স্বতন্ত্র রুকন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-mountain"></i> Adhkar when Approaching the Hill of Safa
+                    <i class="fa-solid fa-mountain"></i> সাফার নিকট পৌঁছালে
                   </div>
                   <div class="journey-dua-arabic" style="font-size: 1.15rem;">
                     إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ
                   </div>
                   <div class="journey-dua-trans">
-                    "Indeed, Safa and Marwah are among the symbols of Allāh"
+                    "নিশ্চয়ই সাফা ও মারওয়া আল্লাহর নিদর্শনসমূহের অন্তর্ভুক্ত।"
                   </div>
                 </div>
+          
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-mountain"></i> Prophetic Du'ā on the Hills of Safa &amp; Marwah
+                    <i class="fa-solid fa-mountain"></i> সাফা ও মারওয়ার উপর রাসূলুল্লাহ ﷺ-এর দো'আ
                   </div>
                   <div class="journey-dua-arabic" style="font-size: 1.15rem;">
-                    لَا إِلَهَ إِلاَّ اللهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الـمُلْكُ ولَهُ الـحَمْدُ، وَهُوَ عَلَى كُلِّ شَيءٍ قَديرٌ، لَا إلَهَ إِلاَّ اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وهَزَمَ الأَحْزَابَ وَحْدَهُ
+                    لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ
                   </div>
                   <div class="journey-dua-trans">
-                    "There is no deity worthy of worship but Allāh Alone, with no partner or associate, His is the dominion and to Him be praise, and He is able to do all things; there is no deity worthy of worship but Allāh Alone, He fulfilled His promise and granted victory to His slave and defeated the confederates Alone"
+                    "আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই; তিনি এক, তাঁর কোনো শরীক নেই। রাজত্ব তাঁরই, সমস্ত প্রশংসাও তাঁরই, এবং তিনি সবকিছুর উপর সর্বশক্তিমান। আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই; তিনি তাঁর প্রতিশ্রুতি পূর্ণ করেছেন, তাঁর বান্দাকে সাহায্য করেছেন এবং একাই সমস্ত মিত্রবাহিনীকে পরাজিত করেছেন।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
                   <div>
-                    After completing both Tawāf al-Ifadah and this Sa'i, you enter full release from all Ihrām restrictions (Tahal-lul al-Akbar). All prohibitions, including marital relations, are now lifted.
+                    তাওয়াফুল ইফাদাহ এবং এই সা'ঈ সম্পন্ন হওয়ার মাধ্যমে আপনার পূর্ণ তাহাল্লুল (তাহাল্লুলুল আকবার) সম্পন্ন হবে। এরপর ইহরামের সব নিষেধাজ্ঞা, এমনকি বৈবাহিক সম্পর্কও, বৈধ হয়ে যাবে।
                   </div>
                 </div>
               </div>
             </div>
           </div>
- 
+
+          
           <!-- Slide 11 -->
           <div class="journey-step-slide" data-step="11">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-campground"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Remaining Days in Mina (11th-13th Dhul Hijjah)</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>মিনায় অবস্থান (১১–১৩ জিলহজ্জ)</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি হজ্জের আবশ্যিক আমল। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে; তবে ক্ষতিপূরণ হিসেবে দম (পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Return to Mina to stay overnight during the Days of Tashreeq (11th, 12th, and optionally 13th). Each afternoon after Zawal (midday), stone all three pillars (small, medium, large in order) with seven pebbles each, one at a time, saying 'Allāhu Akbar' while throwing each pebble.
+                  আইয়ামে তাশরীক (১১, ১২ এবং ইচ্ছা করলে ১৩ জিলহজ্জ) মিনায় অবস্থান করুন। প্রতিদিন যোহরের সময় শুরু হওয়ার পর ছোট, মধ্যম ও বড়—এই ক্রমে তিনটি জামারাতেই সাতটি করে কঙ্কর নিক্ষেপ করুন। প্রতিটি কঙ্কর নিক্ষেপের সময় <strong>“আল্লাহু আকবার”</strong> বলুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-hands-praying"></i> Takbeerāt during the Days of Tashreeq
+                    <i class="fa-solid fa-hands-praying"></i> আইয়ামে তাশরীকের তাকবীর
                   </div>
+          
                   <div class="journey-dua-arabic">
                     اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Allāh is the Greatest, Allāh is the Greatest, there is no deity worthy of worship except Allāh. Allāh is the Greatest, Allāh is the Greatest, and all praise is due to Allāh."
+                    "আল্লাহ সর্বশ্রেষ্ঠ, আল্লাহ সর্বশ্রেষ্ঠ। আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই। আল্লাহ সর্বশ্রেষ্ঠ, আল্লাহ সর্বশ্রেষ্ঠ, এবং সমস্ত প্রশংসা আল্লাহর জন্য।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    You may hasten and leave Mina on the 12th after stoning, provided you depart before sunset. Otherwise, you must stay overnight and stone on the 13th, which is more virtuous.
+                    আপনি চাইলে ১২ জিলহজ্জে কঙ্কর নিক্ষেপ সম্পন্ন করে সূর্যাস্তের পূর্বেই মিনা ত্যাগ করতে পারবেন। তবে সূর্যাস্তের পূর্বে মিনা ত্যাগ করতে না পারলে ১৩ জিলহজ্জ পর্যন্ত অবস্থান করে সেদিনও কঙ্কর নিক্ষেপ করতে হবে। ১৩ জিলহজ্জ পর্যন্ত অবস্থান করা অধিক উত্তম।
+          
+                    <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
+                      বিস্তারিত:
+                      <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         style="color: var(--color-gold-dark); text-decoration: underline;">
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                        IslamQA (জামারাতে কঙ্কর নিক্ষেপ)
+                      </a>
+                    </div>
                   </div>
-                  <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                     Reference: <a href="https://islamqa.info/en/answers/31822/description-of-hajj#Stoning_the_jamarat" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i> IslamQA (Stoning the Jamaraat during the days of Tashreeq)</a>
-                  </div>
-               </div>
+                </div>
+          
               </div>
             </div>
           </div>
- 
+                    
           <!-- Slide 12 -->
           <div class="journey-step-slide" data-step="12">
             <div class="journey-card-layout">
               <div class="journey-step-icon-large">
                 <i class="fa-solid fa-door-open"></i>
               </div>
+          
               <div>
                 <h3 class="journey-step-title-text" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                  <span>Farewell Tawāf (Tawāf al-Wada')</span>
-                  <span class="rite-badge rite-obligatory" data-tooltip="Obligatory (Wajib): Compulsory act. If omitted, Hajj is still valid but requires a compensatory animal sacrifice (Dam). Reference: IslamQA.info">Obligatory (Wajib)</span>
+                  <span>বিদায়ী তাওয়াফ (তাওয়াফুল ওয়াদা')</span>
+                  <span class="rite-badge rite-obligatory" data-tooltip="ওয়াজিব: এটি হজ্জের আবশ্যিক আমল। এটি ছুটে গেলে হজ্জ শুদ্ধ থাকবে; তবে ক্ষতিপূরণ হিসেবে দম (পশু কুরবানি) ওয়াজিব হবে। বিস্তারিত: IslamQA">ওয়াজিব</span>
                 </h3>
+          
                 <p class="journey-step-desc-text">
-                  Before finally departing Makkah to travel back to Bangladesh, perform the Farewell Tawāf (Tawāf al-Wada') of seven circuits around the Holy Ka'bah as your absolute final act in the city.
+                  বাংলাদেশে ফিরে আসার উদ্দেশ্যে মক্কা ত্যাগ করার আগে সর্বশেষ আমল হিসেবে কা'বার চারদিকে সাত চক্কর দিয়ে <strong>বিদায়ী তাওয়াফ (তাওয়াফুল ওয়াদা')</strong> আদায় করুন।
                 </p>
-
+          
                 <!-- Du'a Box -->
                 <div class="journey-dua-box">
                   <div class="journey-dua-title">
-                    <i class="fa-solid fa-heart"></i> Supplication of Acceptance &amp; Farewell
+                    <i class="fa-solid fa-heart"></i> কবুলিয়াতের দো'আ
                   </div>
+          
                   <div class="journey-dua-arabic">
                     رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ
                   </div>
+          
                   <div class="journey-dua-trans">
-                    "Our Lord, accept [this] from us. Indeed, You are the Hearing, the Knowing."
+                    "হে আমাদের রব! আমাদের পক্ষ থেকে কবুল করুন। নিশ্চয়ই আপনি সর্বশ্রোতা, সর্বজ্ঞ।"
                   </div>
                 </div>
-
+          
                 <div class="journey-step-note-box" style="margin-top: 1rem;">
                   <i class="fa-solid fa-circle-info"></i>
+          
                   <div>
-                    No Sa'i is required for the Farewell Tawāf. Depart immediately after its completion. Note: Women in menstruation or post-partum bleeding are exempted from this farewell circumambulation.
+                    বিদায়ী তাওয়াফের পর সা'ঈ করতে হয় না। তাওয়াফ সম্পন্ন করার পর যত দ্রুত সম্ভব মক্কা ত্যাগ করুন। তবে ঋতুবতী এবং প্রসবোত্তর রক্তস্রাবগ্রস্ত নারীদের জন্য বিদায়ী তাওয়াফ আদায়ের বাধ্যবাধকতা নেই।
+          
                     <div style="margin-top: 0.35rem; font-size: 0.75rem; opacity: 0.85;">
-                      Reference: <a href="https://islamqa.info/en/answers/31822/description-of-hajj#nbspFarewell_tawafnbsp" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i> IslamQA (Farewell Tawāf details)</a>
+                      বিস্তারিত:
+                      <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         style="color: var(--color-gold-dark); text-decoration: underline;">
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+                        IslamQA (বিদায়ী তাওয়াফ)
+                      </a>
                     </div>
                   </div>
                 </div>
+          
               </div>
             </div>
           </div>
-
+          
         </div>
 
         <!-- Controls Row -->
@@ -1546,18 +1750,17 @@
       <div style="background-color: var(--color-white); border-top: 3px solid var(--color-gold-bright); border-radius: 8px; padding: 1.5rem 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.02); margin-top: 2rem; margin-bottom: 3.5rem;">
         <h4 style="font-family: var(--font-serif); font-size: 1.05rem; color: var(--color-navy-dark); margin-bottom: 0.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
           <i class="fa-solid fa-circle-question" style="color: var(--color-gold-dark);"></i>
-          Why is only Hajj Tamattu' detailed here?
+          কেন এখানে শুধুমাত্র তামাত্তু' হজ্জের ধাপগুলো দেখানো হয়েছে?
         </h4>
         <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; margin: 0; font-weight: 300;">
-          This step-by-step interactive navigator details the rituals of <strong>Hajj Tamattu'</strong>, as it is the most common form chosen by Bangladeshi pilgrims traveling via organized packages and also <strong>the best type of Hajj</strong> as per the guidance of the Prophet (ﷺ). The core rites of the other two forms, <strong>Qirān</strong> and <strong>Ifrād</strong>, are largely identical to Tamattu', with primary differences relating only to when you enter/exit Ihrām, whether an initial Umrah is performed, and whether a animal sacrifice (Hady) is mandatory. To avoid presenting three repetitive guides, we present a single clear pathway. Please consult qualified scholars or your Hajj group guides for the specific comparative differences if performing Qirān or Ifrād.
+          এই ইন্টারঅ্যাক্টিভ নির্দেশিকায় <strong>তামাত্তু' হজ্জ</strong>-এর ধাপগুলো দেখানো হয়েছে, কারণ বাংলাদেশ থেকে অধিকাংশ হাজী সংগঠিত হজ্জ প্যাকেজের মাধ্যমে এ পদ্ধতিতেই হজ্জ আদায় করেন। তাছাড়া সহীহ সুন্নাহ অনুযায়ী এটিই <strong>সর্বোত্তম হজ্জের পদ্ধতি</strong>, যা রাসূলুল্লাহ (ﷺ) তাঁর সাহাবীগণকে গ্রহণ করতে নির্দেশ ও উৎসাহ প্রদান করেছিলেন। <strong>কিরান</strong> ও <strong>ইফরাদ</strong> হজ্জের মূল কার্যক্রম তামাত্তু' হজ্জের সঙ্গে প্রায় একই। প্রধান পার্থক্য হলো ইহরামে প্রবেশ ও তা থেকে বের হওয়ার সময়, উমরা অন্তর্ভুক্ত থাকা বা না থাকা, এবং <strong>হাদী</strong> ওয়াজিব হওয়া বা না হওয়ার ক্ষেত্রে। একই বিষয় তিনবার পুনরাবৃত্তি না করে সহজবোধ্য একটি ধারাবাহিক নির্দেশিকা উপস্থাপন করা হয়েছে। আপনি যদি কিরান বা ইফরাদ হজ্জ আদায় করেন, তবে প্রয়োজনীয় পার্থক্যগুলো সম্পর্কে আপনার হজ্জ গাইড বা নির্ভরযোগ্য আলেমের দিকনির্দেশনা গ্রহণ করুন।
         </p>
       </div>
 
       <!-- Bottom action button linking to authentic external Hajj description -->
       <div style="display: flex; justify-content: center; margin-top: 1.5rem;">
-        <a href="https://islamqa.info/en/answers/31822/description-of-hajj" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background-color: var(--color-gold-bright); color: var(--color-navy-dark); font-weight: 600; padding: 0.85rem 2rem; border-radius: 4px; box-shadow: 0 4px 15px rgba(229,193,88,0.2);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read Complete Authentic Guide</a>
+        <a href="https://islamqa.info/bn/answers/31822/%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%AC-%E0%A6%86%E0%A6%A6%E0%A6%BE%E0%A7%9F%E0%A7%87%E0%A6%B0-%E0%A6%AA%E0%A6%A6%E0%A7%8D%E0%A6%A7%E0%A6%A4%E0%A6%BF" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background-color: var(--color-gold-bright); color: var(--color-navy-dark); font-weight: 600; padding: 0.85rem 2rem; border-radius: 4px; box-shadow: 0 4px 15px rgba(229,193,88,0.2);"><i class="fa-solid fa-arrow-up-right-from-square"></i> হজ্জের পূর্ণাঙ্গ নির্দেশিকা</a>
       </div>
-    </div>
   </section>
 
 
@@ -1565,10 +1768,10 @@
   <section class="why-choose-section" style="background-color: var(--color-cream); padding: 5rem 0;" id="madinah-guidelines">
     <div class="container" style="max-width: 950px;">
       <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
-        <span class="section-tag">ZIYARAH</span>
-        <h2 class="section-title">Guidelines for Madinah Al-Munawwarah</h2>
+        <span class="section-tag">যিয়ারাহ</span>
+        <h2 class="section-title">মদীনাতুল মুনাওয়ারা ভ্রমণের দিকনির্দেশনা</h2>
         <div class="header-divider"></div>
-        <p class="section-subtitle">Islamic etiquettes and guidelines for visitors to the Prophet's Mosque (Al-Masjid an-Nabawi).</p>
+        <p class="section-subtitle">মাসজিদে নববী (আল-মাসজিদ আন-নববী) সফরের ইসলামী আদব ও দিকনির্দেশনা।</p>
       </div>
 
       <div style="background-color: var(--color-white); border: 1px solid rgba(197, 160, 61, 0.15); border-radius: 8px; padding: 2.5rem 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.01); margin-bottom: 2.5rem;">
@@ -1577,21 +1780,28 @@
             <i class="fa-solid fa-mosque"></i>
           </div>
           <div>
-            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); font-weight: 600; margin-bottom: 0.5rem;">The Mosque of the Prophet (ﷺ)</h3>
+            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); font-weight: 600; margin-bottom: 0.5rem;">মাসজিদে নববী (ﷺ)</h3>
+            
             <p style="color: var(--color-charcoal); font-size: 0.95rem; line-height: 1.65; font-weight: 300; margin: 0;">
-              Visiting Madinah Al-Munawwarah is not a required ritual of Hajj or Umrah. Rather, it is an independent, highly recommended act of devotion. Your primary intention when traveling to Madinah should be to visit the Prophet's Mosque and pray inside it, which yields immense spiritual rewards.
+            মদীনাতুল মুনাওয়ারা সফর করা হজ্জ বা উমরাহর কোনো আবশ্যিক আমল নয়। বরং এটি একটি স্বতন্ত্র ও অত্যন্ত ফযীলতপূর্ণ ইবাদত। মদীনায় যাওয়ার প্রধান উদ্দেশ্য হওয়া উচিত মাসজিদে নববী যিয়ারত করা এবং সেখানে সালাত আদায় করা, যার প্রতিদান অত্যন্ত মহান।
             </p>
           </div>
         </div>
 
         <div style="background-color: var(--color-cream); border-left: 4px solid var(--color-navy-dark); padding: 1rem 1.5rem; border-radius: 0 6px 6px 0; font-family: var(--font-mono); font-size: 0.85rem; color: var(--color-navy-dark); line-height: 1.5; margin-bottom: 2rem; text-align: left;">
-          The Prophet Muhammad (ﷺ) said: <br>
-          <span style="font-style: italic; display: block; margin-top: 0.25rem; color: var(--color-text-light);">"One prayer in this mosque of mine is better than a thousand prayers anywhere else, except Al-Masjid al-harām."</span>
-          <span style="font-size: 0.75rem; font-weight: 600; color: var(--color-gold-dark); display: block; margin-top: 0.25rem;">— Sahih Al-Bukhari &amp; Sahih Muslim</span>
+          রাসূলুল্লাহ (ﷺ) বলেছেন:<br>
+          
+          <span style="font-style: italic; display: block; margin-top: 0.25rem; color: var(--color-text-light);">
+          "আমার এই মসজিদে এক ওয়াক্ত সালাত অন্য যেকোনো মসজিদে এক হাজার ওয়াক্ত সালাতের চেয়ে উত্তম; তবে মাসজিদুল হারাম ব্যতীত।"
+          </span>
+          
+          <span style="font-size: 0.75rem; font-weight: 600; color: var(--color-gold-dark); display: block; margin-top: 0.25rem;">
+          — সহীহ আল-বুখারী ও সহীহ মুসলিম
+          </span>
         </div>
 
         <h4 style="font-family: var(--font-sans); font-size: 1.1rem; color: var(--color-navy-dark); font-weight: 600; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 0.5rem;">
-          Step-by-Step Etiquettes for Visitors
+          মাসজিদে নববী সফরের আদব
         </h4>
 
         <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
@@ -1600,10 +1810,17 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">1</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Enter with Supplication</h5>
-              <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                Enter Al-Masjid an-Nabawi with your right foot first and say: <em>"Bismillāh, was-salātu was-salāmu 'alā Rasūlillāh. Allāhumma-gfir lī wa-ftah lī abwāba rahmatik"</em> (In the name of Allāh, and peace and blessings be upon the Messenger of Allāh. O Allāh, open for me the gates of Your mercy).
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">দু'আ পাঠ করে প্রবেশ করুন</h5>
+              <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0 0 0.5rem 0;">
+                ডান পা আগে রেখে মাসজিদে নববীতে প্রবেশ করুন এবং বলুন:
               </p>
+          
+              <p style="font-family: 'Amiri', serif; font-size: 1.3rem; line-height: 2; color: var(--color-navy-dark); text-align: right; direction: rtl; margin: 0 0 0.5rem 0;">
+                بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ اغْفِرْ لِي ذُنُوبِي، وَافْتَحْ لِي أَبْوَابَ رَحْمَتِكَ
+              </p>
+          
+              <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
+                <strong>অর্থ:</strong> "আল্লাহর নামে। রাসূলুল্লাহর প্রতি শান্তি ও রহমত বর্ষিত হোক। হে আল্লাহ, আমার গুনাহসমূহ ক্ষমা করুন এবং আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন।"              </p>
             </div>
           </div>
 
@@ -1611,9 +1828,9 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">2</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Tahiyyat al-Masjid in the Rawdah</h5>
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">তাহিয়্যাতুল মাসজিদ আদায় করুন</h5>
               <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                Perform two Rak'ahs of mosque greeting prayer, preferably in the noble <strong>Rawdah al-Sharifah</strong> (the area between the Prophet's house and his Minbar, marked by green carpets) if possible and safe without pushing or causing harm to other worshippers.
+                মাসজিদে প্রবেশ করে দুই রাকাআত তাহিয়্যাতুল মাসজিদ আদায় করুন। সুযোগ ও নিরাপত্তা থাকলে, অন্য মুসল্লিদের কষ্ট না দিয়ে রাওদাতুশ শরীফাহতে (রাসূলুল্লাহ ﷺ-এর ঘর ও মিম্বরের মধ্যবর্তী স্থান, যা সবুজ কার্পেট দ্বারা চিহ্নিত) এ সালাত আদায় করার চেষ্টা করুন।
               </p>
             </div>
           </div>
@@ -1622,9 +1839,9 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">3</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Greet the Prophet &amp; His Companions</h5>
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">রাসূলুল্লাহ (ﷺ) ও তাঁর দুই সাহাবীকে সালাম দিন</h5>
               <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                Walk quietly and respectfully to the grave of the Prophet (ﷺ), face it, and say: <em>"As-salāmu 'alayka ya rasūlullāh, wa rahmatullāhi wa barakātuh"</em> (Peace be upon you, O Messenger of Allāh, and the mercy of Allāh and His blessings). Then take a step to the right and greet Abu Bakr: <em>"As-salamu 'alayka ya Aba Bakr."</em> Then take another step to the right and greet Umar: <em>"As-salamu 'alayka ya 'Umar."</em>
+                নীরবে ও শান্তভাবে রাসূলুল্লাহ (ﷺ)-এর কবরের সামনে গিয়ে সালাম দিন। বলুন: <em>"আস-সালামুকা 'আলাইক ইয়া রাসূলাল্লাহ, ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহ।"</em> (আপনার প্রতি শান্তি, আল্লাহর রহমত ও বরকত বর্ষিত হোক, হে রাসূলুল্লাহ।) এরপর সামান্য ডান দিকে সরে গিয়ে আবূ বকর (রাযিয়াল্লাহু 'আনহু)-কে সালাম দিন: <em>"আস-সালামু 'আলাইকা ইয়া আবা বকর।"</em> তারপর আরও সামান্য ডান দিকে সরে গিয়ে উমর (রাযিয়াল্লাহু 'আনহু)-কে সালাম দিন: <em>"আস-সালামু 'আলাইকা ইয়া 'উমার।"</em>
               </p>
             </div>
           </div>
@@ -1633,9 +1850,9 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">4</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Avoid Innovations &amp; Shirk</h5>
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">বিদআত ও শির্ক থেকে বিরত থাকুন</h5>
               <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                <strong>Crucial Safeguard:</strong> One must not touch or wipe the metal grills, gates, or walls of the Prophet's tomb, as doing so is an innovation (Bid'ah). Furthermore, do not direct any prayers (Du'ā) to the Prophet (ﷺ) or ask him for help or intercession directly. Supplications must be directed solely to Allāh while facing the Qiblah.
+                <<strong>গুরুত্বপূর্ণ সতর্কতা:</strong> রাসূলুল্লাহ (ﷺ)-এর কবরের চারপাশের গ্রিল, দেয়াল বা অন্য কোনো অংশ স্পর্শ করা, মুছে বরকত গ্রহণের চেষ্টা করা বা চুম্বন করা বিদআত। তদ্রূপ, রাসূলুল্লাহ (ﷺ)-এর নিকট দু'আ করা, তাঁর কাছে সাহায্য বা সুপারিশ প্রার্থনা করাও জায়েয নয়। সকল দু'আ কেবল আল্লাহর কাছেই করতে হবে এবং কিবলামুখী হয়ে করতে হবে।
               </p>
             </div>
           </div>
@@ -1644,9 +1861,9 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">5</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Visit Masjid Quba</h5>
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">মাসজিদে কুবা যিয়ারত করুন</h5>
               <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                It is highly recommended to perform Wudu at your accommodation, then travel to the Mosque of Quba and pray two Rak'ahs there. The Prophet (ﷺ) said: <em>"Whoever purifies himself in his house, then comes to Masjid Quba and offers a prayer therein, will have a reward like that of an Umrah."</em> (Reference: Sunan an-Nasa'i, Ibn Majah).
+                অযু করে নিজ অবস্থানস্থল থেকে মসজিদে কুবায় যান এবং সেখানে দুই রাকাআত সালাত আদায় করুন। এটি অত্যন্ত ফযীলতপূর্ণ একটি সুন্নাহ। রাসূলুল্লাহ (ﷺ) বলেছেন: <em>"যে ব্যক্তি নিজ ঘরে অযু করে মসজিদে কুবায় এসে সেখানে সালাত আদায় করে, সে একটি উমরাহর সমপরিমাণ সওয়াব লাভ করে।"</em> (সূত্র: সুনান ইবন মাজাহ)
               </p>
             </div>
           </div>
@@ -1655,9 +1872,9 @@
           <div style="display: flex; gap: 1.25rem; align-items: start;">
             <div style="width: 28px; height: 28px; background-color: var(--color-gold-bright); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem;">6</div>
             <div>
-              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">Visit Al-Baqi' &amp; Uhud (For Men)</h5>
+              <h5 style="font-family: var(--font-sans); font-size: 1rem; color: var(--color-navy-dark); font-weight: 600; margin: 0 0 0.25rem 0;">বাকি কবরস্থান ও উহুদ যিয়ারত করুন (পুরুষদের জন্য)</h5>
               <p style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.6; font-weight: 300; margin: 0;">
-                It is Sunnah for men to visit the Baqi' cemetery (adjacent to the Prophet's Mosque) where many noble companions are buried, and to visit the graves of the martyrs of the Battle of Uhud (including Hamzah, may Allāh be pleased with them) to pray for their forgiveness.
+                পুরুষদের জন্য বাকি কবরস্থান (মাসজিদে নববীর পাশেই অবস্থিত), যেখানে বহু সম্মানিত সাহাবী সমাহিত আছেন, এবং উহুদের শহীদদের কবরসমূহ (যার মধ্যে হামযাহ رضي الله عنه-ও রয়েছেন) যিয়ারত করা সুন্নত। সেখানে গিয়ে তাঁদের জন্য আল্লাহর নিকট ক্ষমা ও রহমতের দু'আ করুন।
               </p>
             </div>
           </div>
@@ -1665,7 +1882,14 @@
         </div>
 
         <div style="border-top: 1px solid rgba(0,0,0,0.06); padding-top: 1.5rem; margin-top: 2rem; font-size: 0.82rem; text-align: left;">
-          Reference: <a href="https://islamqa.info/en/answers/36863/islamic-guidelines-for-visitors-to-the-prophets-mosque" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 600;"><i class="fa-solid fa-arrow-up-right-from-square"></i> IslamQA (Islamic Guidelines for Visitors to the Prophet's Mosque)</a>
+          সূত্র:
+          <a href="https://islamqa.info/bn/answers/36863/%E0%A6%A8%E0%A6%AC%E0%A6%AC%E0%A7%80-%E0%A6%AE%E0%A6%B8%E0%A6%9C%E0%A6%BF%E0%A6%A6-%E0%A6%AF%E0%A6%BF%E0%A7%9F%E0%A6%BE%E0%A6%B0%E0%A6%A4%E0%A7%87%E0%A6%B0-%E0%A6%87%E0%A6%B8%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%80-%E0%A6%A6%E0%A6%BF%E0%A6%95%E0%A6%A8%E0%A6%BF%E0%A6%B0%E0%A6%A6%E0%A7%87%E0%A6%B6%E0%A6%A8%E0%A6%BE"
+             target="_blank"
+             rel="noopener noreferrer"
+             style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 600;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            IslamQA (নববী মসজিদ যিয়ারতের ইসলামী দিকনির্দেশনা)
+          </a>
         </div>
       </div>
     </div>
@@ -1675,10 +1899,10 @@
   <section class="why-choose-section" style="background-color: var(--color-white); padding: 5rem 0;" id="womens-guide">
     <div class="container" style="max-width: 950px;">
       <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
-        <span class="section-tag">WOMEN'S GUIDE</span>
-        <h2 class="section-title">Hajj &amp; Umrah Rulings Specific to Women</h2>
+        <span class="section-tag">নারীদের জন্য</span>
+        <h2 class="section-title">হজ্জ ও উমরায় নারীদের জন্য বিশেষ বিধান</h2>
         <div class="header-divider"></div>
-        <p class="section-subtitle">Clarifying the distinct rules, dispensations, and etiquettes established for female pilgrims in the Sunnah.</p>
+        <p class="section-subtitle">হজ্জ ও উমরাহ পালনকারী নারীদের জন্য সুন্নাহভিত্তিক বিশেষ বিধান, ছাড় এবং গুরুত্বপূর্ণ নির্দেশনা।</p>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; text-align: left;">
@@ -1688,10 +1912,10 @@
           <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
               <i class="fa-solid fa-user-shield" style="font-size: 1.25rem; color: var(--color-gold-dark);"></i>
-              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">1. Mahram Requirement</h4>
+              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">১. মাহরামের সঙ্গে সফর</h4>
             </div>
             <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; font-weight: 300; margin: 0;">
-              A woman must travel for Hajj or Umrah accompanied by her husband or a Mahram (permanently unmarriageable male relative). Traveling without a Mahram is prohibited.
+              হজ্জ বা উমরাহর উদ্দেশ্যে একজন নারীর স্বামী অথবা মাহরাম (যাঁর সঙ্গে স্থায়ীভাবে বিবাহ নিষিদ্ধ এমন পুরুষ আত্মীয়)-এর সঙ্গে সফর করা আবশ্যক। মাহরাম ছাড়া সফর করা বৈধ নয়।
             </p>
           </div>
         </div>
@@ -1704,10 +1928,10 @@
                     <path d="M578.986667 924.16a486.826667 486.826667 0 0 0 218.026666-189.44 42.666667 42.666667 0 0 0-12.8-60.16l-42.666666-26.88a10.666667 10.666667 0 0 0-14.933334 3.413333c-65.706667 110.08-158.293333 178.346667-260.266666 178.346667-91.733333 0-175.36-55.04-239.36-145.493333a45.226667 45.226667 0 0 0-2.986667 50.773333 500.053333 500.053333 0 0 0 91.733333 109.226667 492.373333 492.373333 0 0 0 130.56 82.773333 178.773333 178.773333 0 0 0 132.693334-2.56z" fill="var(--color-gold-dark)" />
                     <path d="M512 85.333333C378.88 85.333333 271.36 231.253333 271.36 412.16a418.56 418.56 0 0 0 35.413333 170.666667A44.8 44.8 0 0 1 292.266667 640l-17.066667 11.093333c-7.68 5.12-8.96 12.373333-5.546667 17.066667A253.013333 253.013333 0 0 0 469.333333 786.346667c100.693333 0 190.72-79.36 249.173334-203.093334l7.68-18.773333a268.8 268.8 0 0 0 10.24-32.853333 46.506667 46.506667 0 0 0 2.133333-7.253334 260.693333 260.693333 0 0 0 6.826667-31.573333 281.173333 281.173333 0 0 0 5.12-37.973333v-39.253334C752.64 231.253333 645.12 85.333333 512 85.333333z m0 481.28a153.173333 153.173333 0 0 1-153.173333-154.453333c0-88.746667 100.266667-190.72 138.24-226.986667a21.76 21.76 0 0 1 29.866666 0c37.973333 36.266667 138.24 138.666667 138.24 226.986667A153.173333 153.173333 0 0 1 512 565.333333z" fill="var(--color-gold-dark)" />
                 </svg>
-                <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">2. Ihrām Garments</h4>
+                <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">২. ইহরামের পোশাক</h4>
             </div>
             <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; font-weight: 300; margin: 0;">
-              Women have no specific color or pattern of dress for Ihrām; they wear ordinary, loose-fitting, modest clothing that covers their entire body. She must not wear a Niqab or gloves. When non-Mahram men pass near her, she should draw her head-covering or some other cloth down over her face to cover it.
+              নারীদের জন্য ইহরামের নির্দিষ্ট কোনো রং বা পোশাক নেই। তাঁরা শরীয়তসম্মত শালীন, ঢিলেঢালা ও পূর্ণাঙ্গ পোশাক পরবেন। ইহরাম অবস্থায় নিকাব ও হাতমোজা পরবেন না। তবে পরপুরুষের উপস্থিতিতে মাথার ওড়না বা অন্য কোনো কাপড় দিয়ে মুখ ঢেকে নিতে পারবেন।
             </p>
           </div>
         </div>
@@ -1717,10 +1941,10 @@
           <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
               <i class="fa-solid fa-volume-low" style="font-size: 1.25rem; color: var(--color-gold-dark);"></i>
-              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">3. Reciting the Talbiyah</h4>
+              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">৩. তালবিয়াহ পাঠ</h4>
             </div>
             <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; font-weight: 300; margin: 0;">
-              Unlike men, women should not chant the Talbiyah loudly. She should recite it softly, in a low voice that only she or the women right next to her can hear.
+              পুরুষদের মতো উচ্চস্বরে তালবিয়াহ পাঠ করা নারীদের জন্য সুন্নাহ নয়। তাঁরা এমন নিম্নস্বরে তালবিয়াহ পাঠ করবেন, যাতে কেবল তিনি নিজে বা তাঁর একেবারে নিকটবর্তী নারীরা শুনতে পান।
             </p>
           </div>
         </div>
@@ -1730,10 +1954,10 @@
           <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
               <i class="fa-solid fa-calendar-xmark" style="font-size: 1.25rem; color: var(--color-gold-dark);"></i>
-              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">4. Menstrual Dispensations</h4>
+              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">৪. ঋতুস্রাবের বিধান</h4>
             </div>
             <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; font-weight: 300; margin: 0;">
-              If menstruation begins, her Ihrām is fully valid. She does all rituals (staying in Mina, Arafah, stoning) EXCEPT Tawāf and Sa'i. She must wait until she is pure, takes Ghusl, and then completes them.
+              ইহরাম অবস্থায় ঋতুস্রাব শুরু হলেও ইহরাম বৈধ থাকে। তিনি মিনায় অবস্থান, আরাফায় অবস্থান, মুযদালিফায় রাত্রিযাপন, জামারাতে পাথর নিক্ষেপসহ হজ্জের অন্যান্য আমল করবেন। তবে পবিত্র না হওয়া পর্যন্ত তাওয়াফ করবেন না। যদি সাঈ সেই তাওয়াফের ওপর নির্ভরশীল হয়, তবে তাওয়াফ ও সাঈ উভয়ই পবিত্র হয়ে গোসল করার পর সম্পন্ন করবেন।
             </p>
           </div>
         </div>
@@ -1743,10 +1967,10 @@
           <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
               <i class="fa-solid fa-scissors" style="font-size: 1.25rem; color: var(--color-gold-dark);"></i>
-              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">5. Exiting Ihrām (Taqsir)</h4>
+              <h4 style="font-family: var(--font-sans); font-size: 1.05rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">৫. ইহরাম থেকে মুক্ত হওয়া (তাকসীর)</h4>
             </div>
             <p style="color: var(--color-text-light); font-size: 0.85rem; line-height: 1.6; font-weight: 300; margin: 0;">
-              To release herself from Ihrām constraints, a woman never shaves her head (which is forbidden for women). She only gathers her hair locks and trims a single fingertip's length (approx. 1-2 cm) from the ends.
+              ইহরাম থেকে মুক্ত হওয়ার জন্য নারী কখনো মাথা মুন্ডন করবেন না। বরং চুল একত্র করে প্রান্ত থেকে আঙুলের একটি গিঁট পরিমাণ (প্রায় ১–২ সেন্টিমিটার) কেটে নেবেন।
             </p>
           </div>
         </div>
@@ -1755,13 +1979,13 @@
 
       <!-- General Advice Callout -->
       <div style="background-color: rgba(229, 193, 88, 0.08); border-left: 5px solid var(--color-gold-bright); border-radius: 4px; padding: 1.5rem 2rem; margin-top: 2.5rem; font-size: 0.92rem; color: var(--color-navy-dark); line-height: 1.6; text-align: left;">
-        <strong style="color: var(--color-gold-dark); display: block; margin-bottom: 0.5rem;"><i class="fa-solid fa-circle-exclamation"></i> Menstruation Exemptions for Farewell Tawāf:</strong>
-        If a woman gets her menses or postpartum bleeding before leaving Makkah to return to Bangladesh and has already performed the obligatory Tawāf al-Ifadah, she is completely exempted from the Farewell Tawāf (Tawāf al-Wada') and can depart without any penalty or compensatory sacrifice.
+        <strong style="color: var(--color-gold-dark); display: block; margin-bottom: 0.5rem;"><i class="fa-solid fa-circle-exclamation"></i> <i class="fa-solid fa-circle-exclamation"></i> ঋতুবতী নারীর বিদায়ী তাওয়াফ থেকে অব্যাহতি:</strong>
+        যদি কোনো নারীর মক্কা ত্যাগের পূর্বে ঋতুস্রাব বা নিফাস শুরু হয় এবং তিনি ইতোমধ্যে ফরয তাওয়াফে ইফাদাহ সম্পন্ন করে থাকেন, তাহলে তাঁর জন্য বিদায়ী তাওয়াফ (তাওয়াফুল ওয়াদা) করা আবশ্যক নয়। তিনি কোনো কাফফারা বা হাদী ছাড়াই মক্কা ত্যাগ করতে পারবেন।
       </div>
 
       <div style="text-align: center; margin-top: 2.5rem;">
-        <a href="https://islamqa.info/en/answers/36619/hajj-rules-for-women" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 0.5rem;">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Read Complete Scholarly Source on IslamQA
+        <a href="https://islamqa.info/bn/answers/36619/%E0%A6%A8%E0%A6%BE%E0%A6%B0%E0%A7%80%E0%A6%A6%E0%A7%87%E0%A6%B0-%E0%A6%9C%E0%A6%A8%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%8B%E0%A6%9C%E0%A7%8D%E0%A6%AF-%E0%A6%B9%E0%A6%9C%E0%A7%8D%E0%A6%9C%E0%A7%87%E0%A6%B0-%E0%A6%AC%E0%A6%BF%E0%A6%A7%E0%A6%BF%E0%A6%AC%E0%A6%BF%E0%A6%A7%E0%A6%BE%E0%A6%A8" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); text-decoration: underline; font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> IslamQA-তে বিস্তারিত বিধান পড়ুন
         </a>
       </div>
     </div>
@@ -1771,10 +1995,10 @@
   <section id="video-lectures" class="why-choose-section" style="background-color: var(--color-cream); padding: 5rem 0;">
     <div class="container" style="max-width: 800px;">
       <div class="section-header" style="text-align: center; margin-bottom: 3.5rem;">
-        <span class="section-tag">LECTURES</span>
-        <h2 class="section-title">Learn Through Video Lessons</h2>
+        <span class="section-tag">ভিডিও পাঠ</span>
+        <h2 class="section-title">ভিডিওর মাধ্যমে হজ্জ ও উমরাহ শিখুন</h2>
         <div class="header-divider"></div>
-        <p class="section-subtitle">Comprehensive lecture series and video demonstrations to clarify practical actions and avoid common errors.</p>
+        <p class="section-subtitle">হজ্জ ও উমরাহর বিধান, ব্যবহারিক পদ্ধতি এবং সাধারণ ভুলগুলো এড়িয়ে চলার জন্য নির্বাচিত ভিডিও লেকচার ও প্রদর্শনী।</p>
       </div>
 
       <!-- Video Cards -->
@@ -1785,11 +2009,11 @@
   
           <div style="margin-bottom: 1.25rem;">
             <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; display:block; margin-bottom:0.3rem;">
-              Multi-Part Lecture Series
+              বিস্তারিত ধারাবাহিক লেকচার
             </span>
   
             <h3 style="font-family: var(--font-serif); font-size:1.4rem; color:var(--color-navy-dark); font-weight:600; margin:0;">
-              Detailed Lessons on Hajj &amp; Umrah
+              হজ্জ ও উমরাহ বিষয়ক বিস্তারিত আলোচনা
             </h3>
           </div>
   
@@ -1797,7 +2021,7 @@
             <iframe
               style="position:absolute; inset:0; width:100%; height:100%; border:0;"
               src="https://www.youtube.com/embed/playlist?list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"
-              title="Hajj & Umrah Lecture Series"
+              title="হজ্জ ও উমরাহ বিষয়ক বিস্তারিত আলোচনা"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen>
             </iframe>
@@ -1805,7 +2029,7 @@
   
           <div style="padding-top:1.25rem;">
             <p style="color:var(--color-charcoal); font-size:0.95rem; line-height:1.6; font-weight:300; margin:0;">
-              This comprehensive lecture series explains the rites of Hajj, common mistakes and practical guidance. Click the previous and next buttons on the player to watch all available lessons in the series.
+              হজ্জের বিভিন্ন আমল, সাধারণ ভুল এবং ব্যবহারিক দিকনির্দেশনা নিয়ে এই ধারাবাহিক লেকচারগুলো প্রস্তুত করা হয়েছে। প্লেলিস্টের সবগুলো ভিডিও দেখতে ভিডিও প্লেয়ারের পূর্ববর্তী (Previous) ও পরবর্তী (Next) বাটন ব্যবহার করুন।
             </p>
           </div>
           <a href="https://www.youtube.com/playlist?list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"
@@ -1826,13 +2050,13 @@
             >
           
               <div>
-                  <div style="font-weight:600; color:var(--color-navy-dark);">
-                      Continue Learning on YouTube
-                  </div>
-          
-                  <div style="font-size:.9rem; color:var(--color-text-light);">
-                      Browse the complete lecture series
-                  </div>
+                <div style="font-weight:600; color:var(--color-navy-dark);">
+                    ইউটিউবে সম্পূর্ণ লেকচার সিরিজ দেখুন
+                </div>
+                
+                <div style="font-size:.9rem; color:var(--color-text-light);">
+                    প্লেলিস্টের সব ভিডিও ব্রাউজ করুন
+                </div>
               </div>
           
               <i class="fa-solid fa-arrow-right"
@@ -1846,11 +2070,11 @@
   
           <div style="margin-bottom: 1.25rem;">
             <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; display:block; margin-bottom:0.3rem;">
-              Featured Demonstration
+              নির্বাচিত ভিডিও
             </span>
   
             <h3 style="font-family: var(--font-serif); font-size:1.4rem; color:var(--color-navy-dark); font-weight:600; margin:0;">
-              How to Wear the Garment of Ihrām
+              ইহরামের কাপড় পরিধানের সঠিক পদ্ধতি
             </h3>
           </div>
   
@@ -1865,9 +2089,9 @@
           </div>
   
           <div style="padding-top:1.25rem;">
-            <p style="color:var(--color-charcoal); font-size:0.95rem; line-height:1.6; font-weight:300; margin:0;">
-              A short video published by Saudi Ministry of Hajj and Umrah to demonstrate how to wear the garments of Ihrām easily and comfortably.
-            </p>
+              <p style="color:var(--color-charcoal); font-size:0.95rem; line-height:1.6; font-weight:300; margin:0;">
+                সৌদি আরবের হজ্জ ও উমরাহ মন্ত্রণালয় প্রকাশিত এই সংক্ষিপ্ত ভিডিওতে ইহরামের কাপড় সহজ ও সঠিকভাবে পরিধানের পদ্ধতি প্রদর্শন করা হয়েছে।
+              </p>
           </div>
   
         </div>
@@ -1881,8 +2105,8 @@
   <section id="recommended-books" class="why-choose-section" style="background-color: var(--color-white); padding: 5rem 0;">
     <div class="container">
       <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
-        <span class="section-tag">LITERATURE</span>
-        <h2 class="section-title">Recommended Books</h2>
+        <span class="section-tag">পাঠ্যসামগ্রী</span>
+        <h2 class="section-title">নির্বাচিত গ্রন্থ</h2>
         <div class="header-divider"></div>
         <p class="section-subtitle">Trusted literature from respected publishers based on authentic narrations.</p>
       </div>
@@ -1898,16 +2122,16 @@
               <img src="src/assets/images/umrah_handbook.jpg" alt="Performing Umrah" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">Sabuj Uddyog Publications</span>
+            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
             <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">উমরা হ্যান্ডবুক</h3>
             <!-- Description -->
             <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
-              A complete, easy-to-read manual outlining the essential rules, steps, tips and authentic supplications for Umrah.
+              উমরার বিধান, ধাপসমূহ, প্রয়োজনীয় পরামর্শ এবং সহীহ দোআসমূহ সহজ ভাষায় উপস্থাপিত একটি পূর্ণাঙ্গ নির্দেশিকা।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1733984159" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> Where to Buy</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1733984159" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 2 -->
@@ -1918,16 +2142,16 @@
               <img src="src/assets/images/hajj_umrah_handbook.jpg" alt="Performing Hajj &amp; Umrah" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">Sabuj Uddyog Publications</span>
+            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
             <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">হজ্জ্ব-উমরা হ্যান্ডবুক</h3>
             <!-- Description -->
             <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
-              A comprehensive volume offering precise details and day-by-day instructions, practical tips and authentic supplications for both Hajj and Umrah.
+              হজ্জ্ব ও উমরার বিধান, ধাপে ধাপে করণীয়, ব্যবহারিক পরামর্শ এবং সহীহ দোআসমূহ নিয়ে একটি বিস্তারিত নির্দেশিকা।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1745830724" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> Where to Buy</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1745830724" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 3 -->
@@ -1938,16 +2162,16 @@
               <img src="src/assets/images/supplication_handbook.jpg" alt="Book of Du'ā" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">Sabuj Uddyog Publications</span>
+            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
             <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">কুরআন হাদীস ভিত্তিক দোয়ার সংকলন</h3>
             <!-- Description -->
             <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
-              A selection of authentic, highly beneficial supplications compiled from the Holy Qur'ān and authentic prophetic Sunnah literature that you can utilize during his Hajj travel.
+              কুরআন ও সহীহ হাদীস থেকে সংকলিত প্রয়োজনীয় ও উপকারী দোআসমূহের একটি নির্ভরযোগ্য সংকলন, যা হজ্জ্ব ও উমরার সফরে বিশেষভাবে সহায়ক।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1745831551" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> Where to Buy</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1745831551" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 4 -->
@@ -1963,11 +2187,11 @@
             <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">Getting the Best out of Al-Hajj</h3>
             <!-- Description -->
             <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
-              An invaluable scholarly work outlining practical tips, health guidelines, and spiritual advice to maximize your rewards during Hajj.
+              হজ্জ্বকে আরও ফলপ্রসূ করতে প্রয়োজনীয় ব্যবহারিক পরামর্শ, স্বাস্থ্যবিষয়ক নির্দেশনা এবং ঈমানী ও আত্মশুদ্ধিমূলক দিকনির্দেশনা সম্বলিত একটি মূল্যবান গ্রন্থ।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://darussalampublication.com/product/getting-the-best-out-of-al-hajj-pilgrimage/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> Where to Buy</a>
+          <a href="https://darussalampublication.com/product/getting-the-best-out-of-al-hajj-pilgrimage/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
       </div>
@@ -1980,10 +2204,10 @@
   <section id="luggage-checklist" class="why-choose-section" style="background-color: var(--color-cream); padding: 5rem 0;" id="checklist">
     <div class="container" style="max-width: 750px;">
       <div class="section-header" style="text-align: center; margin-bottom: 3.5rem;">
-        <span class="section-tag">PREPARATION</span>
-        <h2 class="section-title">Hajj Packing Checklist</h2>
+        <span class="section-tag">প্রস্তুতি</span>
+        <h2 class="section-title">হজ্জ্বের লাগেজ প্রস্তুতি তালিকা</h2>
         <div class="header-divider"></div>
-        <p class="section-subtitle">Prepare your luggage step-by-step with zero omissions.</p>
+        <p class="section-subtitle">যাত্রার আগে প্রয়োজনীয় সবকিছু গুছিয়ে নিতে অনুসরণ করুন একটি পূর্ণাঙ্গ চেকলিস্ট।</p>
       </div>
 
       <!-- Packing Checklist Card -->
@@ -1991,14 +2215,27 @@
         <div style="width: 64px; height: 64px; background-color: rgba(24, 31, 90, 0.05); color: var(--color-navy-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.5rem;">
           <i class="fa-solid fa-clipboard-list"></i>
         </div>
-        <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">Hajj Packing Checklist</h3>
+        <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 600;">
+        হজ্জ্বের লাগেজ প্রস্তুতি তালিকা
+        </h3>     
         <p style="color: var(--color-charcoal); font-size: 1rem; line-height: 1.7; font-weight: 300; max-width: 550px; margin-bottom: 2rem;">
-          A printable checklist will be added soon to help pilgrims prepare their luggage. Stay tuned for a complete list covering documents, medication, clothing, toiletries, and flight essentials.
+        খুব শিগগিরই একটি প্রিন্টযোগ্য চেকলিস্ট যুক্ত করা হবে, যাতে হজ্জ্বের সফরের জন্য প্রয়োজনীয় সবকিছু সহজে প্রস্তুত করা যায়। এতে প্রয়োজনীয় কাগজপত্র, ওষুধ, পোশাক, ব্যক্তিগত ব্যবহার্য সামগ্রী এবং ভ্রমণসংক্রান্ত প্রয়োজনীয় জিনিসের পূর্ণাঙ্গ তালিকা থাকবে।
         </p>
-
         <!-- Visually Complete Button disabled with Coming Soon tooltip -->
-        <button class="btn btn-outline" style="padding: 0.8rem 2rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 0.75rem; cursor: not-allowed; opacity: 0.65;" disabled="" data-tooltip="We are compiling a pristine PDF checklist for you!">
-          <i class="fa-solid fa-download"></i> Download Checklist <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: var(--color-gold-bright); color: var(--color-navy-dark); padding: 0.15rem 0.4rem; border-radius: 3px; font-weight: 600; margin-left: 0.5rem;">Coming Soon</span>
+        
+        <!-- Button -->
+        <button class="btn btn-outline"
+                style="padding: 0.8rem 2rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 0.75rem; cursor: not-allowed; opacity: 0.65;"
+                disabled
+                data-tooltip="আপনার জন্য একটি পূর্ণাঙ্গ PDF চেকলিস্ট প্রস্তুত করা হচ্ছে।">
+        
+            <i class="fa-solid fa-download"></i>
+        
+            চেকলিস্ট ডাউনলোড করুন
+        
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: var(--color-gold-bright); color: var(--color-navy-dark); padding: 0.15rem 0.4rem; border-radius: 3px; font-weight: 600; margin-left: 0.5rem;">
+                শীঘ্রই আসছে
+            </span>
         </button>
       </div>
     </div>
@@ -2016,17 +2253,24 @@
         <div style="width: 64px; height: 64px; background-color: rgba(24, 31, 90, 0.04); color: var(--color-gold-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.5rem; border: 1px solid rgba(229, 193, 88, 0.2);">
           <i class="fa-solid fa-circle-question"></i>
         </div>
-        
-        <h2 style="font-family: var(--font-serif); font-size: 2rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 700;">Still Have Questions?</h2>
-        <div style="width: 50px; height: 2px; background-color: var(--color-gold-bright); margin: 0 auto 1.5rem;"></div>
-        
-        <p style="color: var(--color-charcoal); font-size: 1rem; line-height: 1.7; font-weight: 300; margin-bottom: 2.25rem; max-width: 585px; margin-left: auto; margin-right: auto;">
-          While this resources page serves as your authoritative guide for learning and executing the sacred rituals of Hajj and Umrah, you may have other practical, travel, or administrative questions. We have compiled a comprehensive FAQ covering logistics, packages, schedules, and more.
-        </p>
-        
-        <a href="faq.html" class="btn btn-primary" style="background-color: var(--color-gold-bright); color: var(--color-navy-dark); font-weight: 600; padding: 0.9rem 2.25rem; border-radius: 4px; border: 1px solid var(--color-gold-bright); display: inline-flex; align-items: center; gap: 0.75rem; box-shadow: 0 5px 20px rgba(229,193,88,0.25); transition: all 0.2s;" onmouseover="this.style.backgroundColor='var(--color-gold-dark)'; this.style.borderColor='var(--color-gold-dark)'; this.style.color='white';" onmouseout="this.style.backgroundColor='var(--color-gold-bright)'; this.style.borderColor='var(--color-gold-bright)'; this.style.color='var(--color-navy-dark)';">
-          <i class="fa-solid fa-circle-info"></i> Explore the Hajj &amp; Umrah FAQ
-        </a>
+          <h2 style="font-family: var(--font-serif); font-size: 2rem; color: var(--color-navy-dark); margin-bottom: 1rem; font-weight: 700;">
+          এখনও কোনো প্রশ্ন আছে?
+          </h2>
+          
+          <div style="width: 50px; height: 2px; background-color: var(--color-gold-bright); margin: 0 auto 1.5rem;"></div>
+          
+          <p style="color: var(--color-charcoal); font-size: 1rem; line-height: 1.7; font-weight: 300; margin-bottom: 2.25rem; max-width: 585px; margin-left: auto; margin-right: auto;">
+          এই রিসোর্স পৃষ্ঠায় হজ্জ্ব ও উমরার ইবাদত যথাসম্ভব সহীহভাবে আদায় করার জন্য প্রয়োজনীয় নির্দেশনা একত্রিত করা হয়েছে। তবে ভ্রমণ, প্যাকেজ, সময়সূচি, আবাসন কিংবা অন্যান্য প্রশাসনিক বিষয়ে আপনার অতিরিক্ত প্রশ্ন থাকতে পারে। সেসবের উত্তর আমরা একটি বিস্তারিত প্রশ্নোত্তর (FAQ) বিভাগে সংকলন করেছি।
+          </p>
+          
+          <a href="faq.html"
+             class="btn btn-primary"
+             style="background-color: var(--color-gold-bright); color: var(--color-navy-dark); font-weight: 600; padding: 0.9rem 2.25rem; border-radius: 4px; border: 1px solid var(--color-gold-bright); display: inline-flex; align-items: center; gap: 0.75rem; box-shadow: 0 5px 20px rgba(229,193,88,0.25); transition: all 0.2s;"
+             onmouseover="this.style.backgroundColor='var(--color-gold-dark)'; this.style.borderColor='var(--color-gold-dark)'; this.style.color='white';"
+             onmouseout="this.style.backgroundColor='var(--color-gold-bright)'; this.style.borderColor='var(--color-gold-bright)'; this.style.color='var(--color-navy-dark)';">
+              <i class="fa-solid fa-circle-info"></i>
+              হজ্জ্ব ও উমরা সম্পর্কিত প্রশ্নোত্তর দেখুন
+          </a>
       </div>
     </div>
   </section>
@@ -2037,50 +2281,49 @@
       <div class="container footer-grid-layout">
         <div class="footer-brand-column">
           <div class="footer-logo">
-            
-            <img src="/src/assets/images/logo.png" alt="Hajj Gateway" class="logo-img" style="height: 40px; width: auto; object-fit: contain; margin-right: 12px;" onerror="this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';">
+            <img src="../src/assets/images/logo.png" alt="Hajj Gateway" class="logo-img" style="height: 40px; width: auto; object-fit: contain; margin-right: 12px;" onerror="this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';">
             
             <div class="logo-icon text-accent" id="footer-logo-fallback" style="display: none;">
-              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
-            <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"></path>
-            <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"></path>
-            <circle cx="50" cy="52" r="5" fill="currentColor"></circle>
-          </svg>
+              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 15C32 30 25 50 25 75H75C75 50 68 30 50 15Z" stroke="currentColor" stroke-width="4"></path>
+                <path d="M50 35C42 43 38 55 38 75H62C62 55 58 43 50 35Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2"></path>
+                <circle cx="50" cy="52" r="5" fill="currentColor"></circle>
+              </svg>
             </div>
-            <span class="footer-brand-title" data-custom-key="brandName">Hajj Gateway</span>
+            <span class="footer-brand-title">হজ্জ গেটওয়ে</span>
           </div>
-          <p class="footer-brand-desc">Facilitating premium Hajj services for Bangladeshi pilgrims. Our mission is to deliver authentic ritual execution according to the Sunnah paired with complete physical comfort.</p>
-          <div class="footer-slogan">"<span data-custom-key="brandSlogan">Worship. Sunnah. Comfort.</span>"</div>
+          <p class="footer-brand-desc">বাংলাদেশি হজ্জযাত্রীদের জন্য প্রিমিয়াম মানের হজ্জ সেবা। সুন্নাহ অনুযায়ী হজ্জ পালন এবং স্বাচ্ছন্দ্যময় হজ্জ সফর নিশ্চিত করাই আমাদের অঙ্গীকার।</p>
+          <div class="footer-slogan">"<span data-custom-key="brandSlogan">ইবাদাহ। সুন্নাহ। স্বাচ্ছন্দ্য।</span>"</div>
         </div>
 
 
         <div class="footer-links-column">
-          <h4>Essential Links</h4>
+          <h4 class="">গুরুত্বপূর্ণ লিংক</h4>
           <ul>
-            <li><a href="index.html"><i class="fa-solid fa-chevron-right text-accent"></i> Home Page</a></li>
-            <li><a href="about.html"><i class="fa-solid fa-chevron-right text-accent"></i> About Hajj Gateway</a></li>
-            <li><a href="index.html#packages"><i class="fa-solid fa-chevron-right text-accent"></i> Core Packages</a></li>
-            <li><a href="index.html#contact"><i class="fa-solid fa-chevron-right text-accent"></i> Physical Head Office</a></li>
+            <li><a href="#"><i class="fa-solid fa-chevron-right text-accent"></i> হোম পেইজ</a></li>
+            <li><a href="about.html"><i class="fa-solid fa-chevron-right text-accent"></i> হজ্জ গেটওয়ে সম্পর্কে</a></li>
+            <li><a href="#packages"><i class="fa-solid fa-chevron-right text-accent"></i> আমাদের প্যাকেজসমূহ</a></li>
+            <li><a href="#contact"><i class="fa-solid fa-chevron-right text-accent"></i> আমাদের প্রধান কার্যালয়</a></li>
           </ul>
         </div>
 
 
         <div class="footer-links-column">
-          <h4>Pilgrim Resources</h4>
-          <ul>
-            <li><a href="resources.html"><i class="fa-solid fa-chevron-right text-accent"></i> Hajj &amp; Umrah Guideline</a></li>
-            <li><a href="#luggage-checklist"><i class="fa-solid fa-chevron-right text-accent"></i> Luggage Checklist</a></li>
-            <li><a href="faq.html"><i class="fa-solid fa-chevron-right text-accent"></i> FAQ</a></li>
+          <h4 class="">হজ্জযাত্রীদের জন্য রিসোর্স</h4>
+          <ul>        
+            <li><a href="resources.html"><i class="fa-solid fa-chevron-right text-accent"></i> হজ্জ ও উমরাহ গাইডলাইন</a></li>
+            <li><a href="resources.html#luggage-checklist"><i class="fa-solid fa-chevron-right text-accent"></i> লাগেজ চেকলিস্ট</a></li>
+            <li><a href="faq.html"><i class="fa-solid fa-chevron-right text-accent"></i> জিজ্ঞাসিত প্রশ্নাবলি</a></li>
           </ul>
         </div>
 
 
         <div class="footer-contact-column">
-          <h4>Emergency Contact</h4>
-          <p><i class="fa-solid fa-map-marker text-accent"></i> <span data-custom-key="address">169 (Level 2) Fakirerpool, Dhaka 1000</span></p>
-          <p><i class="fa-solid fa-phone text-accent"></i> Hotline: <a href="tel:01710471385" data-custom-key="phone-link">01710471385</a></p>
-          <p><i class="fa-solid fa-envelope text-accent"></i> Email: <a href="mailto:info@hajjgatewaybd.com" data-custom-key="email-link">info@hajjgatewaybd.com</a></p>
-          <p class="license-tag"><i class="fa-solid fa-id-card text-accent"></i> In association with licensed partner (Govt. License No. 0502)</p>
+          <h4 class="">জরুরি যোগাযোগ</h4>
+          <p><i class="fa-solid fa-map-marker text-accent"></i> <span data-custom-key="address">১৬৯ (২য় তলা) ফকিরাপুল, ঢাকা ১০০০</span></p>
+          <p><i class="fa-solid fa-phone text-accent"></i> হটলাইন: <a href="tel:01710471385" data-custom-key="phone-link"><span data-custom-key="phone">01710471385</span></a></p>
+          <p><i class="fa-solid fa-envelope text-accent"></i> ইমেইল: <a href="mailto:info@hajjgatewaybd.com" data-custom-key="email-link">info@hajjgatewaybd.com</a></p>
+          <p class="license-tag"><i class="fa-solid fa-id-card text-accent"></i> সরকার অনুমোদিত লাইসেন্সধারী অংশীদারের সহযোগিতায় পরিচালিত (লাইসেন্স নং: ০৫০২)</p>
         </div>
       </div>
     </div>
@@ -2088,16 +2331,13 @@
 
     <div class="footer-bottom">
       <div class="container footer-bottom-flex">
-        <p class="copyright-text">© Hajj Gateway Bangladesh. All Rights Reserved.</p>
+        <p class="copyright-text">© হজ্জ গেটওয়ে বাংলাদেশ। সর্বস্বত্ব সংরক্ষিত।</p>
         <p class="footer-links-row">
-          <a href="https://www.facebook.com/people/Hajj-Gateway/61577401474845/" target="_blank" rel="noopener noreferrer" class="hover:text-accent"><i class="fa-brands fa-facebook"></i> Facebook Group</a>
+          <a href="https://www.facebook.com/people/Hajj-Gateway/61577401474845/" target="_blank" rel="noopener noreferrer" class="hover:text-accent"><i class="fa-brands fa-facebook"></i> ফেসবুক গ্রুপ</a>
         </p>
       </div>
     </div>
   </footer>
-
-  <!-- Universal Interactive Tooltip Container -->
-  <div class="interactive-tooltip" id="global-tooltip"></div>
 
   <!-- Custom Script -->
   <script src="/js/script.js"></script>
