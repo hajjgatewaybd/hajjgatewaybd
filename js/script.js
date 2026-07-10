@@ -424,15 +424,9 @@ function initJourneyNavigators() {
       }
       if (btnNext) {
         if (currentStepIndex === totalSteps - 1) {
-          btnNext.innerHTML = 
-            isBangla
-            ? 'সম্পূর্ণ হয়েছে <i class="fa-solid fa-circle-check"></i>'
-            : 'Complete <i class="fa-solid fa-circle-check"></i>';
+          btnNext.innerHTML = 'Complete <i class="fa-solid fa-circle-check"></i>';
         } else {
-          btnNext.innerHTML =
-            isBangla
-            ? 'পরবর্তী <i class="fa-solid fa-arrow-right"></i>'
-            : 'Next <i class="fa-solid fa-arrow-right"></i>';
+          btnNext.innerHTML = 'Next <i class="fa-solid fa-arrow-right"></i>';
         }
       }
 
