@@ -312,6 +312,13 @@ function initFormSubmission() {
 // 7. Interactive Journey Navigator for Umrah & Hajj
 function initJourneyNavigators() {
   const navigators = document.querySelectorAll('.journey-navigator-container');
+  const isBangla = document.documentElement.lang === "bn";
+
+  function toBilingualNumber(num) {
+    if (!isBangla) return num.toString();
+    const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    return num.toString().split('').map(digit => banglaDigits[digit] || digit).join('');
+  }
   
   navigators.forEach(container => {
     const slides = container.querySelectorAll('.journey-step-slide');
@@ -330,7 +337,7 @@ function initJourneyNavigators() {
     
     // Set total steps text
     if (totalStepsText) {
-      totalStepsText.textContent = totalSteps;
+      totalStepsText.textContent = toBilingualNumber(totalSteps);
     }
     
     // Dynamic Milestone Generation
@@ -339,8 +346,8 @@ function initJourneyNavigators() {
       for (let i = 0; i < totalSteps; i++) {
         const node = document.createElement('button');
         node.className = 'journey-milestone-node';
-        node.textContent = i + 1;
-        node.setAttribute('aria-label', `Go to Step ${i + 1}`);
+        node.textContent = toBilingualNumber(i + 1);
+        node.setAttribute('aria-label', isBangla ? `ধাপ ${toBilingualNumber(i + 1)}-এ যান` : `Go to Step ${i + 1}`);
         node.setAttribute('role', 'button');
         node.addEventListener('click', () => {
           goToStep(i, true);
@@ -415,7 +422,7 @@ function initJourneyNavigators() {
       
       // Update textual label indicator
       if (currentStepText) {
-        currentStepText.textContent = currentStepIndex + 1;
+        currentStepText.textContent = toBilingualNumber(currentStepIndex + 1);
       }
       
       // Update Nav Buttons State
@@ -424,9 +431,13 @@ function initJourneyNavigators() {
       }
       if (btnNext) {
         if (currentStepIndex === totalSteps - 1) {
-          btnNext.innerHTML = 'Complete <i class="fa-solid fa-circle-check"></i>';
+          btnNext.innerHTML = isBangla 
+            ? 'সম্পন্ন করুন <i class="fa-solid fa-circle-check"></i>' 
+            : 'Complete <i class="fa-solid fa-circle-check"></i>';
         } else {
-          btnNext.innerHTML = 'Next <i class="fa-solid fa-arrow-right"></i>';
+          btnNext.innerHTML = isBangla 
+            ? 'পরবর্তী <i class="fa-solid fa-arrow-right"></i>' 
+            : 'Next <i class="fa-solid fa-arrow-right"></i>';
         }
       }
 
