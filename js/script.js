@@ -432,7 +432,7 @@ function initJourneyNavigators() {
       if (btnNext) {
         if (currentStepIndex === totalSteps - 1) {
           btnNext.innerHTML = isBangla 
-            ? 'সম্পন্ন হয়েছে <i class="fa-solid fa-circle-check"></i>' 
+            ? 'শেষ <i class="fa-solid fa-circle-check"></i>' 
             : 'Complete <i class="fa-solid fa-circle-check"></i>';
         } else {
           btnNext.innerHTML = isBangla 
