@@ -255,7 +255,7 @@
 </head>
 <body>
 
-  <!-- Navigation Bar -->
+ <!-- Navigation Bar -->
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="index.html" class="nav-logo">
@@ -279,13 +279,6 @@
         </div>
       </a>
 
-      <!-- Hamburger Menu for Mobile -->
-      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
       <!-- Navigation Links -->
       <ul class="nav-menu" id="nav-menu">
         <li><a href="index.html" class="nav-link" data-tooltip="Return to the Hajj Gateway home page">Home</a></li>
@@ -293,17 +286,25 @@
         <li><a href="resources.html" class="nav-link" data-tooltip="Essential resources to prepare for your journey">Guides & Resources</a></li>
         <li><a href="faq.html" class="nav-link active">FAQ</a></li>
         <li><a href="index.html#contact" class="nav-link" data-tooltip="Locate our office or write to us">Contact</a></li>
-        <li class="lang-switcher">
-          <button class="lang-btn" id="lang-btn" data-tooltip="Bilingual Support (Coming Soon)">
-            <i class="fa-solid fa-globe"></i> English <i class="fa-solid fa-chevron-down text-xs"></i>
-          </button>
-          <div class="lang-dropdown">
-            <a href="#" class="lang-option active">English</a>
-            <a href="#" class="lang-option-disabled">বাংলা (Soon)</a>
-          </div>
-        </li>
-        <li><a href="index.html#contact" class="btn btn-topNavPreReg nav-cta">Pre-Register Now</a></li>
+        <li class="mobile-only-cta"><a href="index.html#contact" class="btn btn-topNavPreReg nav-cta">Pre-Register Now</a></li>
       </ul>
+
+      <!-- Language Toggle & Mobile Hamburger Group -->
+      <div class="nav-right-group">
+        <div class="lang-toggle-switch">
+          <a href="#" class="lang-toggle-btn active" id="lang-toggle-en">EN</a>
+          <a href="bn/faq.html" class="lang-toggle-btn" id="lang-toggle-bn">বাং</a>
+        </div>
+
+        <a href="index.html#contact" class="btn btn-topNavPreReg nav-cta desktop-only-cta">Pre-Register Now</a>
+
+        <!-- Hamburger Menu for Mobile -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </nav>
 
@@ -635,6 +636,34 @@
             </div>
           </div>
         </div>
+        <!-- Q10 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Is it obligatory to perform Hajj immediately once one is able, or can it be delayed?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              According to the majority of scholars (including Abu Hanifah, Malik, and Ahmad), Hajj must be performed <strong>immediately (on the spot)</strong> once a person becomes financially and physically able. It is sinful to delay it to a later year without a valid excuse (such as illness or lack of safe passage). The Prophet (ﷺ) said: "Hasten to perform Hajj, for none of you knows what will happen to him." (Musnad Ahmad: 2867).
+              <br><a href="https://islamqa.info/en/answers/41702/is-it-obligatory-to-perform-hajj-immediately-once-one-is-able" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.65rem; text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read more on IslamQA</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="faq-accordion-item">
+          <button class="faq-accordion-header" aria-expanded="false">
+            Can children perform Hajj, and does it count as their obligatory Hajj?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-accordion-body">
+            <div class="faq-accordion-content">
+              Yes, children can perform Hajj, and their Hajj is valid and they (as well as their parents) will receive immense rewards for it. However, it <strong>does not excuse</strong> them from the obligatory Hajj of adulthood. Once the child reaches puberty and meets the capability criteria, they must perform Hajj again.
+            </div>
+          </div>
+        </div>
+
+
       </div>
     </div>
   </section>
