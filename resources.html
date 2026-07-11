@@ -106,13 +106,6 @@
         </div>
       </a>
 
-      <!-- Hamburger Menu for Mobile -->
-      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
       <!-- Navigation Links -->
       <ul class="nav-menu" id="nav-menu">
         <li><a href="index.html" class="nav-link" data-tooltip="Return to the Hajj Gateway home page">Home</a></li>
@@ -120,17 +113,25 @@
         <li><a href="#" class="nav-link active">Guides & Resources</a></li>
         <li><a href="faq.html" class="nav-link" data-tooltip="Frequently Asked Questions about Hajj and Umrah">FAQ</a></li>
         <li><a href="index.html#contact" class="nav-link" data-tooltip="Locate our office or write to us">Contact</a></li>
-        <li class="lang-switcher">
-          <button class="lang-btn" id="lang-btn" data-tooltip="Bilingual Support (Coming Soon)">
-            <i class="fa-solid fa-globe"></i> English <i class="fa-solid fa-chevron-down text-xs"></i>
-          </button>
-          <div class="lang-dropdown">
-            <a href="#" class="lang-option active">English</a>
-            <a href="#" class="lang-option-disabled">বাংলা (Soon)</a>
-          </div>
-        </li>
-        <li><a href="index.html#contact" class="btn btn-topNavPreReg nav-cta">Pre-Register Now</a></li>
+        <li class="mobile-only-cta"><a href="index.html#contact" class="btn btn-topNavPreReg nav-cta">Pre-Register Now</a></li>
       </ul>
+
+      <!-- Language Toggle & Mobile Hamburger Group -->
+      <div class="nav-right-group">
+        <div class="lang-toggle-switch">
+          <a href="#" class="lang-toggle-btn active" id="lang-toggle-en">EN</a>
+          <a href="bn/resources.html" class="lang-toggle-btn" id="lang-toggle-bn">বাং</a>
+        </div>
+
+        <a href="index.html#contact" class="btn btn-topNavPreReg nav-cta desktop-only-cta">Pre-Register Now</a>
+
+        <!-- Hamburger Menu for Mobile -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </nav>
 
