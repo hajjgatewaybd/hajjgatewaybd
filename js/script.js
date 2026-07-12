@@ -185,6 +185,45 @@ function initFormSubmission() {
   const isBangla = document.documentElement.lang === "bn";
   
   if (form) {
+    // Show/hide conditional referrer field based on selection
+    const heardAboutSelect = form.querySelector('[name="heardAbout"]');
+    const referrerGroup = form.querySelector('#referrer-group');
+    if (heardAboutSelect && referrerGroup) {
+      heardAboutSelect.addEventListener('change', () => {
+        if (heardAboutSelect.value === 'Recommended by someone') {
+          referrerGroup.style.display = 'block';
+          // Use setTimeout to allow browser to register display: block before transitioning opacity/maxHeight
+          setTimeout(() => {
+            referrerGroup.style.opacity = '1';
+            referrerGroup.style.maxHeight = '100px';
+          }, 10);
+        } else {
+          referrerGroup.style.opacity = '0';
+          referrerGroup.style.maxHeight = '0';
+          setTimeout(() => {
+            if (heardAboutSelect.value !== 'Recommended by someone') {
+              referrerGroup.style.display = 'none';
+            }
+          }, 300);
+          
+          // Clear conditional field input value when hidden
+          const referrerInput = referrerGroup.querySelector('[name="referrerName"]');
+          if (referrerInput) referrerInput.value = '';
+        }
+      });
+    }
+
+    // Hide conditional fields when the form is reset
+    form.addEventListener('reset', () => {
+      if (referrerGroup) {
+        referrerGroup.style.opacity = '0';
+        referrerGroup.style.maxHeight = '0';
+        setTimeout(() => {
+          referrerGroup.style.display = 'none';
+        }, 300);
+      }
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
@@ -216,6 +255,9 @@ function initFormSubmission() {
       const hajjYear = formData.get('hajjYear');
       const pkg = formData.get('packageInterest');
       const message = formData.get('message');
+      const heardAbout = formData.get('heardAbout') || '';
+      const referrerName = formData.get('referrerName') || '';
+      const numPilgrims = parseInt(formData.get('numPilgrims'), 10) || 1;
 
       // Send to Cloudflare Worker
       const payload = {
@@ -224,7 +266,10 @@ function initFormSubmission() {
         email,
         hajjYear,
         packageInterest: pkg,
-        message
+        message,
+        heardAbout,
+        referrerName,
+        numPilgrims
       };
       
       fetch(workerUrl, {
