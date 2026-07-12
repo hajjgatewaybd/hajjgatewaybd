@@ -442,7 +442,8 @@
                 <label for="form-year">কাঙ্ক্ষিত হজ্জের বছর</label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-calendar-check input-icon"></i>
-                  <select id="form-year" name="hajjYear">
+                  <select id="form-year" name="hajjYear" required="">
+	            <option value="" disabled="" selected="">নির্বাচন করুন</option>
                     <option value="2027" selected="">হজ্জ ২০২৭ (প্রাক-নিবন্ধন চলছে)</option>
                     <option value="2028">হজ্জ ২০২৮ (অগ্রিম বুকিং)</option>
                     <option value="2029">হজ্জ ২০২৯ (দীর্ঘমেয়াদী পরিকল্পনা)</option>
@@ -455,12 +456,48 @@
                 <label for="form-package">পছন্দনীয় প্যাকেজ</label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-layer-group input-icon"></i>
-                  <select id="form-package" name="packageInterest">
+                  <select id="form-package" name="packageInterest" required="">
+	            <option value="" disabled="" selected="">নির্বাচন করুন</option>
                     <option value="none">এখনো সিদ্ধান্ত নিইনি / কাস্টমাইজড করতে চাই</option>
                     <option value="standard">স্ট্যান্ডার্ড প্যাকেজ</option>
                     <option value="premium">প্রিমিয়াম প্যাকেজ</option>
                   </select>
                 </div>
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label for="form-pilgrims">হজ্জযাত্রীর সংখ্যা <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-users input-icon"></i>
+                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="যেমন: ২" min="1" step="1" inputmode="numeric" required="">
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label for="form-heard">আপনি হজ্জ গেটওয়ে সম্পর্কে কীভাবে জানতে পেরেছেন? <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-bullhorn input-icon"></i>
+                <select id="form-heard" name="heardAbout" required="">
+                  <option value="" disabled="" selected="">নির্বাচন করুন</option>
+                  <option value="Recommended by someone">পরিচিত কারও মাধ্যমে</option>
+                  <option value="Facebook">ফেসবুক</option>
+                  <option value="Google Search">গুগল সার্চ</option>
+                  <option value="Website">ওয়েবসাইট</option>
+                  <option value="WhatsApp">হোয়াটসঅ্যাপ</option>
+                  <option value="Other">অন্যান্য</option>
+                </select>
+              </div>
+            </div>
+
+
+            <div class="form-group" id="referrer-group" style="display: none; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.3s ease, max-height 0.3s ease;">
+              <label for="form-referrer">কে আপনাকে হজ্জ গেটওয়ে সম্পর্কে জানিয়েছেন?</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user-tag input-icon"></i>
+                <input type="text" id="form-referrer" name="referrerName" placeholder="নাম লিখুন">
               </div>
             </div>
 
