@@ -253,7 +253,7 @@ function initFormSubmission() {
       const phone = formData.get('phone');
       const email = formData.get('email');
       const hajjYear = formData.get('hajjYear');
-      const pkg = formData.get('packageInterest');
+      const packageInterest = formData.get('packageInterest');
       const message = formData.get('message');
       const heardAbout = formData.get('heardAbout') || '';
       const referrerName = formData.get('referrerName') || '';
@@ -265,7 +265,7 @@ function initFormSubmission() {
         phone,
         email,
         hajjYear,
-        packageInterest: pkg,
+        packageInterest,
         message,
         heardAbout,
         referrerName,
