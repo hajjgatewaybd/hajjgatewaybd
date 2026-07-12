@@ -417,6 +417,12 @@ function initJourneyNavigators() {
     
     const milestoneNodes = milestonesContainer ? milestonesContainer.querySelectorAll('.journey-milestone-node') : [];
     const dots = dotsContainer ? dotsContainer.querySelectorAll('.journey-dot') : [];
+
+    // Move progress track inside milestones container to scroll together on overflow
+    const track = container.querySelector('.journey-progress-track');
+    if (milestonesContainer && track) {
+      milestonesContainer.appendChild(track);
+    }
     
     // Go To Specific Step with clean transitions
     function goToStep(index, shouldScroll = false) {
@@ -486,6 +492,22 @@ function initJourneyNavigators() {
         }
       }
 
+      // Smooth scroll active milestone node into view within milestones container
+      if (milestonesContainer && milestoneNodes[currentStepIndex]) {
+        const activeNode = milestoneNodes[currentStepIndex];
+        const containerWidth = milestonesContainer.clientWidth;
+        const nodeLeft = activeNode.offsetLeft;
+        const nodeWidth = activeNode.clientWidth;
+        
+        // Center the active node inside the scrollable container viewport
+        const targetScrollLeft = nodeLeft - (containerWidth / 2) + (nodeWidth / 2);
+        
+        milestonesContainer.scrollTo({
+          left: targetScrollLeft,
+          behavior: 'smooth'
+        });
+      }
+
       // Smooth scroll back to the top of the container if triggered by an interaction
       if (shouldScroll) {
         const elementPosition = container.getBoundingClientRect().top;
@@ -530,25 +552,55 @@ function initJourneyNavigators() {
     
     // Touch Swipe Event Listeners
     let touchStartX = 0;
-    let touchEndX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
     
     container.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isSwiping = true;
+      }
     }, { passive: true });
+    
+    container.addEventListener('touchmove', (e) => {
+      if (!isSwiping || e.touches.length !== 1) return;
+      
+      const currentX = e.touches[0].clientX;
+      const currentY = e.touches[0].clientY;
+      
+      const diffX = Math.abs(currentX - touchStartX);
+      const diffY = Math.abs(currentY - touchStartY);
+      
+      // If the movement is predominantly horizontal, prevent default vertical viewport scroll
+      if (diffX > diffY && diffX > 10) {
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
     
     container.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      handleSwipe();
-    }, { passive: true });
-    
-    function handleSwipe() {
+      if (!isSwiping) return;
+      isSwiping = false;
+      
+      if (e.changedTouches.length === 0) return;
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
       const swipeThreshold = 50;
-      if (touchEndX < touchStartX - swipeThreshold) {
-        goToStep(currentStepIndex + 1, true); // Swipe Left -> Next
-      } else if (touchEndX > touchStartX + swipeThreshold) {
-        goToStep(currentStepIndex - 1, true); // Swipe Right -> Prev
+      
+      // Only process swipe navigation if horizontal movement dominates vertical movement
+      if (Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < -swipeThreshold) {
+          goToStep(currentStepIndex + 1, true); // Swipe Left -> Next
+        } else if (diffX > swipeThreshold) {
+          goToStep(currentStepIndex - 1, true); // Swipe Right -> Prev
+        }
       }
-    }
+    }, { passive: true });
     
     // Initial State Trigger
     goToStep(0);
