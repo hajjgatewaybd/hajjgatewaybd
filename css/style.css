@@ -2793,6 +2793,8 @@ html[lang="bn"] .hero-tagline {
   align-items: center;
   gap: 0.5rem;
   user-select: none;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .journey-nav-btn:hover:not(:disabled) {
@@ -2828,23 +2830,28 @@ html[lang="bn"] .hero-tagline {
 
 .journey-dots-indicator {
   display: flex;
-  gap: 0.4rem;
   align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  max-width: 180px;
+  margin: 0 1rem;
 }
 
-.journey-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: rgba(24, 31, 90, 0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
+.journey-slide-progress-track {
+  width: 100%;
+  height: 4px;
+  background-color: rgba(24, 31, 90, 0.08);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
 }
 
-.journey-dot.active {
+.journey-slide-progress-fill {
+  height: 100%;
+  width: 0%;
   background-color: var(--color-gold-bright);
-  width: 18px;
-  border-radius: 3px;
+  border-radius: 2px;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Du'a / Adhkar box inside step slides */
@@ -2937,6 +2944,17 @@ html[lang="bn"] .hero-tagline {
   .journey-nav-btn {
     padding: 0.6rem 1rem;
     font-size: 0.8rem;
+  }
+  
+  .journey-dots-indicator {
+    max-width: 100px;
+    margin: 0 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .journey-navigator-container {
+    padding: 1.25rem 0.85rem;
   }
 }
 
