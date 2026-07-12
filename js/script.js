@@ -554,12 +554,14 @@ function initJourneyNavigators() {
     let touchStartX = 0;
     let touchStartY = 0;
     let isSwiping = false;
+    let swipeDirectionLocked = null; // 'horizontal', 'vertical', or null
     
     container.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         isSwiping = true;
+        swipeDirectionLocked = null;
       }
     }, { passive: true });
     
@@ -572,8 +574,20 @@ function initJourneyNavigators() {
       const diffX = Math.abs(currentX - touchStartX);
       const diffY = Math.abs(currentY - touchStartY);
       
-      // If the movement is predominantly horizontal, prevent default vertical viewport scroll
-      if (diffX > diffY && diffX > 10) {
+      // Lock the movement direction once a small threshold is met
+      if (!swipeDirectionLocked) {
+        if (diffX > 8 || diffY > 8) {
+          if (diffX > diffY) {
+            swipeDirectionLocked = 'horizontal';
+          } else {
+            swipeDirectionLocked = 'vertical';
+            isSwiping = false; // Cancel any potential horizontal swipe action
+          }
+        }
+      }
+      
+      // If horizontal swipe is active, prevent standard vertical viewport scroll
+      if (swipeDirectionLocked === 'horizontal') {
         if (e.cancelable) {
           e.preventDefault();
         }
@@ -581,8 +595,13 @@ function initJourneyNavigators() {
     }, { passive: false });
     
     container.addEventListener('touchend', (e) => {
-      if (!isSwiping) return;
+      if (!isSwiping || swipeDirectionLocked !== 'horizontal') {
+        isSwiping = false;
+        swipeDirectionLocked = null;
+        return;
+      }
       isSwiping = false;
+      swipeDirectionLocked = null;
       
       if (e.changedTouches.length === 0) return;
       const touchEndX = e.changedTouches[0].clientX;
@@ -592,11 +611,11 @@ function initJourneyNavigators() {
       const diffY = touchEndY - touchStartY;
       const swipeThreshold = 50;
       
-      // Only process swipe navigation if horizontal movement dominates vertical movement
-      if (Math.abs(diffX) > Math.abs(diffY)) {
-        if (diffX < -swipeThreshold) {
+      // Process swipe action if horizontal movement is dominant and meets the threshold
+      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > swipeThreshold) {
+        if (diffX < 0) {
           goToStep(currentStepIndex + 1, true); // Swipe Left -> Next
-        } else if (diffX > swipeThreshold) {
+        } else {
           goToStep(currentStepIndex - 1, true); // Swipe Right -> Prev
         }
       }
