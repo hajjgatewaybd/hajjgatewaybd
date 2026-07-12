@@ -414,22 +414,16 @@ function initJourneyNavigators() {
       }
     }
     
-    // Dynamic Dots Generation
+    // Dynamic Slide Progress Bar Generation
     if (dotsContainer) {
-      dotsContainer.innerHTML = ''; // Clean preset elements
-      for (let i = 0; i < totalSteps; i++) {
-        const dot = document.createElement('button');
-        dot.className = 'journey-dot';
-        dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-        dot.addEventListener('click', () => {
-          goToStep(i, true);
-        });
-        dotsContainer.appendChild(dot);
-      }
+      dotsContainer.innerHTML = `
+        <div class="journey-slide-progress-track">
+          <div class="journey-slide-progress-fill"></div>
+        </div>
+      `;
     }
     
     const milestoneNodes = milestonesContainer ? milestonesContainer.querySelectorAll('.journey-milestone-node') : [];
-    const dots = dotsContainer ? dotsContainer.querySelectorAll('.journey-dot') : [];
 
     // Move progress track inside milestones container to scroll together on overflow
     const track = container.querySelector('.journey-progress-track');
@@ -469,14 +463,14 @@ function initJourneyNavigators() {
         }
       });
       
-      // Update Dots Status
-      dots.forEach((dot, i) => {
-        if (i === currentStepIndex) {
-          dot.classList.add('active');
-        } else {
-          dot.classList.remove('active');
+      // Update Slide Progress Bar Fill
+      if (dotsContainer) {
+        const fill = dotsContainer.querySelector('.journey-slide-progress-fill');
+        if (fill && totalSteps > 0) {
+          const percentage = ((currentStepIndex + 1) / totalSteps) * 100;
+          fill.style.width = `${percentage}%`;
         }
-      });
+      }
       
       // Update Progress Fill line
       if (progressFill && totalSteps > 1) {
