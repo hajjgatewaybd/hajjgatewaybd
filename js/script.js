@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initTurnstileVerfication();
   initFormSubmission();
   initJourneyNavigators();
-  initSourceCodeCopier();
 });
 
 
@@ -17,13 +16,27 @@ document.addEventListener('DOMContentLoaded', () => {
 function initStickyNavbar() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
+  
+  let isScrolled = false;
+  let ticking = false;
+  
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        const scrolledState = window.scrollY > 50;
+        if (scrolledState !== isScrolled) {
+          isScrolled = scrolledState;
+          if (isScrolled) {
+            navbar.classList.add('scrolled');
+          } else {
+            navbar.classList.remove('scrolled');
+          }
+        }
+        ticking = false;
+      });
+      ticking = true;
     }
-  });
+  }, { passive: true });
 }
 
 
@@ -647,363 +660,17 @@ function initLanguageSwitcher() {
     });
     
     // Close dropdown on scroll
+    let langTicking = false;
     window.addEventListener('scroll', () => {
-      langSwitcher.classList.remove('active');
+      if (langSwitcher.classList.contains('active')) {
+        if (!langTicking) {
+          window.requestAnimationFrame(() => {
+            langSwitcher.classList.remove('active');
+            langTicking = false;
+          });
+          langTicking = true;
+        }
+      }
     }, { passive: true });
-  }
-}
-
-
-// 9. Interactive Source Code Copier & Live Text Editor (Preview Mode Only)
-function initSourceCodeCopier() {
-  // Only execute if not on the live domain
-  const hostname = window.location.hostname;
-  if (hostname === 'hajjgatewaybd.com' || hostname === 'www.hajjgatewaybd.com') {
-    return;
-  }
-
-  // Create overlay, drawer, and trigger elements dynamically
-  const overlay = document.createElement('div');
-  overlay.id = 'hajj-customizer-overlay';
-  
-  const drawer = document.createElement('div');
-  drawer.id = 'hajj-customizer-drawer';
-  
-  const trigger = document.createElement('button');
-  trigger.id = 'hajj-customizer-trigger';
-  trigger.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Live Edit & Code';
-  trigger.setAttribute('aria-label', 'Open Live Customizer');
-
-  // Insert drawer HTML
-  drawer.innerHTML = `
-    <div class="customizer-header">
-      <div class="customizer-header-title">
-        <h3>Live Customizer &amp; Copier</h3>
-        <p>Preview Mode Only — Edit pages live or copy source code</p>
-      </div>
-      <button class="customizer-close-btn" id="hajj-customizer-close" aria-label="Close Drawer">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div class="customizer-body">
-      <!-- Live Text Editor Section -->
-      <div class="customizer-section-title">
-        <i class="fa-solid fa-pen-to-square"></i> Live Page Text Editor
-      </div>
-      <div style="background: rgba(197, 160, 61, 0.05); border: 1px dashed rgba(197, 160, 61, 0.25); border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
-        <p style="font-size: 0.85rem; color: var(--color-charcoal); margin: 0 0 0.75rem 0; line-height: 1.45;">
-          Enable live editing to click and modify any text directly on this page. Your changes will save directly back to the project files.
-        </p>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-          <label class="editor-switch-label" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; user-select: none;">
-            <input type="checkbox" id="live-edit-toggle" style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--color-gold-dark);">
-            Enable Live Text Editing
-          </label>
-          <button id="save-page-btn" class="btn" style="display: none; padding: 0.4rem 1rem; font-size: 0.8rem; background-color: var(--color-gold-dark); color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; align-items: center; gap: 0.35rem; transition: all 0.2s ease;">
-            <i class="fa-solid fa-floppy-disk"></i> Save Current Page
-          </button>
-        </div>
-        <div id="editor-status-msg" style="font-size: 0.75rem; font-weight: 500; margin-top: 0.5rem; display: none;"></div>
-      </div>
-
-      <div class="customizer-section-title">
-        <i class="fa-solid fa-file-code"></i> Select File to Copy
-      </div>
-      <div class="exporter-file-list" id="exporter-file-tabs">
-        <button class="exporter-file-btn active" data-file="index.html">index.html</button>
-        <button class="exporter-file-btn" data-file="about.html">about.html</button>
-        <button class="exporter-file-btn" data-file="resources.html">resources.html</button>
-        <button class="exporter-file-btn" data-file="faq.html">faq.html</button>
-        <button class="exporter-file-btn" data-file="bn/index.html">bn/index.html</button>
-        <button class="exporter-file-btn" data-file="bn/about.html">bn/about.html</button>
-        <button class="exporter-file-btn" data-file="bn/resources.html">bn/resources.html</button>
-        <button class="exporter-file-btn" data-file="bn/faq.html">bn/faq.html</button>
-        <button class="exporter-file-btn" data-file="css/style.css">style.css</button>
-        <button class="exporter-file-btn" data-file="js/script.js">script.js</button>
-      </div>
-      <div class="code-preview-container">
-        <div class="code-preview-header">
-          <span class="code-preview-filename" id="code-preview-filename">index.html</span>
-          <button class="code-preview-copy-btn" id="code-preview-copy">
-            <i class="fa-regular fa-copy"></i> Copy Code
-          </button>
-        </div>
-        <textarea class="code-preview-area" id="code-preview-textarea" readonly>Loading code content...</textarea>
-      </div>
-      <button class="exporter-download-btn" id="exporter-download-btn">
-        <i class="fa-solid fa-download"></i> Download Selected File
-      </button>
-      <p style="font-size: 0.72rem; color: #6b7280; margin-top: 1.5rem; text-align: center; line-height: 1.45;">
-        <i class="fa-solid fa-circle-info"></i> This utility is dynamically rendered only in preview environments and is automatically omitted on the live production domain.
-      </p>
-    </div>
-  `;
-
-  // Append elements to body
-  document.body.appendChild(overlay);
-  document.body.appendChild(drawer);
-  document.body.appendChild(trigger);
-
-  // Toggle drawer visibility
-  const closeBtn = document.getElementById('hajj-customizer-close');
-  
-  trigger.addEventListener('click', () => {
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    loadActiveFile();
-  });
-
-  const closeDrawer = () => {
-    drawer.classList.remove('open');
-    overlay.classList.remove('open');
-  };
-
-  if (closeBtn) {
-    closeBtn.addEventListener('click', closeDrawer);
-  }
-  overlay.addEventListener('click', closeDrawer);
-
-  // File selection tab handling
-  const tabs = drawer.querySelectorAll('#exporter-file-tabs .exporter-file-btn');
-  const filenameEl = drawer.querySelector('#code-preview-filename');
-  const textareaEl = drawer.querySelector('#code-preview-textarea');
-  const copyBtn = drawer.querySelector('#code-preview-copy');
-  const downloadBtn = drawer.querySelector('#exporter-download-btn');
-
-  let activeFile = 'index.html';
-  const cache = {};
-
-  const loadFileContent = (filename) => {
-    textareaEl.value = 'Loading ' + filename + ' ...';
-    
-    if (cache[filename]) {
-      textareaEl.value = cache[filename];
-      return;
-    }
-
-    const isSubdir = window.location.pathname.includes('/bn/');
-    const prefix = isSubdir ? '../' : './';
-    const filePath = prefix + filename;
-
-    fetch(filePath)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Could not fetch ' + filename);
-        }
-        return response.text();
-      })
-      .then(text => {
-        cache[filename] = text;
-        if (activeFile === filename) {
-          textareaEl.value = text;
-        }
-      })
-      .catch(err => {
-        console.error(err);
-        if (activeFile === filename) {
-          textareaEl.value = 'Error loading file: ' + err.message + '\n\nYou can still access the project files in the workspace editor.';
-        }
-      });
-  };
-
-  const loadActiveFile = () => {
-    filenameEl.textContent = activeFile;
-    loadFileContent(activeFile);
-  };
-
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      activeFile = tab.getAttribute('data-file');
-      loadActiveFile();
-    });
-  });
-
-  // Copy code to clipboard
-  copyBtn.addEventListener('click', () => {
-    textareaEl.select();
-    navigator.clipboard.writeText(textareaEl.value)
-      .then(() => {
-        const originalText = copyBtn.innerHTML;
-        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-        copyBtn.style.backgroundColor = '#10b981';
-        setTimeout(() => {
-          copyBtn.innerHTML = originalText;
-          copyBtn.style.backgroundColor = '';
-        }, 2000);
-      })
-      .catch(err => {
-        console.error('Failed to copy: ', err);
-        alert('Could not copy automatically. Please select all text and copy manually.');
-      });
-  });
-
-  // Download file
-  downloadBtn.addEventListener('click', () => {
-    const text = textareaEl.value;
-    if (text.startsWith('Loading ') || text.startsWith('Error ')) {
-      return;
-    }
-    const blob = new Blob([text], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    
-    // Get just the filename (e.g. index.html from bn/index.html)
-    const displayFilename = activeFile.includes('/') ? activeFile.split('/').pop() : activeFile;
-    
-    a.href = url;
-    a.download = displayFilename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
-
-  // Live Text Editor Integration
-  const editToggle = document.getElementById('live-edit-toggle');
-  const savePageBtn = document.getElementById('save-page-btn');
-  const statusMsg = document.getElementById('editor-status-msg');
-
-  // Load editor style block dynamically
-  let editorStyle = document.getElementById('hajj-customizer-editor-style');
-  if (!editorStyle) {
-    editorStyle = document.createElement('style');
-    editorStyle.id = 'hajj-customizer-editor-style';
-    editorStyle.innerHTML = `
-      [contenteditable="true"] {
-        outline: 1.5px dashed rgba(197, 160, 61, 0.45) !important;
-        cursor: text !important;
-        transition: outline 0.15s ease, background-color 0.15s ease !important;
-      }
-      [contenteditable="true"]:hover {
-        outline: 2px dashed #c5a03d !important;
-        background-color: rgba(197, 160, 61, 0.05) !important;
-      }
-      [contenteditable="true"]:focus {
-        outline: 2px solid #e5c158 !important;
-        background-color: rgba(197, 160, 61, 0.08) !important;
-        box-shadow: 0 0 8px rgba(197, 160, 61, 0.15) !important;
-      }
-    `;
-    document.head.appendChild(editorStyle);
-  }
-  editorStyle.disabled = true;
-
-  const toggleLiveEditing = (enabled) => {
-    if (editorStyle) editorStyle.disabled = !enabled;
-    if (savePageBtn) savePageBtn.style.display = enabled ? 'inline-flex' : 'none';
-    
-    // Elements to make editable
-    const textSelectors = [
-      'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
-      'p', 'span', 'a.btn', 'button.btn', 'li', 'td', 'th',
-      '.hero-tagline', '.journey-step-title-text', '.journey-step-desc-text',
-      '.journey-dua-arabic', '.journey-dua-translit', '.journey-dua-trans',
-      '.brand-name', '.brand-sub'
-    ];
-    
-    const elements = document.querySelectorAll(textSelectors.join(', '));
-    
-    elements.forEach(el => {
-      if (el.closest('#hajj-customizer-drawer') || el.closest('#hajj-customizer-trigger') || el.closest('#hajj-customizer-overlay')) {
-        return;
-      }
-      if (el.tagName === 'LI' && el.querySelector('a')) {
-        return;
-      }
-      if (el.tagName === 'SPAN' && el.querySelector('i')) {
-        return;
-      }
-      
-      if (enabled) {
-        el.setAttribute('contenteditable', 'true');
-      } else {
-        el.removeAttribute('contenteditable');
-      }
-    });
-
-    if (enabled && statusMsg) {
-      statusMsg.style.display = 'block';
-      statusMsg.style.color = '#c5a03d';
-      statusMsg.innerHTML = '<i class="fa-solid fa-circle-info"></i> Live Editing Active. Click any text on the page to edit, then click <strong>Save Current Page</strong> above.';
-    } else if (statusMsg) {
-      statusMsg.style.display = 'none';
-    }
-  };
-
-  if (editToggle) {
-    editToggle.addEventListener('change', (e) => {
-      toggleLiveEditing(e.target.checked);
-    });
-  }
-
-  if (savePageBtn) {
-    savePageBtn.addEventListener('click', () => {
-      if (statusMsg) {
-        statusMsg.style.color = '#2563eb';
-        statusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Clean saving page content... Please wait.';
-      }
-      savePageBtn.disabled = true;
-
-    // Clone document to strip out live editing markup and copier elements before saving
-    const docClone = document.cloneNode(true);
-    
-    docClone.getElementById('hajj-customizer-overlay')?.remove();
-    docClone.getElementById('hajj-customizer-drawer')?.remove();
-    docClone.getElementById('hajj-customizer-trigger')?.remove();
-    docClone.getElementById('hajj-customizer-editor-style')?.remove();
-    
-    docClone.querySelectorAll('[contenteditable]').forEach(el => {
-      el.removeAttribute('contenteditable');
-    });
-    
-    const htmlString = '<!DOCTYPE html>\n' + docClone.documentElement.outerHTML;
-    
-    let currentPath = window.location.pathname;
-    // Normalize path for save endpoint
-    if (currentPath.endsWith('/')) {
-      currentPath += 'index.html';
-    }
-    
-    fetch('/api/save-page', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        filePath: currentPath,
-        html: htmlString
-      })
-    })
-    .then(res => {
-      if (!res.ok) {
-        throw new Error('Server responded with status ' + res.status);
-      }
-      return res.json();
-    })
-    .then(data => {
-      if (data.success) {
-        statusMsg.style.color = '#10b981';
-        statusMsg.innerHTML = '<i class="fa-solid fa-check-double"></i> Saved successfully! The project code has been updated live on the fly.';
-        
-        const cleanFilename = currentPath.replace(/^\/+/, '');
-        cache[cleanFilename] = htmlString;
-        if (activeFile === cleanFilename) {
-          textareaEl.value = htmlString;
-        }
-      } else {
-        throw new Error(data.error || 'Unknown server error');
-      }
-    })
-    .catch(err => {
-      console.error(err);
-      statusMsg.style.color = '#ef4444';
-      statusMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error saving page: ' + err.message;
-    })
-    .finally(() => {
-      savePageBtn.disabled = false;
-    });
-  });
   }
 }
