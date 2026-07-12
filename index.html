@@ -490,8 +490,8 @@ Requirements:
                   <i class="fa-solid fa-layer-group input-icon"></i>
                   <select id="form-package" name="packageInterest">
                     <option value="none">Undecided / Custom Request</option>
-                    <option value="standard">Standard Sunnah Package</option>
-                    <option value="premium">Premium Executive Package</option>
+                    <option value="standard">Standard Package</option>
+                    <option value="premium">Premium Package</option>
                   </select>
                 </div>
               </div>
@@ -499,7 +499,42 @@ Requirements:
 
 
             <div class="form-group">
-              <label for="form-message">Spiritual Requirements / Room occupancy request</label>
+              <label for="form-pilgrims">Number of Pilgrims <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-users input-icon"></i>
+                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="e.g. 2" min="1" step="1" inputmode="numeric" required="">
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label for="form-heard">How did you hear about Hajj Gateway? <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-bullhorn input-icon"></i>
+                <select id="form-heard" name="heardAbout" required="">
+                  <option value="" disabled="" selected="">Select an option</option>
+                  <option value="Recommended by someone">Recommended by someone</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Google Search">Google Search</option>
+                  <option value="Website">Website</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+
+            <div class="form-group" id="referrer-group" style="display: none; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.3s ease, max-height 0.3s ease;">
+              <label for="form-referrer">Who recommended Hajj Gateway to you? (Optional)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user-tag input-icon"></i>
+                <input type="text" id="form-referrer" name="referrerName" placeholder="Enter their name">
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label for="form-message">Special Requirements / Room occupancy request</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-comment-dots input-icon-textarea"></i>
                 <textarea id="form-message" name="message" rows="4" placeholder="Mention if you are registering with family members, room sharing preferences, or health requirements..."></textarea>
