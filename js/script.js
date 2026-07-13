@@ -667,4 +667,25 @@ function initLanguageSwitcher() {
       }
     }, { passive: true });
   }
+
+  // Hash preservation for language toggle links (e.g. keeping #contact when switching EN <-> বাং)
+  function updateLanguageLinks() {
+    const currentHash = window.location.hash;
+    const langBtns = document.querySelectorAll('.lang-toggle-btn');
+    langBtns.forEach(btn => {
+      const href = btn.getAttribute('href');
+      if (href && href !== '#') {
+        const baseUrl = href.split('#')[0];
+        if (currentHash) {
+          btn.setAttribute('href', baseUrl + currentHash);
+        } else {
+          btn.setAttribute('href', baseUrl);
+        }
+      }
+    });
+  }
+
+  // Run on load and listen for hash changes
+  updateLanguageLinks();
+  window.addEventListener('hashchange', updateLanguageLinks);
 }
