@@ -998,28 +998,6 @@
           }
         });
       });
-
-      // Quick links smooth scroll with offset for sticky header
-      const quickLinks = document.querySelectorAll('.faq-pill');
-      quickLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-          const targetId = link.getAttribute('href');
-          if (targetId.startsWith('#')) {
-            e.preventDefault();
-            const targetEl = document.querySelector(targetId);
-            if (targetEl) {
-              const navbar = document.getElementById('navbar');
-              const navbarHeight = navbar ? navbar.offsetHeight : 80;
-              const targetTop = targetEl.getBoundingClientRect().top + window.scrollY;
-              
-              window.scrollTo({
-                top: targetTop - navbarHeight - 20,
-                behavior: 'smooth'
-              });
-            }
-          }
-        });
-      });
     });
   </script>
 </body>
