@@ -3334,7 +3334,6 @@ html {
   background-color: var(--color-cream);
   color: var(--color-text-dark);
   font-family: var(--font-sans);
-  overflow-x: hidden;
   width: 100%;
 }
 
