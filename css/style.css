@@ -864,8 +864,13 @@ html[lang="bn"] .hero-tagline {
 /* Why Choose Us Section */
 .why-choose-section {
   background-color: var(--color-cream);
+  scroll-margin-top: 100px;
 }
 
+/*FAQ Section */
+.faq-section {
+    scroll-margin-top: 100px;
+}
 
 .features-grid {
   display: grid;
