@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initLanguageSwitcher();
   initInteractiveTooltips();
-  initTurnstileVerfication();
+  initTurnstileVerification();
   initFormSubmission();
   initJourneyNavigators();
 });
@@ -61,7 +61,7 @@ function initMobileMenu() {
       link.addEventListener('click', () => {
         toggleBtn.setAttribute('aria-expanded', 'false');
         toggleBtn.classList.remove('active');
-        navMenu.classList.toggle('active');
+        navMenu.classList.remove('active');
       });
     });
   }
@@ -135,8 +135,8 @@ function initInteractiveTooltips() {
 }
 
 
-// 5. Cloudflare Turnstile Secure Mock Handlers
-function initTurnstileVerfication() {
+// 4. Cloudflare Turnstile Secure Mock Handlers
+function initTurnstileVerification() {
   const checkbox = document.querySelector('.turnstile-checkbox');
   const spinner = document.querySelector('.turnstile-spinner');
   const textContainer = document.querySelector('.turnstile-text');
@@ -189,7 +189,7 @@ function initTurnstileVerfication() {
 }
 
 
-// 6. Professional Inquiry Form Submit & Google Sheets notification integration
+// 5. Professional Inquiry Form Submit & Google Sheets notification integration
 function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
@@ -332,7 +332,16 @@ function initFormSubmission() {
       
         const turnstileCheckbox = document.querySelector(".turnstile-checkbox");
         if (turnstileCheckbox) {
-          turnstileCheckbox.classList.add("checked");
+          turnstileCheckbox.classList.remove('checked');
+          turnstileCheckbox.style.backgroundColor = 'transparent';
+          turnstileCheckbox.innerHTML = '';
+          const textContainer = document.querySelector('.turnstile-text');
+          if (textContainer) {
+            textContainer.innerHTML = 
+              isBangla
+              ? '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> নিশ্চিত করুন যে আপনি রোবট নন।'
+              : '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
+          }
         }
       
       })
@@ -367,7 +376,7 @@ function initFormSubmission() {
   }
 }
 
-// 7. Interactive Journey Navigator for Umrah & Hajj
+// 6. Interactive Journey Navigator for Umrah & Hajj
 function initJourneyNavigators() {
   const navigators = document.querySelectorAll('.journey-navigator-container');
   const isBangla = document.documentElement.lang === "bn";
@@ -634,7 +643,7 @@ function initJourneyNavigators() {
 }
 
 
-// 8. Language Switcher Click-to-Toggle Handler (Mobile & Click Support)
+// 7. Language Switcher Click-to-Toggle Handler (Mobile & Click Support)
 function initLanguageSwitcher() {
   const langBtn = document.getElementById('lang-btn');
   const langSwitcher = document.querySelector('.lang-switcher');
