@@ -1607,52 +1607,73 @@
             </h3>
           </div>
   
-          <div style="position:relative; width:100%; padding-bottom:56.25%; border-radius:6px; overflow:hidden; background:var(--color-navy-dark);">
+          <div id="lecture-player-wrapper" style="position:relative; width:100%; padding-bottom:56.25%; border-radius:6px; overflow:hidden; background:var(--color-navy-dark);">
             <iframe
+              id="lecture-series-player"
               style="position:absolute; inset:0; width:100%; height:100%; border:0;"
-              src="https://www.youtube.com/embed/playlist?list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"
+              src="https://www.youtube.com/embed/VAxBKq2Y85U?enablejsapi=1"
               title="Hajj & Umrah Lecture Series"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen>
             </iframe>
+
+            <!-- Click Shield to Toggle Overlays & Play/Pause (covers top 85%, leaves bottom controls clickable) -->
+            <div id="playlist-click-shield" style="position:absolute; left:0; top:0; right:0; bottom:45px; cursor:pointer; z-index:5; background:transparent;"></div>
+
+            <!-- Overlay Navigation Buttons -->
+            <button id="playlist-overlay-prev" style="position:absolute; left:25%; top:50%; transform:translate(-50%, -50%); width:2.75rem; height:2.75rem; border-radius:50%; background:rgba(18,28,49,0.55); border:1px solid rgba(255,255,255,0.15); color:white; display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:0; pointer-events:none; transition:all 0.3s ease; z-index:10; outline:none;" onmouseover="this.style.background='rgba(197,160,61,0.95)'; this.style.color='var(--color-navy-dark)';" onmouseout="this.style.background='rgba(18,28,49,0.55)'; this.style.color='white';" title="Previous Lecture">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button id="playlist-overlay-next" style="position:absolute; right:25%; top:50%; transform:translate(50%, -50%); width:2.75rem; height:2.75rem; border-radius:50%; background:rgba(18,28,49,0.55); border:1px solid rgba(255,255,255,0.15); color:white; display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:0; pointer-events:none; transition:all 0.3s ease; z-index:10; outline:none;" onmouseover="this.style.background='rgba(197,160,61,0.95)'; this.style.color='var(--color-navy-dark)';" onmouseout="this.style.background='rgba(18,28,49,0.55)'; this.style.color='white';" title="Next Lecture">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
           </div>
   
           <div style="padding-top:1.25rem;">
             <p style="color:var(--color-charcoal); font-size:0.95rem; line-height:1.6; font-weight:300; margin:0;">
-              This comprehensive lecture series explains the rites of Hajj, common mistakes and practical guidance. Click the previous and next buttons on the player to watch all available lessons in the series.
+              This comprehensive lecture series explains the rites of Hajj, common mistakes and practical guidance. Select from the lessons list below to watch any topic instantly.
             </p>
           </div>
-          <a href="https://www.youtube.com/playlist?list=PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2"
-             target="_blank"
-             rel="noopener noreferrer"
-             style="
-                  display:flex;
-                  justify-content:space-between;
-                  align-items:center;
-                  margin-top:1.5rem;
-                  padding:1rem 1.25rem;
-                  background:rgba(197,160,61,.06);
-                  border:1px solid rgba(197,160,61,.18);
-                  border-radius:8px;
-                  text-decoration:none;
-                  color:inherit;
-                  transition:all .25s;"
-            >
-          
-              <div>
-                  <div style="font-weight:600; color:var(--color-navy-dark);">
-                      Continue Learning on YouTube
-                  </div>
-          
-                  <div style="font-size:.9rem; color:var(--color-text-light);">
-                      Browse the complete lecture series
-                  </div>
+
+          <!-- Lecture Navigation Controls -->
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem; margin-bottom: 0.5rem;">
+            <button id="playlist-prev-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.65rem 1rem; background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.2); border-radius: 6px; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; transition: all 0.2s; outline: none;" onmouseover="if(!this.disabled) this.style.backgroundColor='rgba(197, 160, 61, 0.08)';" onmouseout="if(!this.disabled) this.style.backgroundColor='var(--color-cream)';">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            <button id="playlist-next-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.65rem 1rem; background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.2); border-radius: 6px; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; transition: all 0.2s; outline: none;" onmouseover="if(!this.disabled) this.style.backgroundColor='rgba(197, 160, 61, 0.08)';" onmouseout="if(!this.disabled) this.style.backgroundColor='var(--color-cream)';">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <!-- Expandable Playlist Section -->
+          <div class="lecture-playlist-container" style="margin-top: 1.5rem; border-top: 1px solid rgba(197, 160, 61, 0.15); padding-top: 1.25rem;">
+            <button id="playlist-toggle-btn" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.2); border-radius: 6px; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; transition: all 0.2s; outline: none;" onmouseover="this.style.backgroundColor='rgba(197, 160, 61, 0.05)';" onmouseout="this.style.backgroundColor='var(--color-cream)';">
+              <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-bars" id="playlist-toggle-icon"></i>
+                <span id="playlist-toggle-text">View all Lessons</span>
+              </span>
+              <span style="font-size: 0.8rem; opacity: 0.8;" id="playlist-toggle-indicator">▼</span>
+            </button>
+            
+            <div id="playlist-collapse-content" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out, opacity 0.3s ease-in-out; opacity: 0; display: none;">
+              <div style="padding: 1rem 0 0.5rem 0;">
+                <h4 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--color-navy-dark); font-weight: 600; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(197, 160, 61, 0.1); padding-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+                  <span>Lesson List</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: var(--color-navy-dark); color: var(--color-white); padding: 0.15rem 0.5rem; border-radius: 20px;" id="playlist-progress">1/5 Played</span>
+                </h4>
+                
+                <div id="playlist-items-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                  <!-- Dynamically populated -->
+                </div>
+                
+                <button id="playlist-hide-btn" style="margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem; background: transparent; border: none; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--color-gold-dark); cursor: pointer; transition: opacity 0.2s;">
+                  Hide Lessons ▲
+                </button>
               </div>
-          
-              <i class="fa-solid fa-arrow-right"
-                 style="color:var(--color-gold-dark);"></i>
-          
-          </a>
+            </div>
+          </div>
+
+
         </div>
   
         <!-- ================= Featured Video ================= -->
@@ -1701,11 +1722,11 @@
         <p class="section-subtitle">Trusted literature from respected publishers based on authentic narrations.</p>
       </div>
 
-      <!-- Books Grid -->
-      <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem;">
+      <!-- Books Grid (Aligned Center on Wrap) -->
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
         
         <!-- Book 1 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
             <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
@@ -1725,7 +1746,7 @@
         </div>
 
         <!-- Book 2 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
             <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
@@ -1745,7 +1766,7 @@
         </div>
 
         <!-- Book 3 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
             <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
@@ -1765,7 +1786,7 @@
         </div>
 
         <!-- Book 4 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
             <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
