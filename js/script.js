@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTurnstileVerification();
   initFormSubmission();
   initJourneyNavigators();
+  initVideoLectures();
 });
 
 
@@ -697,4 +698,362 @@ function initLanguageSwitcher() {
   // Run on load and listen for hash changes
   updateLanguageLinks();
   window.addEventListener('hashchange', updateLanguageLinks);
+}
+
+
+// 8. Custom Lecture Video Playlist Player
+function initVideoLectures() {
+  const player = document.getElementById('lecture-series-player');
+  const toggleBtn = document.getElementById('playlist-toggle-btn');
+  const collapseContent = document.getElementById('playlist-collapse-content');
+  const itemsContainer = document.getElementById('playlist-items-list');
+  const toggleText = document.getElementById('playlist-toggle-text');
+  const toggleIndicator = document.getElementById('playlist-toggle-indicator');
+  const toggleIcon = document.getElementById('playlist-toggle-icon');
+  const hideBtn = document.getElementById('playlist-hide-btn');
+  const progressBadge = document.getElementById('playlist-progress');
+  const prevBtn = document.getElementById('playlist-prev-btn');
+  const nextBtn = document.getElementById('playlist-next-btn');
+  const wrapper = document.getElementById('lecture-player-wrapper');
+  const overlayPrev = document.getElementById('playlist-overlay-prev');
+  const overlayNext = document.getElementById('playlist-overlay-next');
+  const clickShield = document.getElementById('playlist-click-shield');
+
+  if (!player || !toggleBtn || !collapseContent || !itemsContainer) return;
+
+  const isBangla = document.documentElement.lang === "bn";
+
+  // Data array for the lecture series (PLPk9HADQN3tS-WDUTntNB3WyIN0SZhxI2)
+  const lectures = [
+    {
+      youtubeId: "VAxBKq2Y85U",
+      titleEn: "Why Perform Hajj? — Hajj & Umrah Series 1/5",
+      titleBn: "হজ্জ্ব কেন করবেন? : হজ্জ্ব-উমরা সিরিজ ১/৫"
+    },
+    {
+      youtubeId: "wRrBl66Nmi8",
+      titleEn: "Prerequisites, Women, Children, & Debts — Hajj & Umrah Series 2/5",
+      titleBn: "হজ্জ্বের শর্ত, বদলী হজ্জ্ব, নারী, শিশু ও ঋণগ্রস্তের হজ্জ্ব : হজ্জ্ব-উমরা সিরিজ ২/৫"
+    },
+    {
+      youtubeId: "jXWtFqK8how",
+      titleEn: "Preparation for Hajj — Hajj & Umrah Series 3/5",
+      titleBn: "হজ্জ্বের পূর্বপ্রস্তুতি : হজ্জ্ব-উমরা সিরিজ ৩/৫"
+    },
+    {
+      youtubeId: "sS6LNyJi2mA",
+      titleEn: "Method of Performing Umrah — Hajj & Umrah Series 4/5",
+      titleBn: "উমরার পদ্ধতি : হজ্জ্ব-উমরা সিরিজ ৪/৫"
+    },
+    {
+      youtubeId: "3lfxTYM_I4Y",
+      titleEn: "Method of Performing Hajj — Hajj & Umrah Series 5/5",
+      titleBn: "হজ্জ্বের পদ্ধতি : হজ্জ্ব-উমরা সিরিজ ৫/৫"
+    }
+  ];
+
+  let currentPlayingIndex = 0;
+  let isVideoPlaying = false;
+  let overlaysVisible = false;
+  let isExpanded = false;
+
+  function toBilingualNumber(num) {
+    if (!isBangla) return num.toString();
+    const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    return num.toString().split('').map(digit => banglaDigits[digit] || digit).join('');
+  }
+
+  // Render the playlist items
+  function renderPlaylist() {
+    itemsContainer.innerHTML = '';
+    
+    // Update progress badge
+    if (progressBadge) {
+      const playedCount = currentPlayingIndex + 1;
+      progressBadge.textContent = isBangla 
+        ? `${toBilingualNumber(playedCount)}/${toBilingualNumber(lectures.length)}টি প্লে হয়েছে`
+        : `${playedCount}/${lectures.length} Played`;
+    }
+
+    // Update Navigation Buttons States
+    if (prevBtn) {
+      if (currentPlayingIndex === 0) {
+        prevBtn.disabled = true;
+        prevBtn.style.opacity = "0.5";
+        prevBtn.style.cursor = "not-allowed";
+      } else {
+        prevBtn.disabled = false;
+        prevBtn.style.opacity = "1";
+        prevBtn.style.cursor = "pointer";
+      }
+    }
+    if (nextBtn) {
+      if (currentPlayingIndex === lectures.length - 1) {
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.5";
+        nextBtn.style.cursor = "not-allowed";
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = "1";
+        nextBtn.style.cursor = "pointer";
+      }
+    }
+
+    // Update Overlay Navigation Buttons States (hide when out of bounds)
+    if (overlayPrev) {
+      if (currentPlayingIndex === 0) {
+        overlayPrev.style.display = "none";
+      } else {
+        overlayPrev.style.display = "flex";
+      }
+    }
+    if (overlayNext) {
+      if (currentPlayingIndex === lectures.length - 1) {
+        overlayNext.style.display = "none";
+      } else {
+        overlayNext.style.display = "flex";
+      }
+    }
+
+    lectures.forEach((lecture, index) => {
+      const item = document.createElement('button');
+      item.style.width = "100%";
+      item.style.display = "flex";
+      item.style.alignItems = "center";
+      item.style.gap = "0.75rem";
+      item.style.padding = "0.75rem 1rem";
+      item.style.border = "1px solid rgba(197, 160, 61, 0.12)";
+      item.style.borderRadius = "6px";
+      item.style.textAlign = "left";
+      item.style.fontFamily = "var(--font-sans)";
+      item.style.fontSize = "0.9rem";
+      item.style.cursor = "pointer";
+      item.style.transition = "all 0.2s";
+      item.style.outline = "none";
+
+      let statusIcon = '';
+      let statusLabel = '';
+      
+      if (index < currentPlayingIndex) {
+        // Completed
+        item.style.backgroundColor = "rgba(16, 185, 129, 0.03)";
+        item.style.color = "var(--color-charcoal)";
+        statusIcon = `<span style="color: #10b981; font-weight: bold; flex-shrink: 0;"><i class="fa-solid fa-check-circle"></i></span>`;
+      } else if (index === currentPlayingIndex) {
+        // Currently Playing
+        item.style.backgroundColor = "rgba(197, 160, 61, 0.08)";
+        item.style.borderColor = "var(--color-gold-bright)";
+        item.style.color = "var(--color-navy-dark)";
+        item.style.fontWeight = "600";
+        statusIcon = `<span style="color: var(--color-gold-dark); flex-shrink: 0;"><i class="fa-solid fa-play-circle"></i></span>`;
+        statusLabel = `<span style="font-size: 0.75rem; color: var(--color-gold-dark); background-color: rgba(197, 160, 61, 0.15); padding: 0.15rem 0.4rem; border-radius: 4px; margin-left: auto; white-space: nowrap;">${isBangla ? 'এখন চলছে' : 'Currently Playing'}</span>`;
+      } else {
+        // Pending
+        item.style.backgroundColor = "var(--color-white)";
+        item.style.color = "var(--color-text-light)";
+        statusIcon = `<span style="color: #cbd5e1; flex-shrink: 0;"><i class="fa-regular fa-circle"></i></span>`;
+      }
+
+      const titleText = isBangla ? lecture.titleBn : lecture.titleEn;
+      
+      item.innerHTML = `
+        ${statusIcon}
+        <span style="flex-grow: 1; text-align: left; display: block; overflow: hidden; text-overflow: ellipsis;">${titleText}</span>
+        ${statusLabel}
+      `;
+
+      // Hover feedback
+      item.onmouseover = () => {
+        if (index !== currentPlayingIndex) {
+          item.style.backgroundColor = "rgba(197, 160, 61, 0.04)";
+        }
+      };
+      item.onmouseout = () => {
+        if (index < currentPlayingIndex) {
+          item.style.backgroundColor = "rgba(16, 185, 129, 0.03)";
+        } else if (index === currentPlayingIndex) {
+          item.style.backgroundColor = "rgba(197, 160, 61, 0.08)";
+        } else {
+          item.style.backgroundColor = "var(--color-white)";
+        }
+      };
+
+      item.addEventListener('click', () => {
+        playLecture(index);
+      });
+
+      itemsContainer.appendChild(item);
+    });
+  }
+
+  function playLecture(index) {
+    if (index < 0 || index >= lectures.length) return;
+    currentPlayingIndex = index;
+    isVideoPlaying = true;
+    
+    // Update iframe source
+    player.src = `https://www.youtube.com/embed/${lectures[index].youtubeId}?autoplay=1&enablejsapi=1`;
+    
+    // Re-render list
+    renderPlaylist();
+
+    // Smooth scroll to the player container
+    const playerContainer = player.parentElement;
+    if (playerContainer) {
+      const elementPosition = playerContainer.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.scrollY - 100; // Offset for navbar
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  }
+
+  function togglePlaylist(show) {
+    isExpanded = (show !== undefined) ? show : !isExpanded;
+    
+    if (isExpanded) {
+      collapseContent.style.display = 'block';
+      setTimeout(() => {
+        collapseContent.style.maxHeight = "500px";
+        collapseContent.style.opacity = "1";
+      }, 10);
+      
+      toggleText.textContent = isBangla ? "লেকচার তালিকা বন্ধ করুন" : "Hide Lesson List";
+      toggleIndicator.textContent = "▲";
+      toggleIcon.className = "fa-solid fa-times";
+    } else {
+      collapseContent.style.maxHeight = "0";
+      collapseContent.style.opacity = "0";
+      
+      setTimeout(() => {
+        if (!isExpanded) collapseContent.style.display = 'none';
+      }, 400);
+
+      toggleText.textContent = isBangla ? "সব লেকচার দেখুন" : "View all Lessons";
+      toggleIndicator.textContent = "▼";
+      toggleIcon.className = "fa-solid fa-bars";
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    togglePlaylist();
+  });
+
+  if (hideBtn) {
+    hideBtn.addEventListener('click', () => {
+      togglePlaylist(false);
+      // Scroll toggle button into view after hiding
+      const toggleRect = toggleBtn.getBoundingClientRect();
+      const offset = toggleRect.top + window.scrollY - 120;
+      window.scrollTo({ top: offset, behavior: 'smooth' });
+    });
+  }
+
+  // Previous and Next button click listeners
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPlayingIndex > 0) {
+        playLecture(currentPlayingIndex - 1);
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (currentPlayingIndex < lectures.length - 1) {
+        playLecture(currentPlayingIndex + 1);
+      }
+    });
+  }
+
+  // Toggle Play/Pause using postMessage API
+  function togglePlayPause() {
+    if (!player || !player.contentWindow) return;
+    if (isVideoPlaying) {
+      player.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+      isVideoPlaying = false;
+    } else {
+      player.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+      isVideoPlaying = true;
+    }
+  }
+
+  const showOverlays = () => {
+    if (currentPlayingIndex > 0 && overlayPrev) {
+      overlayPrev.style.opacity = '1';
+      overlayPrev.style.pointerEvents = 'auto';
+    }
+    if (currentPlayingIndex < lectures.length - 1 && overlayNext) {
+      overlayNext.style.opacity = '1';
+      overlayNext.style.pointerEvents = 'auto';
+    }
+    overlaysVisible = true;
+  };
+
+  const hideOverlays = () => {
+    if (overlayPrev) {
+      overlayPrev.style.opacity = '0';
+      overlayPrev.style.pointerEvents = 'none';
+    }
+    if (overlayNext) {
+      overlayNext.style.opacity = '0';
+      overlayNext.style.pointerEvents = 'none';
+    }
+    overlaysVisible = false;
+  };
+
+  // Overlay button click listeners
+  if (overlayPrev) {
+    overlayPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentPlayingIndex > 0) {
+        playLecture(currentPlayingIndex - 1);
+        showOverlays();
+      }
+    });
+  }
+
+  if (overlayNext) {
+    overlayNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentPlayingIndex < lectures.length - 1) {
+        playLecture(currentPlayingIndex + 1);
+        showOverlays();
+      }
+    });
+  }
+
+  // Click shield to toggle play/pause and toggle navigation controls overlay
+  if (clickShield) {
+    clickShield.addEventListener('click', (e) => {
+      e.stopPropagation();
+      
+      togglePlayPause();
+      
+      if (overlaysVisible) {
+        hideOverlays();
+      } else {
+        showOverlays();
+      }
+    });
+  }
+
+  // Hover and Touch handlers for the video container overlays
+  if (wrapper && overlayPrev && overlayNext) {
+    wrapper.addEventListener('mouseenter', showOverlays);
+    wrapper.addEventListener('mouseleave', hideOverlays);
+
+    // Support touch devices (tapping the video wrapper shows arrows, which auto-fade)
+    let touchTimer;
+    wrapper.addEventListener('touchstart', () => {
+      showOverlays();
+      if (touchTimer) clearTimeout(touchTimer);
+      touchTimer = setTimeout(hideOverlays, 3000);
+    }, { passive: true });
+  }
+
+  // Initialize
+  renderPlaylist();
+  collapseContent.style.display = 'none';
 }
