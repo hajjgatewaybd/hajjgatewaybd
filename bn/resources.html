@@ -1958,32 +1958,17 @@
             </button>
           </div>
 
-          <!-- Expandable Playlist Section -->
+          <!-- Lesson List Drawer Trigger -->
           <div class="lecture-playlist-container" style="margin-top: 1.5rem; border-top: 1px solid rgba(197, 160, 61, 0.15); padding-top: 1.25rem;">
-            <button id="playlist-toggle-btn" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.2); border-radius: 6px; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; transition: all 0.2s; outline: none;" onmouseover="this.style.backgroundColor='rgba(197, 160, 61, 0.05)';" onmouseout="this.style.backgroundColor='var(--color-cream)';">
+            <button id="playlist-toggle-btn" aria-label="লেকচার তালিকা দেখুন" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.2); border-radius: 6px; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--color-navy-dark); cursor: pointer; transition: all 0.2s; outline: none;" onmouseover="this.style.backgroundColor='rgba(197, 160, 61, 0.08)';" onmouseout="this.style.backgroundColor='var(--color-cream)';">
               <span style="display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fa-solid fa-bars" id="playlist-toggle-icon"></i>
+                <i class="fa-solid fa-list-ul" id="playlist-toggle-icon" style="color: var(--color-gold-dark);"></i>
                 <span id="playlist-toggle-text">সব লেকচার দেখুন</span>
               </span>
-              <span style="font-size: 0.8rem; opacity: 0.8;" id="playlist-toggle-indicator">▼</span>
+              <span style="font-size: 0.8rem; color: var(--color-gold-dark); display: flex; align-items: center; gap: 0.25rem;" id="playlist-toggle-indicator">
+                <i class="fa-solid fa-chevron-right"></i>
+              </span>
             </button>
-            
-            <div id="playlist-collapse-content" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out, opacity 0.3s ease-in-out; opacity: 0; display: none;">
-              <div style="padding: 1rem 0 0.5rem 0;">
-                <h4 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--color-navy-dark); font-weight: 600; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(197, 160, 61, 0.1); padding-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                  <span>লেকচার তালিকা</span>
-                  <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: var(--color-navy-dark); color: var(--color-white); padding: 0.15rem 0.5rem; border-radius: 20px;" id="playlist-progress">১/৫ প্লে হয়েছে</span>
-                </h4>
-                
-                <div id="playlist-items-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                  <!-- Dynamically populated -->
-                </div>
-                
-                <button id="playlist-hide-btn" style="margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem; background: transparent; border: none; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--color-gold-dark); cursor: pointer; transition: opacity 0.2s;">
-                  লেকচার তালিকা বন্ধ করুন ▲
-                </button>
-              </div>
-            </div>
           </div>
 
 
@@ -2259,6 +2244,30 @@
       </div>
     </div>
   </footer>
+
+  <!-- Video Playlist Drawer Overlay & Panel -->
+  <div id="lecture-drawer-overlay" class="lecture-drawer-overlay" aria-hidden="true"></div>
+  <div id="lecture-drawer" class="lecture-drawer" role="dialog" aria-modal="true" aria-labelledby="lecture-drawer-title" aria-hidden="true">
+    <div class="lecture-drawer-header">
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <h3 id="lecture-drawer-title" style="font-family: var(--font-serif); font-size: 1.2rem; color: var(--color-navy-dark); font-weight: 600; margin: 0;">
+          লেকচার তালিকা
+        </h3>
+        <span id="playlist-progress" style="font-family: var(--font-mono); font-size: 0.75rem; background-color: var(--color-navy-dark); color: var(--color-white); padding: 0.2rem 0.6rem; border-radius: 20px;">
+          ১/৫ প্লে হয়েছে
+        </span>
+      </div>
+      <button id="lecture-drawer-close" aria-label="লেকচার তালিকা বন্ধ করুন" class="lecture-drawer-close-btn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    
+    <div class="lecture-drawer-body">
+      <div id="playlist-items-list" style="display: flex; flex-direction: column; gap: 0.6rem;">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
 
   <!-- Custom Script -->
   <script src="/js/script.js"></script>
