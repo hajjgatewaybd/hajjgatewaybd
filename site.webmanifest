@@ -1,0 +1,21 @@
+{
+  "name": "Hajj Gateway",
+  "short_name": "Hajj Gateway",
+  "description": "A spiritually enriching Hajj journey guided by authentic Sunnah, knowledge, care, and comfort.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C1033",
+  "theme_color": "#0C1033",
+  "icons": [
+    {
+      "src": "/src/assets/images/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/src/assets/images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
