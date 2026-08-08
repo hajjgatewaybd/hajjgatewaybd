@@ -705,12 +705,7 @@ function initLanguageSwitcher() {
 function initVideoLectures() {
   const player = document.getElementById('lecture-series-player');
   const toggleBtn = document.getElementById('playlist-toggle-btn');
-  const collapseContent = document.getElementById('playlist-collapse-content');
   const itemsContainer = document.getElementById('playlist-items-list');
-  const toggleText = document.getElementById('playlist-toggle-text');
-  const toggleIndicator = document.getElementById('playlist-toggle-indicator');
-  const toggleIcon = document.getElementById('playlist-toggle-icon');
-  const hideBtn = document.getElementById('playlist-hide-btn');
   const progressBadge = document.getElementById('playlist-progress');
   const prevBtn = document.getElementById('playlist-prev-btn');
   const nextBtn = document.getElementById('playlist-next-btn');
@@ -719,7 +714,12 @@ function initVideoLectures() {
   const overlayNext = document.getElementById('playlist-overlay-next');
   const clickShield = document.getElementById('playlist-click-shield');
 
-  if (!player || !toggleBtn || !collapseContent || !itemsContainer) return;
+  // Drawer elements
+  const drawerOverlay = document.getElementById('lecture-drawer-overlay');
+  const drawerPanel = document.getElementById('lecture-drawer');
+  const drawerCloseBtn = document.getElementById('lecture-drawer-close');
+
+  if (!player || !toggleBtn || !itemsContainer) return;
 
   const isBangla = document.documentElement.lang === "bn";
 
@@ -755,12 +755,52 @@ function initVideoLectures() {
   let currentPlayingIndex = 0;
   let isVideoPlaying = false;
   let overlaysVisible = false;
-  let isExpanded = false;
 
   function toBilingualNumber(num) {
     if (!isBangla) return num.toString();
     const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     return num.toString().split('').map(digit => banglaDigits[digit] || digit).join('');
+  }
+
+  // Drawer Open / Close Functions
+  function openDrawer() {
+    if (drawerOverlay && drawerPanel) {
+      drawerOverlay.classList.add('active');
+      drawerPanel.classList.add('active');
+      drawerOverlay.setAttribute('aria-hidden', 'false');
+      drawerPanel.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeDrawer() {
+    if (drawerOverlay && drawerPanel) {
+      drawerOverlay.classList.remove('active');
+      drawerPanel.classList.remove('active');
+      drawerOverlay.setAttribute('aria-hidden', 'true');
+      drawerPanel.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Single centralized lesson selection function
+  function selectLesson(index) {
+    if (index < 0 || index >= lectures.length) return;
+    
+    currentPlayingIndex = index;
+    isVideoPlaying = true;
+
+    // Update iframe source
+    player.src = `https://www.youtube.com/embed/${lectures[index].youtubeId}?autoplay=1&enablejsapi=1`;
+
+    // Re-render list & navigation states
+    renderPlaylist();
+
+    // Close drawer if open
+    closeDrawer();
+
+    // NOTE: ZERO window.scrollTo or scrollIntoView is called.
+    // The pre-navigation scroll position is 100% preserved.
   }
 
   // Render the playlist items
@@ -817,16 +857,17 @@ function initVideoLectures() {
 
     lectures.forEach((lecture, index) => {
       const item = document.createElement('button');
+      item.setAttribute('type', 'button');
       item.style.width = "100%";
       item.style.display = "flex";
       item.style.alignItems = "center";
       item.style.gap = "0.75rem";
-      item.style.padding = "0.75rem 1rem";
-      item.style.border = "1px solid rgba(197, 160, 61, 0.12)";
+      item.style.padding = "0.85rem 1rem";
+      item.style.border = "1px solid rgba(197, 160, 61, 0.15)";
       item.style.borderRadius = "6px";
       item.style.textAlign = "left";
       item.style.fontFamily = "var(--font-sans)";
-      item.style.fontSize = "0.9rem";
+      item.style.fontSize = "0.88rem";
       item.style.cursor = "pointer";
       item.style.transition = "all 0.2s";
       item.style.outline = "none";
@@ -836,17 +877,18 @@ function initVideoLectures() {
       
       if (index < currentPlayingIndex) {
         // Completed
-        item.style.backgroundColor = "rgba(16, 185, 129, 0.03)";
+        item.style.backgroundColor = "rgba(16, 185, 129, 0.04)";
+        item.style.borderColor = "rgba(16, 185, 129, 0.2)";
         item.style.color = "var(--color-charcoal)";
-        statusIcon = `<span style="color: #10b981; font-weight: bold; flex-shrink: 0;"><i class="fa-solid fa-check-circle"></i></span>`;
+        statusIcon = `<span style="color: #10b981; font-weight: bold; flex-shrink: 0;"><i class="fa-solid fa-circle-check"></i></span>`;
       } else if (index === currentPlayingIndex) {
         // Currently Playing
-        item.style.backgroundColor = "rgba(197, 160, 61, 0.08)";
+        item.style.backgroundColor = "rgba(197, 160, 61, 0.12)";
         item.style.borderColor = "var(--color-gold-bright)";
         item.style.color = "var(--color-navy-dark)";
         item.style.fontWeight = "600";
-        statusIcon = `<span style="color: var(--color-gold-dark); flex-shrink: 0;"><i class="fa-solid fa-play-circle"></i></span>`;
-        statusLabel = `<span style="font-size: 0.75rem; color: var(--color-gold-dark); background-color: rgba(197, 160, 61, 0.15); padding: 0.15rem 0.4rem; border-radius: 4px; margin-left: auto; white-space: nowrap;">${isBangla ? 'এখন চলছে' : 'Currently Playing'}</span>`;
+        statusIcon = `<span style="color: var(--color-gold-dark); flex-shrink: 0;"><i class="fa-solid fa-circle-play"></i></span>`;
+        statusLabel = `<span style="font-size: 0.72rem; color: var(--color-navy-dark); background-color: var(--color-gold-bright); font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: auto; white-space: nowrap;">${isBangla ? 'এখন চলছে' : 'Currently Playing'}</span>`;
       } else {
         // Pending
         item.style.backgroundColor = "var(--color-white)";
@@ -858,103 +900,59 @@ function initVideoLectures() {
       
       item.innerHTML = `
         ${statusIcon}
-        <span style="flex-grow: 1; text-align: left; display: block; overflow: hidden; text-overflow: ellipsis;">${titleText}</span>
+        <span style="flex-grow: 1; text-align: left; display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">${titleText}</span>
         ${statusLabel}
       `;
 
       // Hover feedback
       item.onmouseover = () => {
         if (index !== currentPlayingIndex) {
-          item.style.backgroundColor = "rgba(197, 160, 61, 0.04)";
+          item.style.backgroundColor = "rgba(197, 160, 61, 0.06)";
         }
       };
       item.onmouseout = () => {
         if (index < currentPlayingIndex) {
-          item.style.backgroundColor = "rgba(16, 185, 129, 0.03)";
+          item.style.backgroundColor = "rgba(16, 185, 129, 0.04)";
         } else if (index === currentPlayingIndex) {
-          item.style.backgroundColor = "rgba(197, 160, 61, 0.08)";
+          item.style.backgroundColor = "rgba(197, 160, 61, 0.12)";
         } else {
           item.style.backgroundColor = "var(--color-white)";
         }
       };
 
       item.addEventListener('click', () => {
-        playLecture(index);
+        selectLesson(index);
       });
 
       itemsContainer.appendChild(item);
     });
   }
 
-  function playLecture(index) {
-    if (index < 0 || index >= lectures.length) return;
-    currentPlayingIndex = index;
-    isVideoPlaying = true;
-    
-    // Update iframe source
-    player.src = `https://www.youtube.com/embed/${lectures[index].youtubeId}?autoplay=1&enablejsapi=1`;
-    
-    // Re-render list
-    renderPlaylist();
-
-    // Smooth scroll to the player container
-    const playerContainer = player.parentElement;
-    if (playerContainer) {
-      const elementPosition = playerContainer.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.scrollY - 100; // Offset for navbar
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
-  }
-
-  function togglePlaylist(show) {
-    isExpanded = (show !== undefined) ? show : !isExpanded;
-    
-    if (isExpanded) {
-      collapseContent.style.display = 'block';
-      setTimeout(() => {
-        collapseContent.style.maxHeight = "500px";
-        collapseContent.style.opacity = "1";
-      }, 10);
-      
-      toggleText.textContent = isBangla ? "লেকচার তালিকা বন্ধ করুন" : "Hide Lesson List";
-      toggleIndicator.textContent = "▲";
-      toggleIcon.className = "fa-solid fa-times";
-    } else {
-      collapseContent.style.maxHeight = "0";
-      collapseContent.style.opacity = "0";
-      
-      setTimeout(() => {
-        if (!isExpanded) collapseContent.style.display = 'none';
-      }, 400);
-
-      toggleText.textContent = isBangla ? "সব লেকচার দেখুন" : "View all Lessons";
-      toggleIndicator.textContent = "▼";
-      toggleIcon.className = "fa-solid fa-bars";
-    }
-  }
-
+  // Toggle drawer on button click
   toggleBtn.addEventListener('click', () => {
-    togglePlaylist();
+    openDrawer();
   });
 
-  if (hideBtn) {
-    hideBtn.addEventListener('click', () => {
-      togglePlaylist(false);
-      // Scroll toggle button into view after hiding
-      const toggleRect = toggleBtn.getBoundingClientRect();
-      const offset = toggleRect.top + window.scrollY - 120;
-      window.scrollTo({ top: offset, behavior: 'smooth' });
-    });
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener('click', closeDrawer);
   }
+
+  if (drawerOverlay) {
+    drawerOverlay.addEventListener('click', closeDrawer);
+  }
+
+  // Close drawer on Escape key press
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawerPanel && drawerPanel.classList.contains('active')) {
+      closeDrawer();
+    }
+  });
 
   // Previous and Next button click listeners
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
       if (currentPlayingIndex > 0) {
-        playLecture(currentPlayingIndex - 1);
+        selectLesson(currentPlayingIndex - 1);
       }
     });
   }
@@ -962,7 +960,7 @@ function initVideoLectures() {
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       if (currentPlayingIndex < lectures.length - 1) {
-        playLecture(currentPlayingIndex + 1);
+        selectLesson(currentPlayingIndex + 1);
       }
     });
   }
@@ -1008,7 +1006,7 @@ function initVideoLectures() {
     overlayPrev.addEventListener('click', (e) => {
       e.stopPropagation();
       if (currentPlayingIndex > 0) {
-        playLecture(currentPlayingIndex - 1);
+        selectLesson(currentPlayingIndex - 1);
         showOverlays();
       }
     });
@@ -1018,7 +1016,7 @@ function initVideoLectures() {
     overlayNext.addEventListener('click', (e) => {
       e.stopPropagation();
       if (currentPlayingIndex < lectures.length - 1) {
-        playLecture(currentPlayingIndex + 1);
+        selectLesson(currentPlayingIndex + 1);
         showOverlays();
       }
     });
@@ -1044,7 +1042,6 @@ function initVideoLectures() {
     wrapper.addEventListener('mouseenter', showOverlays);
     wrapper.addEventListener('mouseleave', hideOverlays);
 
-    // Support touch devices (tapping the video wrapper shows arrows, which auto-fade)
     let touchTimer;
     wrapper.addEventListener('touchstart', () => {
       showOverlays();
@@ -1055,5 +1052,4 @@ function initVideoLectures() {
 
   // Initialize
   renderPlaylist();
-  collapseContent.style.display = 'none';
 }
