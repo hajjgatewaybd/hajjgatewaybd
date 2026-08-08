@@ -3236,3 +3236,101 @@ html[lang="bn"] .hero-tagline {
     display: block !important;
   }
 }
+
+/* ==========================================================================
+   Video Lecture Slide-in Drawer Styles
+   ========================================================================== */
+.lecture-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(12, 16, 51, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lecture-drawer-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lecture-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 100vw;
+  background-color: var(--color-white);
+  box-shadow: -10px 0 30px rgba(12, 16, 51, 0.18);
+  z-index: 9999;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lecture-drawer.active {
+  transform: translateX(0);
+}
+
+.lecture-drawer-header {
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-cream);
+  border-bottom: 1px solid rgba(197, 160, 61, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.lecture-drawer-close-btn {
+  background: transparent;
+  border: 1px solid rgba(12, 16, 51, 0.12);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-navy-dark);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.lecture-drawer-close-btn:hover {
+  background-color: var(--color-gold-bright);
+  border-color: var(--color-gold-bright);
+  color: var(--color-navy-dark);
+}
+
+.lecture-drawer-body {
+  padding: 1.25rem 1.5rem;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.lecture-drawer-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lecture-drawer-body::-webkit-scrollbar-track {
+  background: rgba(197, 160, 61, 0.05);
+}
+
+.lecture-drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(197, 160, 61, 0.3);
+  border-radius: 3px;
+}
+
+.lecture-drawer-body::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-dark);
+}
