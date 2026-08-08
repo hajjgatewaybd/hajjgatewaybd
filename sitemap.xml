@@ -1,38 +1,142 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
-  <!-- English -->
-  <url>
-    <loc>https://www.hajjgatewaybd.com/</loc>
-  </url>
+    <!-- English Home -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/about.html</loc>
-  </url>
+    <!-- English About -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/about</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/about" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/about" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/about" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/faq.html</loc>
-  </url>
+    <!-- English FAQ -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/faq</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/faq" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/faq" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/faq" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/resources.html</loc>
-  </url>
+    <!-- English Resources -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/resources</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/resources" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/resources" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/resources" />
+    </url>
 
-  <!-- Bangla -->
-  <url>
-    <loc>https://www.hajjgatewaybd.com/bn/</loc>
-  </url>
+    <!-- Bangla Home -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/bn/</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/bn/about.html</loc>
-  </url>
+    <!-- Bangla About -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/bn/about</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/about" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/about" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/about" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/bn/faq.html</loc>
-  </url>
+    <!-- Bangla FAQ -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/bn/faq</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/faq" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/faq" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/faq" />
+    </url>
 
-  <url>
-    <loc>https://www.hajjgatewaybd.com/bn/resources.html</loc>
-  </url>
+    <!-- Bangla Resources -->
+    <url>
+        <loc>https://www.hajjgatewaybd.com/bn/resources</loc>
+        <xhtml:link
+            rel="alternate"
+            hreflang="en"
+            href="https://www.hajjgatewaybd.com/resources" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="bn"
+            href="https://www.hajjgatewaybd.com/bn/resources" />
+        <xhtml:link
+            rel="alternate"
+            hreflang="x-default"
+            href="https://www.hajjgatewaybd.com/resources" />
+    </url>
 
 </urlset>
