@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- English -->
+  <url>
+    <loc>https://www.hajjgatewaybd.com/</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/about.html</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/faq.html</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/resources.html</loc>
+  </url>
+
+  <!-- Bangla -->
+  <url>
+    <loc>https://www.hajjgatewaybd.com/bn/</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/bn/about.html</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/bn/faq.html</loc>
+  </url>
+
+  <url>
+    <loc>https://www.hajjgatewaybd.com/bn/resources.html</loc>
+  </url>
+
+</urlset>
