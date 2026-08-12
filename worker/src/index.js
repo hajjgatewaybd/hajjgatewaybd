@@ -1,13 +1,3 @@
-/**
- * Welcome to Cloudflare Workers! This is your first worker.
- *
- * - Run "npm run dev" in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your worker in action
- * - Run "npm run deploy" to publish your worker
- *
- * Learn more at https://developers.cloudflare.com/workers/
- */
-
 export default {
   async fetch(request, env) {
 
@@ -26,6 +16,7 @@ export default {
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
+
     // Handle browser preflight
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -47,53 +38,11 @@ export default {
       // Read JSON from your website
       const data = await request.json();
 
-      // Your Google Apps Script URL
-      const scriptUrl =
-        "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
+      // Send enquiry to Cloudflare Queue
+      await env.ENQUIRY_QUEUE.send(data);
 
-      // Build the exact parameters expected by Apps Script
-      const params = new URLSearchParams();
-
-      params.append("name", data.name || "");
-      params.append("phone", data.phone || "");
-      params.append("email", data.email || "");
-      params.append("hajjYear", data.hajjYear || "");
-      params.append("packageInterest", data.packageInterest || "");
-      params.append("numPilgrims", data.numPilgrims || "");
-      params.append("heardAbout", data.heardAbout || "");
-      params.append("referrerName", data.referrerName || "");
-      params.append("message", data.message || "");
-
-      // Secret stored in Cloudflare
-      params.append("token", env.APPS_SCRIPT_SECRET);
-
-      // Forward request to Google Apps Script
-      const response = await fetch(scriptUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: params.toString()
-      });
-
-      if (!response.ok) {
-        const text = await response.text();
-
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: text
-          }),
-          {
-            status: 500,
-            headers: {
-              ...corsHeaders,
-              "Content-Type": "application/json"
-            }
-          }
-        );
-      }
-
+      // Queue has successfully accepted the message.
+      // Return immediately to the website.
       return new Response(
         JSON.stringify({
           success: true
@@ -109,10 +58,12 @@ export default {
 
     } catch (err) {
 
+      console.error("Failed to enqueue enquiry:", err);
+
       return new Response(
         JSON.stringify({
           success: false,
-          error: err.message
+          error: "Unable to submit enquiry"
         }),
         {
           status: 500,
@@ -125,9 +76,87 @@ export default {
 
     }
   },
+
+
+  // Cloudflare Queue Consumer
   async queue(batch, env, ctx) {
-  for (const message of batch.messages) {
-    console.log("Received queue message:", message.body);
+
+    // Your existing Google Apps Script URL
+    const scriptUrl =
+      "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
+
+    for (const message of batch.messages) {
+
+      const data = message.body;
+
+      console.log("Processing enquiry:", {
+        messageId: message.id,
+        attempt: message.attempts
+      });
+
+      try {
+
+        // Build the exact parameters expected by Apps Script
+        const params = new URLSearchParams();
+
+        params.append("name", data.name || "");
+        params.append("phone", data.phone || "");
+        params.append("email", data.email || "");
+        params.append("hajjYear", data.hajjYear || "");
+        params.append("packageInterest", data.packageInterest || "");
+        params.append("numPilgrims", data.numPilgrims || "");
+        params.append("heardAbout", data.heardAbout || "");
+        params.append("referrerName", data.referrerName || "");
+        params.append("message", data.message || "");
+
+        // Secret stored in Cloudflare
+        params.append("token", env.APPS_SCRIPT_SECRET);
+
+        // Forward request to Google Apps Script
+        const response = await fetch(scriptUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: params.toString()
+        });
+
+        if (!response.ok) {
+          const text = await response.text();
+
+          console.error("Google Apps Script returned HTTP error:", {
+            status: response.status,
+            response: text
+          });
+
+          // IMPORTANT:
+          // Throwing causes Cloudflare Queue to retry the message.
+          throw new Error(
+            `Google Apps Script returned HTTP ${response.status}`
+          );
+        }
+
+        console.log("Enquiry successfully submitted to Google Apps Script:", {
+          messageId: message.id
+        });
+
+        // No explicit ack required here.
+        // Successful completion of queue() processing acknowledges
+        // the message automatically.
+
+      } catch (err) {
+
+        console.error("Failed to process enquiry:", {
+          messageId: message.id,
+          attempt: message.attempts,
+          error: err.message
+        });
+
+        // IMPORTANT:
+        // Re-throw so Cloudflare knows processing failed
+        // and retries the message.
+        throw err;
+      }
+    }
   }
-}
 };
