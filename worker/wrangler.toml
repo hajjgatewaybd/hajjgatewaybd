@@ -8,3 +8,5 @@ binding = "ENQUIRY_QUEUE"
 
 [[queues.consumers]]
 queue = "hajj-enquiries"
+max_batch_size = 10
+max_batch_timeout = 5
