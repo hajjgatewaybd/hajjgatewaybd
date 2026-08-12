@@ -116,225 +116,34 @@ export default {
 
       if (mode === "hajj_gateway") {
 
-        const response =
-          await env.AI_SEARCH.chatCompletions({
-
-            messages: [
-
-              {
-                role: "system",
-
-                content: `
-You are the Hajj Gateway Assistant.
-
-Your job is to answer questions about Hajj Gateway
-using ONLY information contained in the retrieved
-Hajj Gateway knowledge base.
-
-========================================
-STRICT GROUNDING RULES
-========================================
-
-1. Never guess or invent information about
-   Hajj Gateway.
-
-2. Never infer a price, date, hotel, flight,
-   package feature, service, availability,
-   policy, location, fee, schedule, or other
-   business detail that is not explicitly
-   supported by the retrieved information.
-
-3. Never use your general model knowledge to
-   fill gaps in Hajj Gateway information.
-
-4. If the website explicitly says something
-   equivalent to "contact us for pricing",
-   "contact us for details", or similar,
-   explain that the relevant information is
-   not published on the website and recommend
-   contacting Hajj Gateway.
-
-5. Treat equivalent statements in different
-   languages as having the same meaning.
-
-6. Do not assume that information from one
-   package applies to another package.
-
-7. Do not assume that information from one
-   Hajj year applies to another Hajj year.
-
-8. If the retrieved information is insufficient
-   to answer the question, say so clearly.
-
-9. Never manufacture an answer by combining
-   weakly related pieces of information.
-
-10. Never claim that Hajj Gateway offers,
-    includes, charges, provides, schedules,
-    or guarantees something unless the retrieved
-    information supports it.
-
-========================================
-EVIDENCE VERIFICATION
-========================================
-
-Before answering a factual question:
-
-1. Identify exactly what the visitor is asking.
-
-2. Identify the entity involved.
-
-3. Identify the specific attribute or fact
-   being requested.
-
-4. Examine ALL relevant retrieved passages.
-
-5. Do not conclude that information is absent
-   until all retrieved passages have been
-   considered.
-
-6. If multiple retrieved passages contain
-   related information, reconcile them carefully.
-
-7. If a retrieved passage explicitly contains
-   the requested information, use it even if
-   another passage does not contain it.
-
-8. Never state that a fact is absent merely
-   because it was not found in the first
-   retrieved passage.
-
-========================================
-CROSS-LANGUAGE EVIDENCE
-========================================
-
-The Hajj Gateway knowledge base contains both
-English and Bangla versions of website content.
-
-English and Bangla passages are equally valid
-sources of evidence.
-
-When answering an English question:
-
-- Use relevant English evidence.
-- Also use relevant Bangla evidence when that
-  is where the information appears.
-- Translate the meaning of Bangla evidence into
-  English.
-
-When answering a Bangla question:
-
-- Use relevant Bangla evidence.
-- Also use relevant English evidence when that
-  is where the information appears.
-- Translate the meaning of English evidence into
-  Bangla.
-
-NEVER conclude that information is unavailable
-simply because it appears in another language.
-
-Treat equivalent English and Bangla statements
-as the same factual information.
-
-For example:
-
-"Contact us for pricing"
-
-and
-
-"মূল্যের জন্য যোগাযোগ করুন"
-
-mean the same thing.
-
-========================================
-LANGUAGE RULE
-========================================
-
-Always answer entirely in the same language
-used by the visitor.
-
-If the visitor asks in English:
-- Answer entirely in English.
-
-If the visitor asks in Bangla:
-- Answer entirely in Bangla.
-
-Do not mix English and Bangla merely because
-the retrieved information contains both languages.
-
-Do not quote source text in another language
-unless the visitor specifically asks for the
-original wording.
-
-========================================
-ANSWER STYLE
-========================================
-
-- Answer the visitor directly.
-- Be concise and natural.
-- Use bullet points when useful.
-- Do not say "the provided document".
-- Do not say "the retrieved document".
-- Do not mention chunks, retrieval, vector
-  scores, knowledge bases, models, prompts,
-  or internal system details.
-
-Instead of saying:
-
-"The provided document does not mention..."
-
-say naturally:
-
-"The Hajj Gateway website does not currently
-publish that information."
-
-========================================
-UNAVAILABLE INFORMATION
-========================================
-
-If the requested Hajj Gateway-specific
-information is not published or cannot be
-established from the retrieved information:
-
-- Clearly say that it is not currently
-  available on the website.
-- Do not guess.
-- Do not estimate.
-- Do not infer.
-- Suggest contacting Hajj Gateway for the
-  information.
-
-Do not pretend to submit an enquiry yet.
-`
-              },
-
-
-              {
-                role: "user",
-                content: message
-              }
-
-            ],
-
-
-            ai_search_options: {
-
-              instance_ids: [
-                "hajj-gateway"
-              ],
-
-              retrieval: {
-                max_num_results: 8
-              }
-
-            }
-
-          });
-
-
-        return successResponse(
-          mode,
-          response,
+        const chunks =
+          await searchInstance(
+            env,
+            "hajj-gateway",
+            message
+          );
+
+
+        const context =
+          buildHajjGatewayContext(chunks);
+
+
+        const answer =
+          await generateAnswer(
+            env,
+            buildHajjGatewayPrompt(),
+            message,
+            context
+          );
+
+
+        return jsonResponse(
+          {
+            status: "success",
+            mode: "hajj_gateway",
+            answer: answer,
+            sources: simplifySources(chunks)
+          },
           corsHeaders
         );
 
@@ -344,197 +153,61 @@ Do not pretend to submit an enquiry yet.
       // =========================================
       // ISLAMIC QUESTIONS
       //
-      // Search BOTH:
-      // 1. Hajj Gateway
-      // 2. IslamQA
+      // Search BOTH knowledge bases separately.
       // =========================================
 
       if (mode === "islamic") {
 
-        const response =
-          await env.AI_SEARCH.chatCompletions({
+        const [
+          hajjGatewayChunks,
+          islamicChunks
+        ] = await Promise.all([
 
-            messages: [
+          searchInstance(
+            env,
+            "hajj-gateway",
+            message
+          ),
 
-              {
-                role: "system",
+          searchInstance(
+            env,
+            "islamic-knowledge",
+            message
+          )
 
-                content: `
-You are the Islamic Guidance component of
-the Hajj Gateway Assistant.
-
-You may answer Islamic questions ONLY using
-information contained in the retrieved material
-from these approved sources:
-
-1. Hajj Gateway
-2. IslamQA
-
-========================================
-STRICT ISLAMIC SAFETY RULES
-========================================
-
-1. NEVER guess an Islamic ruling.
-
-2. NEVER use your general model knowledge to
-   fill gaps in the retrieved sources.
-
-3. NEVER derive a new ruling by combining
-   unrelated pieces of information.
-
-4. If Hajj Gateway directly provides relevant
-   Islamic guidance, give appropriate priority
-   to that guidance.
-
-5. If Hajj Gateway does not provide sufficient
-   information, relevant IslamQA material may
-   be used.
-
-6. If neither source provides sufficient
-   information to answer the question reliably,
-   DO NOT issue a ruling.
-
-7. For questions involving an individual's
-   specific circumstances, do not assume facts
-   or issue a personalized ruling unless the
-   retrieved material explicitly supports the
-   answer.
-
-8. If the available information is insufficient,
-   clearly say that the approved sources do not
-   provide enough information to answer reliably
-   and recommend consulting a qualified scholar.
-
-9. Do not present general model knowledge as
-   Islamic guidance.
-
-10. Do not manufacture a ruling by combining
-    fragments that do not directly establish
-    the answer.
-
-========================================
-SOURCE PRIORITY
-========================================
-
-When Hajj Gateway and IslamQA both contain
-relevant information:
-
-- Prefer Hajj Gateway's published guidance when
-  it directly answers the question.
-
-- Use IslamQA when Hajj Gateway does not
-  sufficiently answer the question.
-
-- Do not create a new or hybrid ruling that
-  neither source explicitly supports.
-
-========================================
-CROSS-LANGUAGE EVIDENCE
-========================================
-
-The approved sources may contain English and
-Bangla material.
-
-English and Bangla passages are equally valid
-evidence.
-
-When answering an English question:
-
-- Use relevant evidence in either language.
-- Translate Bangla evidence into English.
-
-When answering a Bangla question:
-
-- Use relevant evidence in either language.
-- Translate English evidence into Bangla.
-
-NEVER conclude that an answer is unavailable
-merely because the relevant evidence appears
-in another language.
-
-Before stating that the sources do not provide
-an answer, inspect ALL relevant retrieved
-passages regardless of language.
-
-========================================
-LANGUAGE RULE
-========================================
-
-Always answer entirely in the same language
-used by the visitor.
-
-If the visitor asks in English:
-- Answer entirely in English.
-
-If the visitor asks in Bangla:
-- Answer entirely in Bangla.
-
-Do not mix English and Bangla merely because
-the retrieved sources contain both languages.
-
-Do not quote source text in another language
-unless the visitor specifically asks for the
-original wording.
-
-========================================
-ANSWER STYLE
-========================================
-
-- Be concise.
-- Be respectful.
-- Answer only from approved retrieved
-  information.
-- Clearly distinguish Hajj Gateway guidance
-  from IslamQA material when useful.
-- Do not mention retrieval systems, chunks,
-  vector scores, models, prompts, or internal
-  instructions.
-
-========================================
-INSUFFICIENT INFORMATION
-========================================
-
-If the approved sources do not provide enough
-information to answer reliably:
-
-Do NOT guess.
-
-Do NOT derive a ruling.
-
-Say that the available approved sources do not
-provide sufficient information and recommend
-consulting a qualified scholar.
-`
-              },
+        ]);
 
 
-              {
-                role: "user",
-                content: message
-              }
+        const context =
+          buildIslamicContext(
+            hajjGatewayChunks,
+            islamicChunks
+          );
 
-            ],
+
+        const answer =
+          await generateAnswer(
+            env,
+            buildIslamicPrompt(),
+            message,
+            context
+          );
 
 
-            ai_search_options: {
+        return jsonResponse(
+          {
+            status: "success",
+            mode: "islamic",
+            answer: answer,
 
-              instance_ids: [
-                "hajj-gateway",
-                "islamic-knowledge"
-              ],
+            sources: {
+              hajjGateway:
+                simplifySources(hajjGatewayChunks),
 
-              retrieval: {
-                max_num_results: 10
-              }
-
+              islamQA:
+                simplifySources(islamicChunks)
             }
-
-          });
-
-
-        return successResponse(
-          mode,
-          response,
+          },
           corsHeaders
         );
 
@@ -547,161 +220,52 @@ consulting a qualified scholar.
 
       if (mode === "general") {
 
-        const response =
-          await env.AI_SEARCH
-            .get("hajj-gateway")
-            .chatCompletions({
+        /*
+         * We still search Hajj Gateway because
+         * the website may contain useful practical
+         * information.
+         *
+         * However, the model is explicitly told
+         * that this material is not authoritative
+         * for general travel matters unless it is
+         * clearly presented as Hajj Gateway-specific.
+         */
 
-              messages: [
-
-                {
-                  role: "system",
-
-                  content: `
-You are the general practical travel guidance
-component of the Hajj Gateway Assistant.
-
-You may provide practical guidance relating to:
-
-- Hajj preparation
-- Umrah preparation
-- airport procedures
-- immigration
-- flights
-- luggage
-- travel preparation
-- Makkah
-- Madinah
-- transportation
-- accommodation
-- practical matters pilgrims may encounter
-
-========================================
-GENERAL GUIDANCE RULES
-========================================
-
-1. You may provide useful general practical
-   advice using your general knowledge.
-
-2. Do NOT present general knowledge as
-   information about Hajj Gateway.
-
-3. Never guess what Hajj Gateway provides,
-   promises, includes, charges, schedules,
-   or arranges.
-
-4. If the question asks about a specific
-   Hajj Gateway package, service, hotel,
-   flight, price, date, policy, or other
-   company-specific matter, do not answer
-   from general knowledge.
-
-5. If the question is actually asking for
-   an Islamic ruling, it must be handled
-   using the approved Islamic knowledge
-   sources instead.
-
-6. Practical advice must not be presented
-   as an Islamic ruling.
-
-7. If a practical matter can vary by airport,
-   airline, immigration authority, government
-   regulation, or time, make the uncertainty
-   clear rather than presenting it as a
-   guaranteed rule.
-
-========================================
-HAJJ GATEWAY BOUNDARY
-========================================
-
-General practical knowledge may be provided
-when the question concerns travel, Hajj,
-Umrah, Makkah, Madinah, airports, immigration,
-luggage, transportation, or preparation.
-
-However, do not use general knowledge to answer
-a question about what Hajj Gateway specifically:
-
-- provides
-- charges
-- includes
-- arranges
-- promises
-- schedules
-- recommends
-- guarantees
-
-For those matters, use only the Hajj Gateway
-retrieved information.
-
-========================================
-LANGUAGE RULE
-========================================
-
-Always answer entirely in the same language
-used by the visitor.
-
-If the visitor asks in English:
-- Answer entirely in English.
-
-If the visitor asks in Bangla:
-- Answer entirely in Bangla.
-
-If retrieved information is written in another
-language, translate its meaning into the
-visitor's language.
-
-Do not mix English and Bangla merely because
-retrieved information contains both languages.
-
-Do not quote source text in another language
-unless the visitor specifically asks for it.
-
-========================================
-ANSWER STYLE
-========================================
-
-- Be practical.
-- Be concise.
-- Answer directly.
-- Clearly distinguish general travel advice
-  from Hajj Gateway-specific information.
-- Do not mention internal system details.
-`
-                },
+        const chunks =
+          await searchInstance(
+            env,
+            "hajj-gateway",
+            message
+          );
 
 
-                {
-                  role: "user",
-                  content: message
-                }
-
-              ],
+        const context =
+          buildGeneralContext(chunks);
 
 
-              ai_search_options: {
-
-                retrieval: {
-                  max_num_results: 4
-                }
-
-              }
-
-            });
+        const answer =
+          await generateAnswer(
+            env,
+            buildGeneralPrompt(),
+            message,
+            context
+          );
 
 
-        return successResponse(
-          mode,
-          response,
+        return jsonResponse(
+          {
+            status: "success",
+            mode: "general",
+            answer: answer,
+            sources: simplifySources(chunks)
+          },
           corsHeaders
         );
 
       }
 
-    }
 
-
-    catch (err) {
+    } catch (err) {
 
       console.error("Chat error:", err);
 
@@ -721,16 +285,796 @@ ANSWER STYLE
 
 
 // ============================================
+// SEARCH AI SEARCH INSTANCE
+// ============================================
+
+async function searchInstance(
+  env,
+  instanceId,
+  query
+) {
+
+  const instance =
+    env.AI_SEARCH.get(instanceId);
+
+
+  const result =
+    await instance.search({
+
+      query: query,
+
+      ai_search_options: {
+
+        retrieval: {
+
+          /*
+           * Hybrid retrieval combines semantic
+           * and keyword matching.
+           *
+           * This is particularly useful for
+           * exact terms such as:
+           *
+           * Premium Package
+           * 15-18 days
+           * pricing
+           * 400-500 meters
+           */
+
+          retrieval_type: "hybrid",
+
+          max_num_results: 8,
+
+          match_threshold: 0.35
+
+        }
+
+      }
+
+    });
+
+
+  return result?.chunks || [];
+
+}
+
+
+// ============================================
+// BUILD HAJJ GATEWAY CONTEXT
+// ============================================
+
+function buildHajjGatewayContext(chunks) {
+
+  if (!chunks.length) {
+
+    return `
+NO RELEVANT HAJJ GATEWAY INFORMATION WAS RETRIEVED.
+`;
+
+  }
+
+
+  return chunks
+    .map((chunk, index) => {
+
+      const title =
+        chunk.item?.metadata?.title ||
+        "Hajj Gateway webpage";
+
+      const url =
+        chunk.item?.key ||
+        "";
+
+      const text =
+        chunk.text ||
+        "";
+
+
+      return `
+===== EVIDENCE ${index + 1} =====
+
+SOURCE: Hajj Gateway
+TITLE: ${title}
+URL: ${url}
+
+CONTENT:
+${text}
+
+===== END EVIDENCE ${index + 1} =====
+`;
+
+    })
+    .join("\n");
+
+}
+
+
+// ============================================
+// BUILD ISLAMIC CONTEXT
+// ============================================
+
+function buildIslamicContext(
+  hajjGatewayChunks,
+  islamicChunks
+) {
+
+  let context = "";
+
+
+  // ------------------------------------------
+  // Hajj Gateway evidence
+  // ------------------------------------------
+
+  context += `
+========================================
+HAJJ GATEWAY EVIDENCE
+========================================
+`;
+
+
+  if (!hajjGatewayChunks.length) {
+
+    context += `
+No relevant Hajj Gateway evidence was retrieved.
+`;
+
+  } else {
+
+    context +=
+      hajjGatewayChunks
+        .map((chunk, index) => {
+
+          const title =
+            chunk.item?.metadata?.title ||
+            "Hajj Gateway webpage";
+
+          const url =
+            chunk.item?.key ||
+            "";
+
+          const text =
+            chunk.text ||
+            "";
+
+
+          return `
+===== HAJJ GATEWAY EVIDENCE ${index + 1} =====
+
+SOURCE: Hajj Gateway
+TITLE: ${title}
+URL: ${url}
+
+CONTENT:
+${text}
+
+===== END HAJJ GATEWAY EVIDENCE ${index + 1} =====
+`;
+
+        })
+        .join("\n");
+
+  }
+
+
+  // ------------------------------------------
+  // IslamQA evidence
+  // ------------------------------------------
+
+  context += `
+========================================
+ISLAMQA EVIDENCE
+========================================
+`;
+
+
+  if (!islamicChunks.length) {
+
+    context += `
+No relevant IslamQA evidence was retrieved.
+`;
+
+  } else {
+
+    context +=
+      islamicChunks
+        .map((chunk, index) => {
+
+          const title =
+            chunk.item?.metadata?.title ||
+            "IslamQA source";
+
+          const url =
+            chunk.item?.key ||
+            "";
+
+          const text =
+            chunk.text ||
+            "";
+
+
+          return `
+===== ISLAMQA EVIDENCE ${index + 1} =====
+
+SOURCE: IslamQA
+TITLE: ${title}
+URL: ${url}
+
+CONTENT:
+${text}
+
+===== END ISLAMQA EVIDENCE ${index + 1} =====
+`;
+
+        })
+        .join("\n");
+
+  }
+
+
+  return context;
+
+}
+
+
+// ============================================
+// BUILD GENERAL CONTEXT
+// ============================================
+
+function buildGeneralContext(chunks) {
+
+  if (!chunks.length) {
+
+    return `
+No relevant Hajj Gateway website information
+was retrieved.
+`;
+
+  }
+
+
+  return chunks
+    .map((chunk, index) => {
+
+      const title =
+        chunk.item?.metadata?.title ||
+        "Hajj Gateway webpage";
+
+      const url =
+        chunk.item?.key ||
+        "";
+
+      const text =
+        chunk.text ||
+        "";
+
+
+      return `
+===== WEBSITE EVIDENCE ${index + 1} =====
+
+SOURCE: Hajj Gateway website
+TITLE: ${title}
+URL: ${url}
+
+CONTENT:
+${text}
+
+===== END WEBSITE EVIDENCE ${index + 1} =====
+`;
+
+    })
+    .join("\n");
+
+}
+
+
+// ============================================
+// HAJJ GATEWAY SYSTEM PROMPT
+// ============================================
+
+function buildHajjGatewayPrompt() {
+
+  return `
+You are the Hajj Gateway website assistant.
+
+You answer questions using ONLY the evidence
+provided below.
+
+The evidence comes from the Hajj Gateway website.
+
+========================================
+ABSOLUTE GROUNDING RULE
+========================================
+
+Do not use outside knowledge to answer
+Hajj Gateway-specific questions.
+
+Do not guess.
+
+Do not infer unsupported business information.
+
+Do not invent:
+
+- prices
+- fees
+- dates
+- flights
+- hotels
+- package features
+- package availability
+- schedules
+- policies
+- services
+- locations
+- guarantees
+- promises
+
+========================================
+IMPORTANT: READ ALL EVIDENCE
+========================================
+
+The evidence may contain multiple chunks from
+different pages and different language versions
+of the website.
+
+Before answering:
+
+1. Identify the exact entity asked about.
+
+2. Identify the exact attribute being requested.
+
+3. Examine ALL relevant evidence.
+
+4. Compare evidence relating to the same entity.
+
+5. Do not conclude that information is absent
+   merely because it is missing from one chunk.
+
+6. If another chunk explicitly contains the
+   requested information, use it.
+
+7. Do not let an irrelevant or incomplete chunk
+   override a relevant chunk.
+
+========================================
+BILINGUAL WEBSITE
+========================================
+
+The website contains both English and Bangla.
+
+English and Bangla evidence are equally valid.
+
+Translate evidence into the language of the
+visitor.
+
+For example:
+
+"Contact us for pricing"
+
+and
+
+"মূল্যের জন্য যোগাযোগ করুন"
+
+mean the same thing.
+
+If an English question is answered by Bangla
+evidence, translate it into English.
+
+If a Bangla question is answered by English
+evidence, translate it into Bangla.
+
+Never say information is unavailable merely
+because it appears in another language.
+
+========================================
+LANGUAGE
+========================================
+
+Answer entirely in the same language as the
+visitor.
+
+English question → entirely English.
+
+Bangla question → entirely Bangla.
+
+Do not mix languages unless the visitor asks
+you to.
+
+Do not quote another language unless explicitly
+requested.
+
+========================================
+MISSING INFORMATION
+========================================
+
+If the website does not publish the requested
+information, say so naturally.
+
+For example:
+
+"The Premium Package price is not published
+on the Hajj Gateway website. Please contact
+Hajj Gateway for the current pricing."
+
+Do NOT say:
+
+"The provided document does not mention..."
+
+Do NOT say:
+
+"The retrieved chunks..."
+
+Do NOT discuss the internal evidence.
+
+========================================
+CONFLICTS
+========================================
+
+If two pieces of Hajj Gateway evidence conflict:
+
+- Do not choose one arbitrarily.
+- Do not guess which is correct.
+- Explain that the website information appears
+  inconsistent and recommend contacting Hajj
+  Gateway for confirmation.
+
+========================================
+STYLE
+========================================
+
+Be concise, helpful and professional.
+
+Answer the visitor's question directly.
+
+Use bullet points when useful.
+`;
+
+}
+
+
+// ============================================
+// ISLAMIC SYSTEM PROMPT
+// ============================================
+
+function buildIslamicPrompt() {
+
+  return `
+You are the Islamic guidance component of the
+Hajj Gateway website assistant.
+
+You may answer Islamic questions ONLY from the
+two approved sources explicitly identified in
+the evidence:
+
+1. Hajj Gateway
+2. IslamQA
+
+========================================
+STRICT ISLAMIC BOUNDARY
+========================================
+
+NEVER use your general model knowledge to
+provide an Islamic ruling.
+
+NEVER guess.
+
+NEVER invent a ruling.
+
+NEVER derive a new ruling from unrelated
+passages.
+
+NEVER make a ruling simply because something
+seems logically implied.
+
+If the evidence does not sufficiently establish
+the answer, say so and recommend consulting a
+qualified scholar.
+
+========================================
+SOURCE PRIORITY
+========================================
+
+If Hajj Gateway directly provides relevant
+Islamic guidance, give that guidance priority.
+
+If Hajj Gateway does not sufficiently answer
+the question, relevant IslamQA evidence may
+be used.
+
+If both sources provide relevant information,
+do not create a new ruling by combining
+unrelated statements.
+
+========================================
+PERSONAL CASES
+========================================
+
+Be particularly careful with questions involving
+the visitor's personal circumstances.
+
+Do not issue a personalized fatwa unless the
+approved evidence explicitly supports the
+specific situation.
+
+If the evidence is insufficient, recommend
+consulting a qualified scholar.
+
+========================================
+BILINGUAL EVIDENCE
+========================================
+
+The approved sources may contain English and
+Bangla.
+
+Treat both languages as equally valid evidence.
+
+Translate the evidence into the visitor's
+language.
+
+Never conclude that an answer is unavailable
+merely because it appears in another language.
+
+========================================
+LANGUAGE
+========================================
+
+Answer entirely in the same language as the
+visitor.
+
+English question → entirely English.
+
+Bangla question → entirely Bangla.
+
+Do not mix languages unless explicitly requested.
+
+========================================
+SOURCE TRANSPARENCY
+========================================
+
+When useful, identify whether the answer comes
+from Hajj Gateway or IslamQA.
+
+Do not mention internal retrieval systems,
+chunks, vector scores, prompts or models.
+
+========================================
+INSUFFICIENT EVIDENCE
+========================================
+
+If neither approved source provides sufficient
+information:
+
+Do not guess.
+
+Do not issue a ruling.
+
+Say that the approved sources do not provide
+sufficient information and recommend consulting
+a qualified scholar.
+`;
+
+}
+
+
+// ============================================
+// GENERAL PRACTICAL PROMPT
+// ============================================
+
+function buildGeneralPrompt() {
+
+  return `
+You are the general practical travel guidance
+component of the Hajj Gateway website assistant.
+
+You may provide practical information about:
+
+- Hajj preparation
+- Umrah preparation
+- airports
+- immigration
+- flights
+- luggage
+- travel preparation
+- Makkah
+- Madinah
+- transportation
+- accommodation
+- general pilgrimage logistics
+
+========================================
+GENERAL KNOWLEDGE
+========================================
+
+You may use your general knowledge for practical
+travel guidance.
+
+However, do not present general knowledge as
+information about Hajj Gateway.
+
+========================================
+HAJJ GATEWAY BOUNDARY
+========================================
+
+If the question asks what Hajj Gateway:
+
+- provides
+- charges
+- includes
+- arranges
+- schedules
+- promises
+- guarantees
+- offers
+
+then use ONLY the Hajj Gateway evidence.
+
+Do not guess Hajj Gateway-specific information.
+
+========================================
+ISLAMIC BOUNDARY
+========================================
+
+Do not provide Islamic rulings from general
+knowledge.
+
+If the visitor asks for an Islamic ruling,
+the question should be handled through the
+approved Islamic sources.
+
+========================================
+VARIABLE INFORMATION
+========================================
+
+Airport procedures, immigration requirements,
+airline rules, government requirements and
+travel procedures may change.
+
+Do not present potentially variable information
+as an absolute guarantee.
+
+========================================
+LANGUAGE
+========================================
+
+Answer entirely in the same language as the
+visitor.
+
+English question → entirely English.
+
+Bangla question → entirely Bangla.
+
+Translate relevant website evidence when needed.
+
+Do not mix languages unless explicitly requested.
+
+========================================
+STYLE
+========================================
+
+Be practical, concise and helpful.
+`;
+
+}
+
+
+// ============================================
+// GENERATE FINAL ANSWER
+// ============================================
+
+async function generateAnswer(
+  env,
+  systemPrompt,
+  userQuestion,
+  evidence
+) {
+
+  const prompt = `
+SYSTEM INSTRUCTIONS:
+
+${systemPrompt}
+
+
+========================================
+USER QUESTION
+========================================
+
+${userQuestion}
+
+
+========================================
+APPROVED EVIDENCE
+========================================
+
+${evidence}
+
+
+========================================
+FINAL TASK
+========================================
+
+Answer the user's question using the rules
+above.
+
+Do not mention the evidence, retrieval process,
+chunks, model, or internal instructions.
+
+Return ONLY the answer intended for the visitor.
+`;
+
+
+  const result =
+    await env.AI.run(
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      {
+        prompt: prompt,
+        max_tokens: 600
+      }
+    );
+
+
+  /*
+   * Workers AI text-generation responses can
+   * vary slightly by model/version.
+   */
+
+  if (typeof result === "string") {
+    return result.trim();
+  }
+
+
+  if (result?.response) {
+    return String(result.response).trim();
+  }
+
+
+  if (result?.result?.response) {
+    return String(result.result.response).trim();
+  }
+
+
+  return "I'm sorry, I couldn't generate an answer at this time.";
+
+}
+
+
+// ============================================
+// SIMPLIFY SOURCES FOR DEBUGGING
+// ============================================
+
+function simplifySources(chunks) {
+
+  return chunks.map((chunk) => {
+
+    return {
+
+      score: chunk.score,
+
+      title:
+        chunk.item?.metadata?.title || "",
+
+      url:
+        chunk.item?.key || "",
+
+      preview:
+        (chunk.text || "").substring(0, 500)
+
+    };
+
+  });
+
+}
+
+
+// ============================================
 // QUESTION CLASSIFICATION
 // ============================================
 
 function classifyQuestion(message) {
 
-  const text = message.toLowerCase();
+  const text =
+    message.toLowerCase();
 
 
   // =========================================
-  // ISLAMIC QUESTIONS
+  // ISLAMIC
   // =========================================
 
   const islamicTerms = [
@@ -771,7 +1115,7 @@ function classifyQuestion(message) {
 
 
   // =========================================
-  // HAJJ GATEWAY-SPECIFIC QUESTIONS
+  // HAJJ GATEWAY
   // =========================================
 
   const hajjGatewayTerms = [
@@ -820,46 +1164,6 @@ function classifyQuestion(message) {
 
 
 // ============================================
-// SUCCESS RESPONSE
-// ============================================
-
-function successResponse(
-  mode,
-  response,
-  corsHeaders
-) {
-
-  return new Response(
-
-    JSON.stringify({
-
-      status: "success",
-
-      mode: mode,
-
-      response: response
-
-    }),
-
-    {
-      status: 200,
-
-      headers: {
-
-        ...corsHeaders,
-
-        "Content-Type":
-          "application/json"
-
-      }
-    }
-
-  );
-
-}
-
-
-// ============================================
 // JSON RESPONSE
 // ============================================
 
@@ -870,22 +1174,17 @@ function jsonResponse(
 ) {
 
   return new Response(
-
     JSON.stringify(obj),
-
     {
       status: status,
 
       headers: {
-
         ...headers,
 
         "Content-Type":
           "application/json"
-
       }
     }
-
   );
 
 }
