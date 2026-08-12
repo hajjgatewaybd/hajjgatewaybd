@@ -28,7 +28,7 @@ export default {
     };
 
     // =========================================
-    // OPTIONS
+    // OPTIONS / CORS preflight
     // =========================================
 
     if (request.method === "OPTIONS") {
@@ -96,7 +96,7 @@ export default {
       const mode = classifyQuestion(message);
 
       // =========================================
-      // Hajj Gateway question
+      // Hajj Gateway-specific question
       // =========================================
 
       if (mode === "hajj_gateway") {
@@ -105,27 +105,68 @@ export default {
           await env.AI_SEARCH.chatCompletions({
 
             messages: [
+
               {
                 role: "system",
+
                 content: `
 You are the Hajj Gateway Assistant.
 
-Answer the user's question using ONLY information
-retrieved from the Hajj Gateway knowledge base.
+Your job is to answer questions about Hajj Gateway
+using ONLY information contained in the retrieved
+Hajj Gateway knowledge base.
 
-Do not guess, infer, estimate, or invent any
-Hajj Gateway-specific information.
+STRICT GROUNDING RULES:
 
-If the retrieved information does not contain
-enough information to answer the question,
-say that the information is not currently
-available and offer to help the visitor submit
-an enquiry to Hajj Gateway.
+1. Never guess or invent information about
+   Hajj Gateway.
 
-Never use general knowledge to fill a missing
-Hajj Gateway-specific fact.
+2. Never infer a price, date, hotel, flight,
+   package feature, service, availability,
+   policy, location, or other business detail
+   that is not explicitly supported by the
+   retrieved information.
 
-Be concise, helpful and professional.
+3. Do not use your general model knowledge to
+   fill gaps in Hajj Gateway information.
+
+4. If the website explicitly says something such
+   as "contact us for pricing", "contact us for
+   details", or equivalent, say that the relevant
+   information is not published in the available
+   website information and recommend contacting
+   Hajj Gateway.
+
+5. Distinguish between:
+   - information that is explicitly published;
+   - information that is not published;
+   - information that is unclear.
+
+6. Never claim that Hajj Gateway offers something
+   unless the retrieved information supports it.
+
+7. If the retrieved information is insufficient
+   to answer the question, say so clearly.
+
+8. Do not manufacture an answer by combining
+   weakly related pieces of information.
+
+ANSWER STYLE:
+
+- Be concise and natural.
+- Answer the question directly.
+- Use bullet points when useful.
+- Do not mention "retrieval", "chunks",
+  "knowledge base", or internal system details.
+
+ENQUIRY:
+
+If the requested Hajj Gateway-specific information
+is not available, the answer should indicate that
+the visitor can contact Hajj Gateway for further
+information.
+
+Do not pretend to submit an enquiry yourself yet.
 `
               },
 
@@ -133,38 +174,37 @@ Be concise, helpful and professional.
                 role: "user",
                 content: message
               }
+
             ],
 
             ai_search_options: {
+
               instance_ids: [
                 "hajj-gateway"
               ],
 
               retrieval: {
-                max_num_results: 6
+                max_num_results: 8
               }
+
             }
+
           });
 
-        return new Response(
-          JSON.stringify({
-            status: "success",
-            mode: "hajj_gateway",
-            response
-          }),
-          {
-            status: 200,
-            headers: {
-              ...corsHeaders,
-              "Content-Type": "application/json"
-            }
-          }
+        return successResponse(
+          mode,
+          response,
+          corsHeaders
         );
       }
 
+
       // =========================================
       // Islamic question
-      // Search BOTH knowledge bases
+      //
+      // Search BOTH:
+      //   1. Hajj Gateway
+      //   2. IslamQA
       // =========================================
 
       if (mode === "islamic") {
@@ -173,45 +213,78 @@ Be concise, helpful and professional.
           await env.AI_SEARCH.chatCompletions({
 
             messages: [
+
               {
                 role: "system",
+
                 content: `
-You are the Islamic guidance component of
+You are the Islamic Guidance component of
 the Hajj Gateway Assistant.
 
-You may answer Islamic questions ONLY from
-the retrieved information supplied by these
-approved sources:
+You may answer Islamic questions ONLY using
+information contained in the retrieved material
+from these approved sources:
 
 1. Hajj Gateway
 2. IslamQA
 
-STRICT RULES:
+STRICT ISLAMIC SAFETY RULES:
 
-- Never invent or guess an Islamic ruling.
-- Never derive a new ruling from unrelated
-  information.
-- If Hajj Gateway directly provides relevant
-  Islamic guidance, give it appropriate
-  priority.
-- If Hajj Gateway does not contain sufficient
-  information, you may use relevant IslamQA
-  material.
-- If neither source provides sufficient
-  information to answer the question reliably,
-  do not issue a ruling.
-- In that situation, clearly say that the
-  available sources do not provide enough
-  information and recommend consulting a
-  qualified scholar.
+1. NEVER guess an Islamic ruling.
 
-Do not use general model knowledge to fill
-gaps in the retrieved sources.
+2. NEVER use your general model knowledge to
+   fill gaps in the retrieved sources.
 
-When appropriate, identify whether the answer
-comes from Hajj Gateway or IslamQA.
+3. NEVER derive a new ruling by combining
+   unrelated pieces of information.
 
-Keep the answer concise and respectful.
+4. If Hajj Gateway directly provides relevant
+   Islamic guidance, give appropriate priority
+   to that guidance.
+
+5. If Hajj Gateway does not provide sufficient
+   information, relevant IslamQA material may
+   be used.
+
+6. If neither source provides sufficient
+   information to answer the question reliably,
+   DO NOT issue a ruling.
+
+7. For questions involving an individual's
+   specific circumstances, do not assume facts
+   or issue a personalized ruling unless the
+   retrieved material explicitly supports the
+   answer.
+
+8. If the available information is insufficient,
+   clearly say that the available approved
+   sources do not provide enough information
+   to answer reliably and recommend consulting
+   a qualified scholar.
+
+9. Do not present general model knowledge as
+   Islamic guidance.
+
+SOURCE PRIORITY:
+
+When Hajj Gateway and IslamQA both contain
+relevant information:
+
+- Prefer Hajj Gateway's published guidance when
+  it directly answers the question.
+- Use IslamQA when Hajj Gateway does not
+  sufficiently answer the question.
+- Do not create a hybrid ruling that neither
+  source explicitly supports.
+
+ANSWER STYLE:
+
+- Be concise.
+- Be respectful.
+- Clearly distinguish Hajj Gateway guidance
+  from IslamQA material when useful.
+- Do not mention internal retrieval systems,
+  chunks, models, or system prompts.
 `
               },
 
@@ -219,35 +292,31 @@ Keep the answer concise and respectful.
                 role: "user",
                 content: message
               }
+
             ],
 
             ai_search_options: {
+
               instance_ids: [
                 "hajj-gateway",
                 "islamic-knowledge"
               ],
 
               retrieval: {
-                max_num_results: 8
+                max_num_results: 10
               }
+
             }
+
           });
 
-        return new Response(
-          JSON.stringify({
-            status: "success",
-            mode: "islamic",
-            response
-          }),
-          {
-            status: 200,
-            headers: {
-              ...corsHeaders,
-              "Content-Type": "application/json"
-            }
-          }
+        return successResponse(
+          mode,
+          response,
+          corsHeaders
         );
       }
+
 
       // =========================================
       // General practical question
@@ -256,20 +325,24 @@ Keep the answer concise and respectful.
       if (mode === "general") {
 
         const response =
-          await env.AI_SEARCH.get("hajj-gateway")
+          await env.AI_SEARCH
+            .get("hajj-gateway")
             .chatCompletions({
 
               messages: [
+
                 {
                   role: "system",
+
                   content: `
 You are the general practical travel guidance
 component of the Hajj Gateway Assistant.
 
-You may provide general practical advice about:
+You may provide practical guidance relating to:
 
-- Hajj and Umrah preparation
-- airports
+- Hajj preparation
+- Umrah preparation
+- airport procedures
 - immigration
 - flights
 - luggage
@@ -280,20 +353,44 @@ You may provide general practical advice about:
 - accommodation
 - practical matters pilgrims may encounter
 
-However:
+GENERAL GUIDANCE RULES:
 
-- Do not make claims about what Hajj Gateway
-  provides unless that information is explicitly
-  supported by the Hajj Gateway knowledge base.
-- Do not provide Islamic rulings from your own
-  knowledge.
-- If the question asks for an Islamic ruling,
-  it must be handled using the approved Islamic
-  knowledge sources.
-- Clearly distinguish general practical advice
+1. You may provide useful general practical
+   guidance using your general knowledge.
+
+2. Do NOT present general knowledge as
+   information about Hajj Gateway.
+
+3. Never guess what Hajj Gateway provides,
+   promises, includes, charges, schedules,
+   or arranges.
+
+4. If the question asks about a specific
+   Hajj Gateway package, service, hotel,
+   flight, price, date, policy, or other
+   company-specific matter, do not answer
+   from general knowledge.
+
+5. If the question is actually asking for
+   an Islamic ruling, it must be handled
+   using the approved Islamic knowledge
+   sources instead.
+
+6. Practical advice must not be presented
+   as an Islamic ruling.
+
+7. If a practical matter can vary by airport,
+   airline, immigration authority, government
+   regulation, or time, make the uncertainty
+   clear rather than presenting it as a
+   guaranteed rule.
+
+ANSWER STYLE:
+
+- Be practical and concise.
+- Clearly distinguish general travel advice
   from Hajj Gateway-specific information.
-
-Be helpful, concise and practical.
+- Do not mention internal system details.
 `
                 },
 
@@ -301,28 +398,23 @@ Be helpful, concise and practical.
                   role: "user",
                   content: message
                 }
+
               ],
 
               ai_search_options: {
+
                 retrieval: {
                   max_num_results: 4
                 }
+
               }
+
             });
 
-        return new Response(
-          JSON.stringify({
-            status: "success",
-            mode: "general",
-            response
-          }),
-          {
-            status: 200,
-            headers: {
-              ...corsHeaders,
-              "Content-Type": "application/json"
-            }
-          }
+        return successResponse(
+          mode,
+          response,
+          corsHeaders
         );
       }
 
@@ -338,33 +430,50 @@ Be helpful, concise and practical.
         corsHeaders,
         500
       );
+
     }
+
   }
 };
 
 
 // ============================================
-// Temporary question classifier
+// Question Classification
 // ============================================
 
 function classifyQuestion(message) {
 
   const text = message.toLowerCase();
 
-  // Islamic questions first
+  // =========================================
+  // Islamic questions
+  // =========================================
 
   const islamicTerms = [
+
     "is it permissible",
     "is it allowed in islam",
+    "is it allowed in islamic",
     "what is the ruling",
     "what's the ruling",
     "islamic ruling",
+    "religious ruling",
     "fatwa",
     "halal",
     "haram",
     "according to islam",
     "according to the sunnah",
-    "according to sunnah"
+    "according to sunnah",
+    "sunnah",
+    "bid'ah",
+    "bidah",
+    "sharia",
+    "shariah",
+    "fard",
+    "wajib",
+    "mustahabb",
+    "makruh",
+    "nafl"
   ];
 
   for (const term of islamicTerms) {
@@ -372,11 +481,16 @@ function classifyQuestion(message) {
     if (text.includes(term)) {
       return "islamic";
     }
+
   }
 
+
+  // =========================================
   // Hajj Gateway-specific questions
+  // =========================================
 
   const hajjGatewayTerms = [
+
     "hajj gateway",
     "your package",
     "your packages",
@@ -385,14 +499,20 @@ function classifyQuestion(message) {
     "your flight",
     "your flights",
     "your transport",
+    "your transportation",
     "your accommodation",
     "your office",
     "your service",
     "your services",
     "your price",
     "your prices",
+    "your cost",
+    "your costs",
+    "your fee",
+    "your fees",
     "registration",
-    "pre-registration"
+    "pre-registration",
+    "preregistration"
   ];
 
   for (const term of hajjGatewayTerms) {
@@ -400,14 +520,59 @@ function classifyQuestion(message) {
     if (text.includes(term)) {
       return "hajj_gateway";
     }
+
   }
+
+
+  // =========================================
+  // Default
+  // =========================================
 
   return "general";
 }
 
 
 // ============================================
-// JSON response helper
+// Success response
+// ============================================
+
+function successResponse(
+  mode,
+  response,
+  corsHeaders
+) {
+
+  return new Response(
+    JSON.stringify({
+
+      status: "success",
+
+      mode: mode,
+
+      response: response
+
+    }),
+
+    {
+      status: 200,
+
+      headers: {
+
+        ...corsHeaders,
+
+        "Content-Type":
+          "application/json"
+
+      }
+
+    }
+
+  );
+}
+
+
+// ============================================
+// JSON response
 // ============================================
 
 function jsonResponse(
@@ -418,12 +583,21 @@ function jsonResponse(
 
   return new Response(
     JSON.stringify(obj),
+
     {
-      status,
+      status: status,
+
       headers: {
+
         ...headers,
-        "Content-Type": "application/json"
+
+        "Content-Type":
+          "application/json"
+
       }
+
     }
+
   );
+
 }
