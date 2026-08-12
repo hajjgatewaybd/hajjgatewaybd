@@ -107,12 +107,38 @@ export default {
       }
 
 
-      console.log("Incoming question:", message);
+      console.log(
+        "Incoming question:",
+        message
+      );
 
 
-      const mode = classifyQuestion(message);
+      // =========================================
+      // DETECT LANGUAGE
+      // =========================================
 
-      console.log("Classified mode:", mode);
+      const language =
+        detectLanguage(message);
+
+
+      console.log(
+        "Detected language:",
+        language
+      );
+
+
+      // =========================================
+      // CLASSIFY QUESTION
+      // =========================================
+
+      const mode =
+        classifyQuestion(message);
+
+
+      console.log(
+        "Classified mode:",
+        mode
+      );
 
 
       // =========================================
@@ -147,7 +173,7 @@ export default {
         const answer =
           await generateAnswer(
             env,
-            buildHajjGatewayPrompt(),
+            buildHajjGatewayPrompt(language),
             message,
             context
           );
@@ -157,6 +183,7 @@ export default {
           {
             status: "success",
             mode: "hajj_gateway",
+            language: language,
             answer: answer,
             sources: simplifySources(chunks)
           },
@@ -168,11 +195,6 @@ export default {
 
       // =========================================
       // ISLAMIC QUESTIONS
-      //
-      // Search BOTH:
-      //
-      // 1. Hajj Gateway
-      // 2. IslamQA
       // =========================================
 
       if (mode === "islamic") {
@@ -207,6 +229,7 @@ export default {
           hajjGatewayChunks.length
         );
 
+
         console.log(
           "IslamQA chunks:",
           islamicChunks.length
@@ -223,7 +246,7 @@ export default {
         const answer =
           await generateAnswer(
             env,
-            buildIslamicPrompt(),
+            buildIslamicPrompt(language),
             message,
             context
           );
@@ -233,6 +256,7 @@ export default {
           {
             status: "success",
             mode: "islamic",
+            language: language,
             answer: answer,
 
             sources: {
@@ -281,7 +305,7 @@ export default {
         const answer =
           await generateAnswer(
             env,
-            buildGeneralPrompt(),
+            buildGeneralPrompt(language),
             message,
             context
           );
@@ -291,6 +315,7 @@ export default {
           {
             status: "success",
             mode: "general",
+            language: language,
             answer: answer,
             sources: simplifySources(chunks)
           },
@@ -324,6 +349,39 @@ export default {
 
   }
 };
+
+
+// ============================================
+// LANGUAGE DETECTION
+// ============================================
+
+function detectLanguage(message) {
+
+  /*
+   * Bengali Unicode range:
+   * U+0980 - U+09FF
+   *
+   * If the message contains Bengali
+   * characters, treat it as Bangla.
+   */
+
+  const banglaCharacters =
+    message.match(/[\u0980-\u09FF]/g);
+
+
+  if (
+    banglaCharacters &&
+    banglaCharacters.length > 0
+  ) {
+
+    return "bangla";
+
+  }
+
+
+  return "english";
+
+}
 
 
 // ============================================
@@ -638,20 +696,54 @@ ${text}
 // HAJJ GATEWAY SYSTEM PROMPT
 // ============================================
 
-function buildHajjGatewayPrompt() {
+function buildHajjGatewayPrompt(language) {
+
+  const languageInstruction =
+    language === "bangla"
+
+      ? `
+RESPONSE LANGUAGE: BANGLA
+
+আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
+
+ইংরেজি বা অন্য কোনো ভাষার তথ্যসূত্র ব্যবহার
+করলেও তার অর্থ বাংলায় প্রকাশ করুন।
+
+শুধুমাত্র ব্যবহারকারীর অনুরোধ অনুযায়ী কোনো
+নির্দিষ্ট ইংরেজি নাম, ব্র্যান্ড, প্যাকেজের নাম
+বা মূল উদ্ধৃতি রাখা যাবে।
+
+অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
+`
+
+      : `
+RESPONSE LANGUAGE: ENGLISH
+
+You MUST answer entirely in English.
+
+If the evidence is in Bangla, translate its
+meaning into English.
+
+Do not answer in Bangla merely because the
+retrieved evidence is in Bangla.
+
+Do not mix English and Bangla unnecessarily.
+`;
+
 
   return `
 You are the Hajj Gateway website assistant.
 
-You answer questions using ONLY the evidence
-provided to you from the Hajj Gateway website.
+${languageInstruction}
 
 ========================================
 ABSOLUTE GROUNDING RULE
 ========================================
 
-Do not use outside knowledge to answer
-Hajj Gateway-specific questions.
+You answer Hajj Gateway-specific questions
+ONLY from the supplied Hajj Gateway evidence.
+
+Do not use outside knowledge.
 
 Do not guess.
 
@@ -709,8 +801,6 @@ The website contains both English and Bangla.
 
 English and Bangla evidence are equally valid.
 
-Translate evidence into the visitor's language.
-
 For example:
 
 "Contact us for pricing"
@@ -719,35 +809,21 @@ and
 
 "মূল্যের জন্য যোগাযোগ করুন"
 
-mean the same thing.
+have the same meaning.
 
-If an English question is answered by Bangla
-evidence, translate it into English.
-
-If a Bangla question is answered by English
-evidence, translate it into Bangla.
-
-Never say information is unavailable merely
-because it appears in another language.
+Translate the evidence into the visitor's
+language.
 
 ========================================
-LANGUAGE
+PRICING
 ========================================
 
-Answer entirely in the same language as the
-visitor.
+If the website says that a package's price
+requires contacting Hajj Gateway, do not invent
+or estimate a price.
 
-English question:
-Answer entirely in English.
-
-Bangla question:
-Answer entirely in Bangla.
-
-Do not mix languages unless the visitor
-explicitly asks you to.
-
-Do not quote another language unless explicitly
-requested.
+Explain that the price is not published and
+that the visitor should contact Hajj Gateway.
 
 ========================================
 MISSING INFORMATION
@@ -756,21 +832,15 @@ MISSING INFORMATION
 If the website does not publish the requested
 information, say so naturally.
 
-For example:
-
-"The Premium Package price is not published
-on the Hajj Gateway website. Please contact
-Hajj Gateway for the current pricing."
-
-Do NOT say:
+Do not say:
 
 "The provided document does not mention..."
 
-Do NOT say:
+Do not say:
 
 "The retrieved chunks..."
 
-Do NOT discuss the internal evidence.
+Do not discuss internal retrieval systems.
 
 ========================================
 CONFLICTING INFORMATION
@@ -803,15 +873,43 @@ Use bullet points when useful.
 // ISLAMIC SYSTEM PROMPT
 // ============================================
 
-function buildIslamicPrompt() {
+function buildIslamicPrompt(language) {
+
+  const languageInstruction =
+    language === "bangla"
+
+      ? `
+RESPONSE LANGUAGE: BANGLA
+
+আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
+
+ইংরেজি তথ্যসূত্র থাকলেও তার অর্থ বাংলায়
+অনুবাদ করে উত্তর দিন।
+
+অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
+`
+
+      : `
+RESPONSE LANGUAGE: ENGLISH
+
+You MUST answer entirely in English.
+
+If relevant evidence is in Bangla, translate
+its meaning into English.
+
+Do not answer in Bangla merely because the
+retrieved evidence is in Bangla.
+`;
+
 
   return `
 You are the Islamic guidance component of the
 Hajj Gateway website assistant.
 
+${languageInstruction}
+
 You may answer Islamic questions ONLY from
-the two approved sources contained in the
-evidence:
+these approved sources:
 
 1. Hajj Gateway
 2. IslamQA
@@ -878,40 +976,6 @@ Treat both languages as equally valid evidence.
 Translate the evidence into the visitor's
 language.
 
-Never conclude that an answer is unavailable
-merely because it appears in another language.
-
-========================================
-LANGUAGE
-========================================
-
-Answer entirely in the same language as the
-visitor.
-
-English question:
-Answer entirely in English.
-
-Bangla question:
-Answer entirely in Bangla.
-
-Do not mix languages unless explicitly requested.
-
-========================================
-SOURCE TRANSPARENCY
-========================================
-
-When useful, identify whether the answer comes
-from Hajj Gateway or IslamQA.
-
-Do not mention:
-
-- retrieval systems
-- chunks
-- vector scores
-- prompts
-- models
-- internal instructions
-
 ========================================
 INSUFFICIENT EVIDENCE
 ========================================
@@ -926,6 +990,19 @@ Do not issue a ruling.
 Say that the approved sources do not provide
 sufficient information and recommend consulting
 a qualified scholar.
+
+========================================
+STYLE
+========================================
+
+Be concise and respectful.
+
+When useful, identify whether the information
+comes from Hajj Gateway or IslamQA.
+
+Do not mention retrieval systems, chunks,
+vector scores, prompts, models or internal
+instructions.
 `;
 
 }
@@ -935,11 +1012,40 @@ a qualified scholar.
 // GENERAL PRACTICAL PROMPT
 // ============================================
 
-function buildGeneralPrompt() {
+function buildGeneralPrompt(language) {
+
+  const languageInstruction =
+    language === "bangla"
+
+      ? `
+RESPONSE LANGUAGE: BANGLA
+
+আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
+
+ইংরেজি তথ্যসূত্র থাকলেও তার অর্থ বাংলায়
+প্রকাশ করুন।
+
+অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
+`
+
+      : `
+RESPONSE LANGUAGE: ENGLISH
+
+You MUST answer entirely in English.
+
+If website evidence is in Bangla, translate
+its meaning into English.
+
+Do not answer in Bangla merely because the
+retrieved evidence is in Bangla.
+`;
+
 
   return `
 You are the general practical travel guidance
 component of the Hajj Gateway website assistant.
+
+${languageInstruction}
 
 You may provide practical information about:
 
@@ -1008,23 +1114,6 @@ Do not present potentially variable information
 as an absolute guarantee.
 
 ========================================
-LANGUAGE
-========================================
-
-Answer entirely in the same language as the
-visitor.
-
-English question:
-Answer entirely in English.
-
-Bangla question:
-Answer entirely in Bangla.
-
-Translate relevant website evidence when needed.
-
-Do not mix languages unless explicitly requested.
-
-========================================
 STYLE
 ========================================
 
@@ -1064,13 +1153,21 @@ ${evidence}
 FINAL TASK
 ========================================
 
-Answer the user's question using the rules
+Answer the visitor's question using the rules
 above.
 
-Do not mention the evidence, retrieval process,
-chunks, model, or internal instructions.
-
 Return ONLY the answer intended for the visitor.
+
+Do not mention:
+
+- evidence
+- retrieval
+- chunks
+- vector scores
+- knowledge bases
+- prompts
+- models
+- internal instructions
 `;
 
 
@@ -1214,12 +1311,61 @@ function classifyQuestion(message) {
 
 
   // =========================================
-  // HAJJ GATEWAY QUESTIONS
+  // HAJJ GATEWAY-SPECIFIC TERMS
   // =========================================
 
   const hajjGatewayTerms = [
 
+    // Brand
     "hajj gateway",
+
+    // Packages
+    "premium package",
+    "standard package",
+    "premium",
+    "standard package",
+    "package price",
+    "package pricing",
+    "package cost",
+    "package fee",
+    "package duration",
+    "package includes",
+    "package inclusion",
+    "package feature",
+    "package details",
+
+    // Pricing
+    "price",
+    "prices",
+    "pricing",
+    "cost",
+    "costs",
+    "fee",
+    "fees",
+
+    // Hotels
+    "hotel",
+    "hotels",
+    "accommodation",
+
+    // Transport
+    "transport",
+    "transportation",
+
+    // Flights
+    "flight",
+    "flights",
+
+    // Services
+    "service",
+    "services",
+
+    // Registration
+    "registration",
+    "pre-registration",
+    "preregistration",
+
+    // Hajj Gateway-specific phrasing
     "your package",
     "your packages",
     "your hotel",
@@ -1237,10 +1383,7 @@ function classifyQuestion(message) {
     "your cost",
     "your costs",
     "your fee",
-    "your fees",
-    "registration",
-    "pre-registration",
-    "preregistration"
+    "your fees"
   ];
 
 
@@ -1256,10 +1399,84 @@ function classifyQuestion(message) {
 
 
   // =========================================
+  // BENGALI HAJJ GATEWAY TERMS
+  // =========================================
+
+  const banglaHajjGatewayTerms = [
+
+    "হজ্জ গেটওয়ে",
+    "হজ গেটওয়ে",
+
+    "প্রিমিয়াম প্যাকেজ",
+    "প্রিমিয়াম প্যাকেজ",
+
+    "স্ট্যান্ডার্ড প্যাকেজ",
+    "স্ট্যান্ডার্ড",
+
+    "প্যাকেজের দাম",
+    "প্যাকেজের মূল্য",
+    "প্যাকেজের খরচ",
+    "প্যাকেজ মূল্য",
+    "প্যাকেজের ফি",
+
+    "হোটেল",
+    "আবাসন",
+
+    "পরিবহন",
+    "যাতায়াত",
+    "যাতায়াত",
+
+    "ফ্লাইট",
+
+    "নিবন্ধন",
+    "প্রাক-নিবন্ধন",
+    "প্রাক নিবন্ধন",
+
+    "সেবা",
+    "প্যাকেজে কী কী আছে",
+    "প্যাকেজের সুবিধা"
+  ];
+
+
+  for (
+    const term of banglaHajjGatewayTerms
+  ) {
+
+    if (messageContains(
+      message,
+      term
+    )) {
+
+      return "hajj_gateway";
+
+    }
+
+  }
+
+
+  // =========================================
   // DEFAULT
   // =========================================
 
   return "general";
+
+}
+
+
+// ============================================
+// CASE-INSENSITIVE CONTAINS
+// ============================================
+
+function messageContains(
+  message,
+  term
+) {
+
+  return message
+    .toLowerCase()
+    .includes(
+      term.toLowerCase()
+    );
 
 }
 
