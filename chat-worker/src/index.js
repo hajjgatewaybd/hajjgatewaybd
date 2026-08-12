@@ -107,7 +107,12 @@ export default {
       }
 
 
+      console.log("Incoming question:", message);
+
+
       const mode = classifyQuestion(message);
+
+      console.log("Classified mode:", mode);
 
 
       // =========================================
@@ -116,12 +121,23 @@ export default {
 
       if (mode === "hajj_gateway") {
 
+        console.log(
+          "Searching Hajj Gateway knowledge base..."
+        );
+
+
         const chunks =
           await searchInstance(
             env,
             "hajj-gateway",
             message
           );
+
+
+        console.log(
+          "Hajj Gateway chunks:",
+          chunks.length
+        );
 
 
         const context =
@@ -153,10 +169,18 @@ export default {
       // =========================================
       // ISLAMIC QUESTIONS
       //
-      // Search BOTH knowledge bases separately.
+      // Search BOTH:
+      //
+      // 1. Hajj Gateway
+      // 2. IslamQA
       // =========================================
 
       if (mode === "islamic") {
+
+        console.log(
+          "Searching both Islamic knowledge sources..."
+        );
+
 
         const [
           hajjGatewayChunks,
@@ -176,6 +200,17 @@ export default {
           )
 
         ]);
+
+
+        console.log(
+          "Hajj Gateway Islamic chunks:",
+          hajjGatewayChunks.length
+        );
+
+        console.log(
+          "IslamQA chunks:",
+          islamicChunks.length
+        );
 
 
         const context =
@@ -220,16 +255,10 @@ export default {
 
       if (mode === "general") {
 
-        /*
-         * We still search Hajj Gateway because
-         * the website may contain useful practical
-         * information.
-         *
-         * However, the model is explicitly told
-         * that this material is not authoritative
-         * for general travel matters unless it is
-         * clearly presented as Hajj Gateway-specific.
-         */
+        console.log(
+          "Processing general practical question..."
+        );
+
 
         const chunks =
           await searchInstance(
@@ -237,6 +266,12 @@ export default {
             "hajj-gateway",
             message
           );
+
+
+        console.log(
+          "General question chunks:",
+          chunks.length
+        );
 
 
         const context =
@@ -267,12 +302,19 @@ export default {
 
     } catch (err) {
 
-      console.error("Chat error:", err);
+      console.error(
+        "Chat error:",
+        err
+      );
+
 
       return jsonResponse(
         {
           status: "error",
-          message: "Unable to process your request."
+          message:
+            "Unable to process your request.",
+          detail:
+            err?.message || String(err)
         },
         corsHeaders,
         500
@@ -294,6 +336,12 @@ async function searchInstance(
   query
 ) {
 
+  console.log(
+    "Searching instance:",
+    instanceId
+  );
+
+
   const instance =
     env.AI_SEARCH.get(instanceId);
 
@@ -301,36 +349,32 @@ async function searchInstance(
   const result =
     await instance.search({
 
-      query: query,
+      messages: [
+
+        {
+          role: "user",
+          content: query
+        }
+
+      ],
 
       ai_search_options: {
 
         retrieval: {
 
-          /*
-           * Hybrid retrieval combines semantic
-           * and keyword matching.
-           *
-           * This is particularly useful for
-           * exact terms such as:
-           *
-           * Premium Package
-           * 15-18 days
-           * pricing
-           * 400-500 meters
-           */
-
-          retrieval_type: "hybrid",
-
-          max_num_results: 8,
-
-          match_threshold: 0.35
+          max_num_results: 8
 
         }
 
       }
 
     });
+
+
+  console.log(
+    "Search completed:",
+    instanceId
+  );
 
 
   return result?.chunks || [];
@@ -360,9 +404,11 @@ NO RELEVANT HAJJ GATEWAY INFORMATION WAS RETRIEVED.
         chunk.item?.metadata?.title ||
         "Hajj Gateway webpage";
 
+
       const url =
         chunk.item?.key ||
         "";
+
 
       const text =
         chunk.text ||
@@ -370,11 +416,15 @@ NO RELEVANT HAJJ GATEWAY INFORMATION WAS RETRIEVED.
 
 
       return `
-===== EVIDENCE ${index + 1} =====
+===== HAJJ GATEWAY EVIDENCE ${index + 1} =====
 
 SOURCE: Hajj Gateway
-TITLE: ${title}
-URL: ${url}
+
+TITLE:
+${title}
+
+URL:
+${url}
 
 CONTENT:
 ${text}
@@ -427,9 +477,11 @@ No relevant Hajj Gateway evidence was retrieved.
             chunk.item?.metadata?.title ||
             "Hajj Gateway webpage";
 
+
           const url =
             chunk.item?.key ||
             "";
+
 
           const text =
             chunk.text ||
@@ -440,8 +492,12 @@ No relevant Hajj Gateway evidence was retrieved.
 ===== HAJJ GATEWAY EVIDENCE ${index + 1} =====
 
 SOURCE: Hajj Gateway
-TITLE: ${title}
-URL: ${url}
+
+TITLE:
+${title}
+
+URL:
+${url}
 
 CONTENT:
 ${text}
@@ -482,9 +538,11 @@ No relevant IslamQA evidence was retrieved.
             chunk.item?.metadata?.title ||
             "IslamQA source";
 
+
           const url =
             chunk.item?.key ||
             "";
+
 
           const text =
             chunk.text ||
@@ -495,8 +553,12 @@ No relevant IslamQA evidence was retrieved.
 ===== ISLAMQA EVIDENCE ${index + 1} =====
 
 SOURCE: IslamQA
-TITLE: ${title}
-URL: ${url}
+
+TITLE:
+${title}
+
+URL:
+${url}
 
 CONTENT:
 ${text}
@@ -538,9 +600,11 @@ was retrieved.
         chunk.item?.metadata?.title ||
         "Hajj Gateway webpage";
 
+
       const url =
         chunk.item?.key ||
         "";
+
 
       const text =
         chunk.text ||
@@ -551,8 +615,12 @@ was retrieved.
 ===== WEBSITE EVIDENCE ${index + 1} =====
 
 SOURCE: Hajj Gateway website
-TITLE: ${title}
-URL: ${url}
+
+TITLE:
+${title}
+
+URL:
+${url}
 
 CONTENT:
 ${text}
@@ -576,9 +644,7 @@ function buildHajjGatewayPrompt() {
 You are the Hajj Gateway website assistant.
 
 You answer questions using ONLY the evidence
-provided below.
-
-The evidence comes from the Hajj Gateway website.
+provided to you from the Hajj Gateway website.
 
 ========================================
 ABSOLUTE GROUNDING RULE
@@ -589,9 +655,9 @@ Hajj Gateway-specific questions.
 
 Do not guess.
 
-Do not infer unsupported business information.
+Do not invent information.
 
-Do not invent:
+Never invent:
 
 - prices
 - fees
@@ -608,31 +674,32 @@ Do not invent:
 - promises
 
 ========================================
-IMPORTANT: READ ALL EVIDENCE
+READ ALL EVIDENCE
 ========================================
 
-The evidence may contain multiple chunks from
-different pages and different language versions
-of the website.
+The evidence contains multiple chunks from
+the Hajj Gateway website.
 
 Before answering:
 
-1. Identify the exact entity asked about.
+1. Identify exactly what the visitor asks.
 
-2. Identify the exact attribute being requested.
+2. Identify the entity involved.
 
-3. Examine ALL relevant evidence.
+3. Identify the requested attribute.
 
-4. Compare evidence relating to the same entity.
+4. Examine ALL relevant evidence.
 
-5. Do not conclude that information is absent
+5. Compare evidence relating to the same entity.
+
+6. Do not conclude that information is absent
    merely because it is missing from one chunk.
 
-6. If another chunk explicitly contains the
+7. If another chunk explicitly contains the
    requested information, use it.
 
-7. Do not let an irrelevant or incomplete chunk
-   override a relevant chunk.
+8. Do not allow an incomplete chunk to override
+   a relevant chunk.
 
 ========================================
 BILINGUAL WEBSITE
@@ -642,8 +709,7 @@ The website contains both English and Bangla.
 
 English and Bangla evidence are equally valid.
 
-Translate evidence into the language of the
-visitor.
+Translate evidence into the visitor's language.
 
 For example:
 
@@ -671,12 +737,14 @@ LANGUAGE
 Answer entirely in the same language as the
 visitor.
 
-English question → entirely English.
+English question:
+Answer entirely in English.
 
-Bangla question → entirely Bangla.
+Bangla question:
+Answer entirely in Bangla.
 
-Do not mix languages unless the visitor asks
-you to.
+Do not mix languages unless the visitor
+explicitly asks you to.
 
 Do not quote another language unless explicitly
 requested.
@@ -705,16 +773,17 @@ Do NOT say:
 Do NOT discuss the internal evidence.
 
 ========================================
-CONFLICTS
+CONFLICTING INFORMATION
 ========================================
 
-If two pieces of Hajj Gateway evidence conflict:
+If two Hajj Gateway passages appear to conflict:
 
-- Do not choose one arbitrarily.
-- Do not guess which is correct.
+- Do not guess.
+- Do not arbitrarily choose one.
 - Explain that the website information appears
-  inconsistent and recommend contacting Hajj
-  Gateway for confirmation.
+  inconsistent.
+- Recommend contacting Hajj Gateway for
+  confirmation.
 
 ========================================
 STYLE
@@ -740,9 +809,9 @@ function buildIslamicPrompt() {
 You are the Islamic guidance component of the
 Hajj Gateway website assistant.
 
-You may answer Islamic questions ONLY from the
-two approved sources explicitly identified in
-the evidence:
+You may answer Islamic questions ONLY from
+the two approved sources contained in the
+evidence:
 
 1. Hajj Gateway
 2. IslamQA
@@ -751,8 +820,8 @@ the evidence:
 STRICT ISLAMIC BOUNDARY
 ========================================
 
-NEVER use your general model knowledge to
-provide an Islamic ruling.
+NEVER use general model knowledge to provide
+an Islamic ruling.
 
 NEVER guess.
 
@@ -762,11 +831,11 @@ NEVER derive a new ruling from unrelated
 passages.
 
 NEVER make a ruling simply because something
-seems logically implied.
+appears logically implied.
 
 If the evidence does not sufficiently establish
-the answer, say so and recommend consulting a
-qualified scholar.
+the answer, say so and recommend consulting
+a qualified scholar.
 
 ========================================
 SOURCE PRIORITY
@@ -819,9 +888,11 @@ LANGUAGE
 Answer entirely in the same language as the
 visitor.
 
-English question → entirely English.
+English question:
+Answer entirely in English.
 
-Bangla question → entirely Bangla.
+Bangla question:
+Answer entirely in Bangla.
 
 Do not mix languages unless explicitly requested.
 
@@ -832,8 +903,14 @@ SOURCE TRANSPARENCY
 When useful, identify whether the answer comes
 from Hajj Gateway or IslamQA.
 
-Do not mention internal retrieval systems,
-chunks, vector scores, prompts or models.
+Do not mention:
+
+- retrieval systems
+- chunks
+- vector scores
+- prompts
+- models
+- internal instructions
 
 ========================================
 INSUFFICIENT EVIDENCE
@@ -883,7 +960,7 @@ You may provide practical information about:
 GENERAL KNOWLEDGE
 ========================================
 
-You may use your general knowledge for practical
+You may use general knowledge for practical
 travel guidance.
 
 However, do not present general knowledge as
@@ -937,9 +1014,11 @@ LANGUAGE
 Answer entirely in the same language as the
 visitor.
 
-English question → entirely English.
+English question:
+Answer entirely in English.
 
-Bangla question → entirely Bangla.
+Bangla question:
+Answer entirely in Bangla.
 
 Translate relevant website evidence when needed.
 
@@ -956,7 +1035,7 @@ Be practical, concise and helpful.
 
 
 // ============================================
-// GENERATE FINAL ANSWER
+// GENERATE FINAL ANSWER WITH WORKERS AI
 // ============================================
 
 async function generateAnswer(
@@ -967,10 +1046,7 @@ async function generateAnswer(
 ) {
 
   const prompt = `
-SYSTEM INSTRUCTIONS:
-
 ${systemPrompt}
-
 
 ========================================
 USER QUESTION
@@ -978,13 +1054,11 @@ USER QUESTION
 
 ${userQuestion}
 
-
 ========================================
 APPROVED EVIDENCE
 ========================================
 
 ${evidence}
-
 
 ========================================
 FINAL TASK
@@ -1000,6 +1074,11 @@ Return ONLY the answer intended for the visitor.
 `;
 
 
+  console.log(
+    "Generating answer with Workers AI..."
+  );
+
+
   const result =
     await env.AI.run(
       "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -1010,24 +1089,40 @@ Return ONLY the answer intended for the visitor.
     );
 
 
-  /*
-   * Workers AI text-generation responses can
-   * vary slightly by model/version.
-   */
+  console.log(
+    "Workers AI response received."
+  );
+
 
   if (typeof result === "string") {
+
     return result.trim();
+
   }
 
 
   if (result?.response) {
-    return String(result.response).trim();
+
+    return String(
+      result.response
+    ).trim();
+
   }
 
 
   if (result?.result?.response) {
-    return String(result.result.response).trim();
+
+    return String(
+      result.result.response
+    ).trim();
+
   }
+
+
+  console.error(
+    "Unexpected Workers AI response:",
+    result
+  );
 
 
   return "I'm sorry, I couldn't generate an answer at this time.";
@@ -1036,7 +1131,7 @@ Return ONLY the answer intended for the visitor.
 
 
 // ============================================
-// SIMPLIFY SOURCES FOR DEBUGGING
+// SIMPLIFY SOURCES
 // ============================================
 
 function simplifySources(chunks) {
@@ -1045,7 +1140,8 @@ function simplifySources(chunks) {
 
     return {
 
-      score: chunk.score,
+      score:
+        chunk.score,
 
       title:
         chunk.item?.metadata?.title || "",
@@ -1054,7 +1150,8 @@ function simplifySources(chunks) {
         chunk.item?.key || "",
 
       preview:
-        (chunk.text || "").substring(0, 500)
+        (chunk.text || "")
+          .substring(0, 500)
 
     };
 
@@ -1074,7 +1171,7 @@ function classifyQuestion(message) {
 
 
   // =========================================
-  // ISLAMIC
+  // ISLAMIC QUESTIONS
   // =========================================
 
   const islamicTerms = [
@@ -1108,14 +1205,16 @@ function classifyQuestion(message) {
   for (const term of islamicTerms) {
 
     if (text.includes(term)) {
+
       return "islamic";
+
     }
 
   }
 
 
   // =========================================
-  // HAJJ GATEWAY
+  // HAJJ GATEWAY QUESTIONS
   // =========================================
 
   const hajjGatewayTerms = [
@@ -1148,7 +1247,9 @@ function classifyQuestion(message) {
   for (const term of hajjGatewayTerms) {
 
     if (text.includes(term)) {
+
       return "hajj_gateway";
+
     }
 
   }
@@ -1174,17 +1275,23 @@ function jsonResponse(
 ) {
 
   return new Response(
+
     JSON.stringify(obj),
+
     {
       status: status,
 
       headers: {
+
         ...headers,
 
         "Content-Type":
           "application/json"
+
       }
+
     }
+
   );
 
 }
