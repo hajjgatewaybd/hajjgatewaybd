@@ -10,3 +10,7 @@ binding = "ENQUIRY_QUEUE"
 queue = "hajj-enquiries"
 max_batch_size = 10
 max_batch_timeout = 5
+
+[observability.logs]
+enabled = true
+invocation_logs = true
