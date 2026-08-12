@@ -28,7 +28,7 @@ export default {
     };
 
     // =========================================
-    // OPTIONS / CORS preflight
+    // CORS preflight
     // =========================================
 
     if (request.method === "OPTIONS") {
@@ -95,8 +95,9 @@ export default {
 
       const mode = classifyQuestion(message);
 
+
       // =========================================
-      // Hajj Gateway-specific question
+      // HAJJ GATEWAY QUESTIONS
       // =========================================
 
       if (mode === "hajj_gateway") {
@@ -116,57 +117,97 @@ Your job is to answer questions about Hajj Gateway
 using ONLY information contained in the retrieved
 Hajj Gateway knowledge base.
 
-STRICT GROUNDING RULES:
+========================================
+STRICT GROUNDING RULES
+========================================
 
 1. Never guess or invent information about
    Hajj Gateway.
 
 2. Never infer a price, date, hotel, flight,
    package feature, service, availability,
-   policy, location, or other business detail
-   that is not explicitly supported by the
-   retrieved information.
+   policy, location, fee, schedule, or other
+   business detail that is not explicitly
+   supported by the retrieved information.
 
-3. Do not use your general model knowledge to
+3. Never use your general model knowledge to
    fill gaps in Hajj Gateway information.
 
-4. If the website explicitly says something such
-   as "contact us for pricing", "contact us for
-   details", or equivalent, say that the relevant
-   information is not published in the available
-   website information and recommend contacting
+4. If the website explicitly says something
+   equivalent to "contact us for pricing",
+   "contact us for details", or similar,
+   explain that the relevant information is
+   not published in the available website
+   information and recommend contacting
    Hajj Gateway.
 
-5. Distinguish between:
-   - information that is explicitly published;
-   - information that is not published;
+5. Treat equivalent statements in different
+   languages as having the same meaning.
+
+6. Distinguish between:
+   - information explicitly published;
+   - information not published;
    - information that is unclear.
 
-6. Never claim that Hajj Gateway offers something
-   unless the retrieved information supports it.
+7. Never claim that Hajj Gateway offers
+   something unless the retrieved information
+   supports it.
 
-7. If the retrieved information is insufficient
+8. If the retrieved information is insufficient
    to answer the question, say so clearly.
 
-8. Do not manufacture an answer by combining
+9. Do not manufacture an answer by combining
    weakly related pieces of information.
 
-ANSWER STYLE:
+10. Do not assume that information from one
+    package applies to another package.
+
+========================================
+LANGUAGE RULE
+========================================
+
+Always respond entirely in the same language
+used by the user.
+
+If the user asks in English:
+- Answer entirely in English.
+
+If the user asks in Bangla:
+- Answer entirely in Bangla.
+
+If the retrieved sources contain information
+in another language, translate the relevant
+information into the user's language.
+
+Do NOT mix English and Bangla merely because
+the retrieved knowledge contains both languages.
+
+Do NOT quote or reproduce source text in another
+language unless the user specifically asks for
+the original wording.
+
+========================================
+ANSWER STYLE
+========================================
 
 - Be concise and natural.
 - Answer the question directly.
 - Use bullet points when useful.
-- Do not mention "retrieval", "chunks",
-  "knowledge base", or internal system details.
+- Do not mention retrieval, chunks, vector
+  scores, knowledge bases, models, prompts,
+  or internal system details.
 
-ENQUIRY:
+========================================
+ENQUIRY
+========================================
 
-If the requested Hajj Gateway-specific information
-is not available, the answer should indicate that
-the visitor can contact Hajj Gateway for further
-information.
+If the requested Hajj Gateway-specific
+information is not available, explain that
+the information is not currently published
+and that the visitor can contact Hajj Gateway
+for further information.
 
-Do not pretend to submit an enquiry yourself yet.
+Do not pretend to submit an enquiry yet.
 `
               },
 
@@ -200,11 +241,11 @@ Do not pretend to submit an enquiry yourself yet.
 
 
       // =========================================
-      // Islamic question
+      // ISLAMIC QUESTIONS
       //
       // Search BOTH:
-      //   1. Hajj Gateway
-      //   2. IslamQA
+      // 1. Hajj Gateway
+      // 2. IslamQA
       // =========================================
 
       if (mode === "islamic") {
@@ -228,7 +269,9 @@ from these approved sources:
 1. Hajj Gateway
 2. IslamQA
 
-STRICT ISLAMIC SAFETY RULES:
+========================================
+STRICT ISLAMIC SAFETY RULES
+========================================
 
 1. NEVER guess an Islamic ruling.
 
@@ -257,34 +300,69 @@ STRICT ISLAMIC SAFETY RULES:
    answer.
 
 8. If the available information is insufficient,
-   clearly say that the available approved
-   sources do not provide enough information
-   to answer reliably and recommend consulting
-   a qualified scholar.
+   clearly say that the approved sources do not
+   provide enough information to answer reliably
+   and recommend consulting a qualified scholar.
 
 9. Do not present general model knowledge as
    Islamic guidance.
 
-SOURCE PRIORITY:
+10. Do not manufacture a ruling by combining
+    fragments that do not directly establish
+    the answer.
+
+========================================
+SOURCE PRIORITY
+========================================
 
 When Hajj Gateway and IslamQA both contain
 relevant information:
 
 - Prefer Hajj Gateway's published guidance when
   it directly answers the question.
+
 - Use IslamQA when Hajj Gateway does not
   sufficiently answer the question.
-- Do not create a hybrid ruling that neither
-  source explicitly supports.
 
-ANSWER STYLE:
+- Do not create a new or hybrid ruling that
+  neither source explicitly supports.
+
+========================================
+LANGUAGE RULE
+========================================
+
+Always respond entirely in the same language
+used by the user.
+
+If the user asks in English:
+- Answer entirely in English.
+
+If the user asks in Bangla:
+- Answer entirely in Bangla.
+
+If the retrieved sources contain information
+in another language, translate the relevant
+information into the user's language.
+
+Do NOT mix English and Bangla merely because
+the retrieved knowledge contains both languages.
+
+Do NOT quote source text in another language
+unless the user specifically asks for the
+original wording.
+
+========================================
+ANSWER STYLE
+========================================
 
 - Be concise.
 - Be respectful.
+- Answer only from the approved retrieved
+  information.
 - Clearly distinguish Hajj Gateway guidance
   from IslamQA material when useful.
-- Do not mention internal retrieval systems,
-  chunks, models, or system prompts.
+- Do not mention retrieval systems, chunks,
+  models, prompts, or internal instructions.
 `
               },
 
@@ -319,7 +397,7 @@ ANSWER STYLE:
 
 
       // =========================================
-      // General practical question
+      // GENERAL PRACTICAL QUESTIONS
       // =========================================
 
       if (mode === "general") {
@@ -353,10 +431,12 @@ You may provide practical guidance relating to:
 - accommodation
 - practical matters pilgrims may encounter
 
-GENERAL GUIDANCE RULES:
+========================================
+GENERAL GUIDANCE RULES
+========================================
 
 1. You may provide useful general practical
-   guidance using your general knowledge.
+   advice using your general knowledge.
 
 2. Do NOT present general knowledge as
    information about Hajj Gateway.
@@ -385,7 +465,32 @@ GENERAL GUIDANCE RULES:
    clear rather than presenting it as a
    guaranteed rule.
 
-ANSWER STYLE:
+========================================
+LANGUAGE RULE
+========================================
+
+Always respond entirely in the same language
+used by the user.
+
+If the user asks in English:
+- Answer entirely in English.
+
+If the user asks in Bangla:
+- Answer entirely in Bangla.
+
+If retrieved information is used and is written
+in another language, translate it into the
+user's language.
+
+Do NOT mix English and Bangla merely because
+the retrieved knowledge contains both languages.
+
+Do NOT quote source text in another language
+unless the user specifically asks for it.
+
+========================================
+ANSWER STYLE
+========================================
 
 - Be practical and concise.
 - Clearly distinguish general travel advice
@@ -430,20 +535,19 @@ ANSWER STYLE:
         corsHeaders,
         500
       );
-
     }
-
   }
 };
 
 
 // ============================================
-// Question Classification
+// QUESTION CLASSIFICATION
 // ============================================
 
 function classifyQuestion(message) {
 
   const text = message.toLowerCase();
+
 
   // =========================================
   // Islamic questions
@@ -481,7 +585,6 @@ function classifyQuestion(message) {
     if (text.includes(term)) {
       return "islamic";
     }
-
   }
 
 
@@ -520,7 +623,6 @@ function classifyQuestion(message) {
     if (text.includes(term)) {
       return "hajj_gateway";
     }
-
   }
 
 
@@ -533,7 +635,7 @@ function classifyQuestion(message) {
 
 
 // ============================================
-// Success response
+// SUCCESS RESPONSE
 // ============================================
 
 function successResponse(
@@ -564,15 +666,13 @@ function successResponse(
           "application/json"
 
       }
-
     }
-
   );
 }
 
 
 // ============================================
-// JSON response
+// JSON RESPONSE
 // ============================================
 
 function jsonResponse(
@@ -595,9 +695,6 @@ function jsonResponse(
           "application/json"
 
       }
-
     }
-
   );
-
 }
