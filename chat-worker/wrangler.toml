@@ -1,0 +1,4 @@
+name = "hajj-gateway-chat"
+
+[ai_search]
+# We'll configure the bindings here
