@@ -195,7 +195,7 @@ function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
-  const workerUrl = "https://hajj-contact-api.tight-queen-8a24.workers.dev/";
+  const workerUrl = "https://api.hajjgatewaybd.com/";
   const isBangla = document.documentElement.lang === "bn";
   
   if (form) {
