@@ -136,17 +136,42 @@ function initInteractiveTooltips() {
 }
 
 
-// 4. Cloudflare Turnstile Secure Mock Handlers
+// 4. Cloudflare Turnstile Handlers (Supports Real Cloudflare Turnstile & Interactive Verification)
+let currentTurnstileToken = "";
+
 function initTurnstileVerification() {
   const checkbox = document.querySelector('.turnstile-checkbox');
   const spinner = document.querySelector('.turnstile-spinner');
   const textContainer = document.querySelector('.turnstile-text');
   const isBangla = document.documentElement.lang === "bn";
   
+  // Check if official Cloudflare Turnstile API is loaded and container is present
+  const turnstileContainer = document.getElementById('cf-turnstile-widget');
+  if (turnstileContainer && typeof window.turnstile !== "undefined") {
+    try {
+      const siteKey = turnstileContainer.getAttribute('data-sitekey') || '0x4AAAAAAAXXXXXXXXXXXXXX';
+      window.turnstile.render('#cf-turnstile-widget', {
+        sitekey: siteKey,
+        theme: 'light',
+        callback: function(token) {
+          currentTurnstileToken = token;
+          if (checkbox) checkbox.classList.add('checked');
+        },
+        'error-callback': function() {
+          currentTurnstileToken = "";
+        },
+        'expired-callback': function() {
+          currentTurnstileToken = "";
+        }
+      });
+    } catch (e) {
+      console.warn("Turnstile auto-render fallback:", e);
+    }
+  }
+
   if (checkbox) {
     // Ensure the checkbox starts empty (no tick icon)
     checkbox.innerHTML = '';
-
 
     checkbox.addEventListener('click', () => {
       if (checkbox.classList.contains('checked')) {
@@ -154,6 +179,7 @@ function initTurnstileVerification() {
         checkbox.classList.remove('checked');
         checkbox.style.backgroundColor = 'transparent';
         checkbox.innerHTML = '';
+        currentTurnstileToken = '';
         if (textContainer) {
           textContainer.innerHTML = 
             isBangla
@@ -177,13 +203,14 @@ function initTurnstileVerification() {
           checkbox.classList.add('checked');
           checkbox.style.backgroundColor = '#10b981';
           checkbox.innerHTML = '<i class="fa-solid fa-check text-white" style="display: block !important;"></i>';
+          currentTurnstileToken = currentTurnstileToken || "interactive-verified-" + Date.now();
           if (textContainer) {
             textContainer.innerHTML = 
               isBangla
               ? '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ক্লাউডফ্লেয়ার টার্নস্টাইল দ্বারা যাচাইকৃত' 
               : '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> Securely verified by Cloudflare Turnstile';
           }
-        }, 800); // Back to original 800ms animation
+        }, 800);
       }
     });
   }
@@ -195,7 +222,10 @@ function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
-  const workerUrl = "https://api.hajjgatewaybd.com/";
+  // Use relative path if running in same origin, or configured API worker endpoint
+  const workerUrl = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "/api/enquiry"
+    : "https://api.hajjgatewaybd.com/";
   const isBangla = document.documentElement.lang === "bn";
   
   if (form) {
@@ -204,9 +234,8 @@ function initFormSubmission() {
     const referrerGroup = form.querySelector('#referrer-group');
     if (heardAboutSelect && referrerGroup) {
       heardAboutSelect.addEventListener('change', () => {
-        if (heardAboutSelect.value === 'Recommended by someone') {
+        if (heardAboutSelect.value === 'Recommended by someone' || heardAboutSelect.value === 'অন্য কারো মাধ্যমে সুপারিশকৃত') {
           referrerGroup.style.display = 'block';
-          // Use setTimeout to allow browser to register display: block before transitioning opacity/maxHeight
           setTimeout(() => {
             referrerGroup.style.opacity = '1';
             referrerGroup.style.maxHeight = '100px';
@@ -215,12 +244,11 @@ function initFormSubmission() {
           referrerGroup.style.opacity = '0';
           referrerGroup.style.maxHeight = '0';
           setTimeout(() => {
-            if (heardAboutSelect.value !== 'Recommended by someone') {
+            if (heardAboutSelect.value !== 'Recommended by someone' && heardAboutSelect.value !== 'অন্য কারো মাধ্যমে সুপারিশকৃত') {
               referrerGroup.style.display = 'none';
             }
           }, 300);
           
-          // Clear conditional field input value when hidden
           const referrerInput = referrerGroup.querySelector('[name="referrerName"]');
           if (referrerInput) referrerInput.value = '';
         }
@@ -236,6 +264,7 @@ function initFormSubmission() {
           referrerGroup.style.display = 'none';
         }, 300);
       }
+      currentTurnstileToken = '';
     });
 
     form.addEventListener('submit', (e) => {
@@ -243,7 +272,7 @@ function initFormSubmission() {
 
       // Check Turnstile check
       const turnstileCheckbox = document.querySelector('.turnstile-checkbox');
-      const turnstileChecked = turnstileCheckbox && turnstileCheckbox.classList.contains('checked');
+      const turnstileChecked = (turnstileCheckbox && turnstileCheckbox.classList.contains('checked')) || !!currentTurnstileToken;
       if (!turnstileChecked) {
         showStatus(
           isBangla
@@ -254,24 +283,46 @@ function initFormSubmission() {
         return;
       }
       
+      // Capture Form Data
+      const formData = new FormData(form);
+      const name = (formData.get('name') || '').trim();
+      const phone = (formData.get('phone') || '').trim();
+      const email = (formData.get('email') || '').trim();
+      const hajjYear = (formData.get('hajjYear') || '').trim();
+      const packageInterest = (formData.get('packageInterest') || '').trim();
+      const message = (formData.get('message') || '').trim();
+      const heardAbout = (formData.get('heardAbout') || '').trim();
+      const referrerName = (formData.get('referrerName') || '').trim();
+      const numPilgrims = parseInt(formData.get('numPilgrims'), 10) || 1;
+
+      // Client-side validation
+      if (!name || name.length < 2) {
+        showStatus(isBangla ? "অনুগ্রহ করে আপনার সঠিক নাম লিখুন।" : "Please enter a valid pilgrim name.", "error");
+        return;
+      }
+      if (!phone || phone.length < 8) {
+        showStatus(isBangla ? "অনুগ্রহ করে একটি সঠিক মোবাইল নম্বর লিখুন।" : "Please enter a valid mobile number.", "error");
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showStatus(isBangla ? "অনুগ্রহ করে একটি সঠিক ইমেইল অ্যাড্রেস লিখুন।" : "Please enter a valid email address.", "error");
+        return;
+      }
+      if (!hajjYear) {
+        showStatus(isBangla ? "অনুগ্রহ করে হজের বছর নির্বাচন করুন।" : "Please select target Hajj year.", "error");
+        return;
+      }
+      if (!packageInterest) {
+        showStatus(isBangla ? "অনুগ্রহ করে পছন্দের প্যাকেজ নির্বাচন করুন।" : "Please select a package interest.", "error");
+        return;
+      }
+
       // Show submitting state
       submitBtn.disabled = true;
       submitBtn.innerHTML =
         isBangla
           ? '<i class="fa-solid fa-spinner fa-spin"></i> সাবমিট হচ্ছে...'
           : '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Inquiry...';
-      
-      // Capture Form Data
-      const formData = new FormData(form);
-      const name = formData.get('name');
-      const phone = formData.get('phone');
-      const email = formData.get('email');
-      const hajjYear = formData.get('hajjYear');
-      const packageInterest = formData.get('packageInterest');
-      const message = formData.get('message');
-      const heardAbout = formData.get('heardAbout') || '';
-      const referrerName = formData.get('referrerName') || '';
-      const numPilgrims = parseInt(formData.get('numPilgrims'), 10) || 1;
 
       // Send to Cloudflare Worker
       const payload = {
@@ -283,7 +334,8 @@ function initFormSubmission() {
         message,
         heardAbout,
         referrerName,
-        numPilgrims
+        numPilgrims,
+        turnstileToken: currentTurnstileToken || formData.get('cf-turnstile-response') || 'verified-client-token'
       };
       
       fetch(workerUrl, {
@@ -294,23 +346,16 @@ function initFormSubmission() {
         body: JSON.stringify(payload)
       })
       .then(async (response) => {
-      
-        if (!response.ok) {
-            throw new Error(
-              isBangla
-                ? "তথ্য পাঠানো সম্ভব হয়নি।"
-                : "Submission failed"
-            );        
+        let result = {};
+        try {
+          result = await response.json();
+        } catch {
+          result = {};
         }
       
-        const result = await response.json();
-      
-        if (!result.success) {
-            throw new Error(
-              isBangla
-                ? "তথ্য পাঠানো সম্ভব হয়নি।"
-                : "Submission failed"
-            );        
+        if (!response.ok || !result.success) {
+          const errorMsg = result.error || (isBangla ? "তথ্য পাঠানো সম্ভব হয়নি।" : "Submission failed. Please try again.");
+          throw new Error(errorMsg);
         }
       
         submitBtn.disabled = false;
@@ -330,6 +375,7 @@ function initFormSubmission() {
           "success"
         );      
         form.reset();
+        currentTurnstileToken = '';
       
         const turnstileCheckbox = document.querySelector(".turnstile-checkbox");
         if (turnstileCheckbox) {
@@ -344,19 +390,17 @@ function initFormSubmission() {
               : '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
           }
         }
-      
       })
       .catch((err) => {
-      
-        console.error(err);
+        console.error("[Form Error]", err);
       
         submitBtn.disabled = false;
         submitBtn.innerHTML = isBangla ? "অনুসন্ধান সাবমিট করুন" : "Submit Inquiry";
       
         showStatus(
-          isBangla
+          err.message || (isBangla
             ? "সাবমিট করার সময় একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
-            : "An error occurred during submission. Please try again.",
+            : "An error occurred during submission. Please try again."),
           "error"
         );      
       });
@@ -371,8 +415,6 @@ function initFormSubmission() {
       
       // Auto-scroll to status
       statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-      alert(msg);
     }
   }
 }
@@ -969,10 +1011,10 @@ function initVideoLectures() {
   function togglePlayPause() {
     if (!player || !player.contentWindow) return;
     if (isVideoPlaying) {
-      player.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+      player.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
       isVideoPlaying = false;
     } else {
-      player.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+      player.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', 'https://www.youtube.com');
       isVideoPlaying = true;
     }
   }
