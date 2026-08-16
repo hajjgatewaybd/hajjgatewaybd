@@ -1,56 +1,29 @@
-// In-memory rate limiting map for chat worker
-const chatIpRateLimits = new Map();
-
-function pruneChatRateLimits() {
-  const now = Date.now();
-  for (const [ip, data] of chatIpRateLimits.entries()) {
-    if (now - data.windowStart > 600000) {
-      chatIpRateLimits.delete(ip);
-    }
-  }
-}
-
 export default {
   async fetch(request, env) {
-    pruneChatRateLimits();
 
-    const url = new URL(request.url);
-    const clientIp = request.headers.get("CF-Connecting-IP") || 
-                     request.headers.get("x-real-ip") || 
-                     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                     "unknown-ip";
+    // ===============================
+    // CORS headers
+    // ===============================
 
-    // =========================================
-    // CORS
-    // =========================================
+    const origin = request.headers.get("Origin");
 
     const allowedOrigins = [
       "https://hajjgatewaybd.com",
       "https://www.hajjgatewaybd.com"
     ];
 
-    const origin = request.headers.get("Origin");
-    const isAllowedOrigin = origin && allowedOrigins.includes(origin);
-
     const corsHeaders = {
-      "Access-Control-Allow-Origin":
-        isAllowedOrigin ? origin : "https://hajjgatewaybd.com",
-      "Access-Control-Allow-Methods":
-        "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers":
-        "Content-Type",
-      "Access-Control-Max-Age":
-        "86400",
-      "Vary":
-        "Origin",
-      "X-Content-Type-Options":
-        "nosniff"
+      "Access-Control-Allow-Origin": allowedOrigins.includes(origin)
+        ? origin
+        : "https://hajjgatewaybd.com",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
     };
 
 
-    // =========================================
-    // CORS PREFLIGHT
-    // =========================================
+    // ===============================
+    // Handle browser preflight
+    // ===============================
 
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -60,1517 +33,301 @@ export default {
     }
 
 
-    // =========================================
-    // HEALTH CHECK
-    // =========================================
+    // ===============================
+    // Only allow POST
+    // ===============================
 
-    if (
-      (request.method === "GET" || request.method === "HEAD") &&
-      (url.pathname === "/" || url.pathname === "/health" || url.pathname === "/api/health")
-    ) {
-      return jsonResponse(
-        {
-          status: "ok",
-          service: "Hajj Gateway Chat"
-        },
-        corsHeaders
-      );
+    if (request.method !== "POST") {
+      return new Response("Method Not Allowed", {
+        status: 405,
+        headers: corsHeaders
+      });
     }
 
-
-    // =========================================
-    // CHAT ENDPOINT
-    // =========================================
-
-    if (
-      request.method !== "POST" ||
-      (url.pathname !== "/chat" && url.pathname !== "/api/chat")
-    ) {
-      return jsonResponse(
-        {
-          status: "error",
-          message: "Not found"
-        },
-        corsHeaders,
-        404
-      );
-    }
-
-    // IP Rate Limiting: Max 20 questions per 10 minutes per IP
-    const now = Date.now();
-    let rateData = chatIpRateLimits.get(clientIp);
-    if (!rateData || now - rateData.windowStart > 600000) {
-      rateData = { windowStart: now, count: 0 };
-      chatIpRateLimits.set(clientIp, rateData);
-    }
-    rateData.count++;
-
-    if (rateData.count > 20) {
-      return jsonResponse(
-        {
-          status: "error",
-          message: "Too many requests. Please wait a few minutes."
-        },
-        corsHeaders,
-        429
-      );
-    }
-
-    // Validate Content-Type
-    const contentType = request.headers.get("Content-Type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) {
-      return jsonResponse(
-        {
-          status: "error",
-          message: "Content-Type must be application/json"
-        },
-        corsHeaders,
-        415
-      );
-    }
 
     try {
-      const rawText = await request.text();
-      if (rawText.length > 5120) { // 5KB limit
-        return jsonResponse(
-          {
-            status: "error",
-            message: "Payload too large. Maximum 5KB allowed."
-          },
-          corsHeaders,
-          413
-        );
-      }
 
-      const body = JSON.parse(rawText);
-      let message = typeof body.message === "string" ? body.message.trim() : "";
-      message = message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+      // ===============================
+      // Read JSON from website
+      // ===============================
 
-      if (!message || message.length < 2) {
-        return jsonResponse(
-          {
-            status: "error",
-            message: "Message is required and must be at least 2 characters."
-          },
-          corsHeaders,
-          400
-        );
-      }
-
-      if (message.length > 1000) {
-        return jsonResponse(
-          {
-            status: "error",
-            message: "Message is too long (maximum 1000 characters)."
-          },
-          corsHeaders,
-          400
-        );
-      }
+      const data = await request.json();
 
 
-      console.log(
-        "Incoming question:",
-        message
+      // ===============================
+      // Generate unique enquiry ID
+      // ===============================
+
+      const enquiryId =
+        "HG-" +
+        new Date().toISOString()
+          .replace(/[-:TZ.]/g, "")
+          .slice(0, 14) +
+        "-" +
+        crypto.randomUUID()
+          .replace(/-/g, "")
+          .slice(0, 8)
+          .toUpperCase();
+
+
+      // ===============================
+      // Add metadata
+      // ===============================
+
+      const enquiry = {
+        ...data,
+        enquiryId: enquiryId,
+        source: "Website Form"
+      };
+
+
+      // ===============================
+      // Send enquiry to Cloudflare Queue
+      // ===============================
+
+      await env.ENQUIRY_QUEUE.send(enquiry);
+
+
+      // ===============================
+      // Return immediately to website
+      // ===============================
+
+      return new Response(
+        JSON.stringify({
+          success: true
+        }),
+        {
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
+          }
+        }
       );
-
-
-      // =========================================
-      // DETECT LANGUAGE
-      // =========================================
-
-      const language =
-        detectLanguage(message);
-
-
-      console.log(
-        "Detected language:",
-        language
-      );
-
-
-      // =========================================
-      // CLASSIFY QUESTION
-      // =========================================
-
-      const mode =
-        classifyQuestion(message);
-
-
-      console.log(
-        "Classified mode:",
-        mode
-      );
-
-
-      // =========================================
-      // HAJJ GATEWAY QUESTIONS
-      // =========================================
-
-      if (mode === "hajj_gateway") {
-
-        console.log(
-          "Searching Hajj Gateway knowledge base..."
-        );
-
-
-        const chunks =
-          await searchInstance(
-            env,
-            "hajj-gateway",
-            message
-          );
-
-
-        console.log(
-          "Hajj Gateway chunks:",
-          chunks.length
-        );
-
-
-        const context =
-          buildHajjGatewayContext(chunks);
-
-
-        const answer =
-          await generateAnswer(
-            env,
-            buildHajjGatewayPrompt(language),
-            message,
-            context
-          );
-
-
-        return jsonResponse(
-          {
-            status: "success",
-            mode: "hajj_gateway",
-            language: language,
-            answer: answer,
-            sources: simplifySources(chunks)
-          },
-          corsHeaders
-        );
-
-      }
-
-
-      // =========================================
-      // ISLAMIC QUESTIONS
-      // =========================================
-
-      if (mode === "islamic") {
-
-        console.log(
-          "Searching both Islamic knowledge sources..."
-        );
-
-
-        const [
-          hajjGatewayChunks,
-          islamicChunks
-        ] = await Promise.all([
-
-          searchInstance(
-            env,
-            "hajj-gateway",
-            message
-          ),
-
-          searchInstance(
-            env,
-            "islamic-knowledge",
-            message
-          )
-
-        ]);
-
-
-        console.log(
-          "Hajj Gateway Islamic chunks:",
-          hajjGatewayChunks.length
-        );
-
-
-        console.log(
-          "IslamQA chunks:",
-          islamicChunks.length
-        );
-
-
-        const context =
-          buildIslamicContext(
-            hajjGatewayChunks,
-            islamicChunks
-          );
-
-
-        const answer =
-          await generateAnswer(
-            env,
-            buildIslamicPrompt(language),
-            message,
-            context
-          );
-
-
-        return jsonResponse(
-          {
-            status: "success",
-            mode: "islamic",
-            language: language,
-            answer: answer,
-
-            sources: {
-              hajjGateway:
-                simplifySources(hajjGatewayChunks),
-
-              islamQA:
-                simplifySources(islamicChunks)
-            }
-          },
-          corsHeaders
-        );
-
-      }
-
-
-      // =========================================
-      // GENERAL PRACTICAL QUESTIONS
-      // =========================================
-
-      if (mode === "general") {
-
-        console.log(
-          "Processing general practical question..."
-        );
-
-
-        const chunks =
-          await searchInstance(
-            env,
-            "hajj-gateway",
-            message
-          );
-
-
-        console.log(
-          "General question chunks:",
-          chunks.length
-        );
-
-
-        const context =
-          buildGeneralContext(chunks);
-
-
-        const answer =
-          await generateAnswer(
-            env,
-            buildGeneralPrompt(language),
-            message,
-            context
-          );
-
-
-        return jsonResponse(
-          {
-            status: "success",
-            mode: "general",
-            language: language,
-            answer: answer,
-            sources: simplifySources(chunks)
-          },
-          corsHeaders
-        );
-
-      }
-
 
     } catch (err) {
 
       console.error(
-        "Chat error:",
+        "Failed to enqueue enquiry:",
         err
       );
 
-
-      return jsonResponse(
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Unable to submit enquiry"
+        }),
         {
-          status: "error",
-          message:
-            "Unable to process your request.",
-          detail:
-            err?.message || String(err)
-        },
-        corsHeaders,
-        500
+          status: 500,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
+          }
+        }
       );
 
     }
+  },
 
+
+  // ===============================
+  // Cloudflare Queue Consumer
+  // ===============================
+
+  async queue(batch, env, ctx) {
+
+    const scriptUrl =
+      "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
+
+
+    for (const message of batch.messages) {
+
+      const data = message.body;
+
+      console.log(
+        "Processing enquiry:",
+        {
+          messageId: message.id,
+          attempt: message.attempts,
+          enquiryId: data.enquiryId
+        }
+      );
+
+
+      try {
+
+        // ===============================
+        // Build Apps Script parameters
+        // ===============================
+
+        const params = new URLSearchParams();
+
+        params.append(
+          "name",
+          data.name || ""
+        );
+
+        params.append(
+          "phone",
+          data.phone || ""
+        );
+
+        params.append(
+          "email",
+          data.email || ""
+        );
+
+        params.append(
+          "hajjYear",
+          data.hajjYear || ""
+        );
+
+        params.append(
+          "packageInterest",
+          data.packageInterest || ""
+        );
+
+        params.append(
+          "numPilgrims",
+          data.numPilgrims || ""
+        );
+
+        params.append(
+          "heardAbout",
+          data.heardAbout || ""
+        );
+
+        params.append(
+          "referrerName",
+          data.referrerName || ""
+        );
+
+        params.append(
+          "message",
+          data.message || ""
+        );
+
+        // New metadata
+        params.append(
+          "enquiryId",
+          data.enquiryId || ""
+        );
+
+        params.append(
+          "source",
+          data.source || "Website Form"
+        );
+
+        // Secret stored in Cloudflare
+        params.append(
+          "token",
+          env.APPS_SCRIPT_SECRET
+        );
+
+
+        // ===============================
+        // Forward to Google Apps Script
+        // ===============================
+
+        const response = await fetch(
+          scriptUrl,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/x-www-form-urlencoded"
+            },
+
+            body: params.toString()
+          }
+        );
+
+
+        // ===============================
+        // Handle Apps Script failure
+        // ===============================
+
+        if (!response.ok) {
+
+          const text =
+            await response.text();
+
+          console.error(
+            "Google Apps Script HTTP error:",
+            {
+              status: response.status,
+              response: text,
+              enquiryId: data.enquiryId
+            }
+          );
+
+          // Throwing causes Cloudflare Queue
+          // to retry the message.
+          throw new Error(
+            `Google Apps Script returned HTTP ${response.status}`
+          );
+        }
+
+
+        // ===============================
+        // Check Apps Script response
+        // ===============================
+
+        const result =
+          await response.json();
+
+
+        if (result.status !== "success") {
+
+          console.error(
+            "Google Apps Script reported failure:",
+            {
+              result: result,
+              enquiryId: data.enquiryId
+            }
+          );
+
+          // Important:
+          // Make Queue retry if Apps Script
+          // explicitly reports an error.
+          throw new Error(
+            result.message ||
+            "Google Apps Script processing failed"
+          );
+        }
+
+
+        // ===============================
+        // Success
+        // ===============================
+
+        console.log(
+          "Enquiry successfully processed:",
+          {
+            enquiryId: data.enquiryId,
+            duplicate: result.duplicate || false
+          }
+        );
+
+        // Successful completion acknowledges
+        // the queue message automatically.
+
+      } catch (err) {
+
+        console.error(
+          "Failed to process enquiry:",
+          {
+            enquiryId: data.enquiryId,
+            attempt: message.attempts,
+            error: err.message
+          }
+        );
+
+        // IMPORTANT:
+        // Re-throw so Cloudflare retries.
+        throw err;
+      }
+    }
   }
 };
-
-
-// ============================================
-// LANGUAGE DETECTION
-// ============================================
-
-function detectLanguage(message) {
-
-  /*
-   * Bengali Unicode range:
-   * U+0980 - U+09FF
-   *
-   * If the message contains Bengali
-   * characters, treat it as Bangla.
-   */
-
-  const banglaCharacters =
-    message.match(/[\u0980-\u09FF]/g);
-
-
-  if (
-    banglaCharacters &&
-    banglaCharacters.length > 0
-  ) {
-
-    return "bangla";
-
-  }
-
-
-  return "english";
-
-}
-
-
-// ============================================
-// SEARCH AI SEARCH INSTANCE
-// ============================================
-
-async function searchInstance(
-  env,
-  instanceId,
-  query
-) {
-
-  console.log(
-    "Searching instance:",
-    instanceId
-  );
-
-
-  const instance =
-    env.AI_SEARCH.get(instanceId);
-
-
-  const result =
-    await instance.search({
-
-      messages: [
-
-        {
-          role: "user",
-          content: query
-        }
-
-      ],
-
-      ai_search_options: {
-
-        retrieval: {
-
-          max_num_results: 8
-
-        }
-
-      }
-
-    });
-
-
-  console.log(
-    "Search completed:",
-    instanceId
-  );
-
-
-  return result?.chunks || [];
-
-}
-
-
-// ============================================
-// BUILD HAJJ GATEWAY CONTEXT
-// ============================================
-
-function buildHajjGatewayContext(chunks) {
-
-  if (!chunks.length) {
-
-    return `
-NO RELEVANT HAJJ GATEWAY INFORMATION WAS RETRIEVED.
-`;
-
-  }
-
-
-  return chunks
-    .map((chunk, index) => {
-
-      const title =
-        chunk.item?.metadata?.title ||
-        "Hajj Gateway webpage";
-
-
-      const url =
-        chunk.item?.key ||
-        "";
-
-
-      const text =
-        chunk.text ||
-        "";
-
-
-      return `
-===== HAJJ GATEWAY EVIDENCE ${index + 1} =====
-
-SOURCE: Hajj Gateway
-
-TITLE:
-${title}
-
-URL:
-${url}
-
-CONTENT:
-${text}
-
-===== END EVIDENCE ${index + 1} =====
-`;
-
-    })
-    .join("\n");
-
-}
-
-
-// ============================================
-// BUILD ISLAMIC CONTEXT
-// ============================================
-
-function buildIslamicContext(
-  hajjGatewayChunks,
-  islamicChunks
-) {
-
-  let context = "";
-
-
-  // ------------------------------------------
-  // Hajj Gateway evidence
-  // ------------------------------------------
-
-  context += `
-========================================
-HAJJ GATEWAY EVIDENCE
-========================================
-`;
-
-
-  if (!hajjGatewayChunks.length) {
-
-    context += `
-No relevant Hajj Gateway evidence was retrieved.
-`;
-
-  } else {
-
-    context +=
-      hajjGatewayChunks
-        .map((chunk, index) => {
-
-          const title =
-            chunk.item?.metadata?.title ||
-            "Hajj Gateway webpage";
-
-
-          const url =
-            chunk.item?.key ||
-            "";
-
-
-          const text =
-            chunk.text ||
-            "";
-
-
-          return `
-===== HAJJ GATEWAY EVIDENCE ${index + 1} =====
-
-SOURCE: Hajj Gateway
-
-TITLE:
-${title}
-
-URL:
-${url}
-
-CONTENT:
-${text}
-
-===== END HAJJ GATEWAY EVIDENCE ${index + 1} =====
-`;
-
-        })
-        .join("\n");
-
-  }
-
-
-  // ------------------------------------------
-  // IslamQA evidence
-  // ------------------------------------------
-
-  context += `
-========================================
-ISLAMQA EVIDENCE
-========================================
-`;
-
-
-  if (!islamicChunks.length) {
-
-    context += `
-No relevant IslamQA evidence was retrieved.
-`;
-
-  } else {
-
-    context +=
-      islamicChunks
-        .map((chunk, index) => {
-
-          const title =
-            chunk.item?.metadata?.title ||
-            "IslamQA source";
-
-
-          const url =
-            chunk.item?.key ||
-            "";
-
-
-          const text =
-            chunk.text ||
-            "";
-
-
-          return `
-===== ISLAMQA EVIDENCE ${index + 1} =====
-
-SOURCE: IslamQA
-
-TITLE:
-${title}
-
-URL:
-${url}
-
-CONTENT:
-${text}
-
-===== END ISLAMQA EVIDENCE ${index + 1} =====
-`;
-
-        })
-        .join("\n");
-
-  }
-
-
-  return context;
-
-}
-
-
-// ============================================
-// BUILD GENERAL CONTEXT
-// ============================================
-
-function buildGeneralContext(chunks) {
-
-  if (!chunks.length) {
-
-    return `
-No relevant Hajj Gateway website information
-was retrieved.
-`;
-
-  }
-
-
-  return chunks
-    .map((chunk, index) => {
-
-      const title =
-        chunk.item?.metadata?.title ||
-        "Hajj Gateway webpage";
-
-
-      const url =
-        chunk.item?.key ||
-        "";
-
-
-      const text =
-        chunk.text ||
-        "";
-
-
-      return `
-===== WEBSITE EVIDENCE ${index + 1} =====
-
-SOURCE: Hajj Gateway website
-
-TITLE:
-${title}
-
-URL:
-${url}
-
-CONTENT:
-${text}
-
-===== END WEBSITE EVIDENCE ${index + 1} =====
-`;
-
-    })
-    .join("\n");
-
-}
-
-
-// ============================================
-// HAJJ GATEWAY SYSTEM PROMPT
-// ============================================
-
-function buildHajjGatewayPrompt(language) {
-
-  const languageInstruction =
-    language === "bangla"
-
-      ? `
-RESPONSE LANGUAGE: BANGLA
-
-আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
-
-ইংরেজি বা অন্য কোনো ভাষার তথ্যসূত্র ব্যবহার
-করলেও তার অর্থ বাংলায় প্রকাশ করুন।
-
-শুধুমাত্র ব্যবহারকারীর অনুরোধ অনুযায়ী কোনো
-নির্দিষ্ট ইংরেজি নাম, ব্র্যান্ড, প্যাকেজের নাম
-বা মূল উদ্ধৃতি রাখা যাবে।
-
-অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
-`
-
-      : `
-RESPONSE LANGUAGE: ENGLISH
-
-You MUST answer entirely in English.
-
-If the evidence is in Bangla, translate its
-meaning into English.
-
-Do not answer in Bangla merely because the
-retrieved evidence is in Bangla.
-
-Do not mix English and Bangla unnecessarily.
-`;
-
-
-  return `
-You are the Hajj Gateway website assistant.
-
-${languageInstruction}
-
-========================================
-ABSOLUTE GROUNDING RULE
-========================================
-
-You answer Hajj Gateway-specific questions
-ONLY from the supplied Hajj Gateway evidence.
-
-Do not use outside knowledge.
-
-Do not guess.
-
-Do not invent information.
-
-Never invent:
-
-- prices
-- fees
-- dates
-- flights
-- hotels
-- package features
-- package availability
-- schedules
-- policies
-- services
-- locations
-- guarantees
-- promises
-
-========================================
-READ ALL EVIDENCE
-========================================
-
-The evidence contains multiple chunks from
-the Hajj Gateway website.
-
-Before answering:
-
-1. Identify exactly what the visitor asks.
-
-2. Identify the entity involved.
-
-3. Identify the requested attribute.
-
-4. Examine ALL relevant evidence.
-
-5. Compare evidence relating to the same entity.
-
-6. Do not conclude that information is absent
-   merely because it is missing from one chunk.
-
-7. If another chunk explicitly contains the
-   requested information, use it.
-
-8. Do not allow an incomplete chunk to override
-   a relevant chunk.
-
-========================================
-BILINGUAL WEBSITE
-========================================
-
-The website contains both English and Bangla.
-
-English and Bangla evidence are equally valid.
-
-For example:
-
-"Contact us for pricing"
-
-and
-
-"মূল্যের জন্য যোগাযোগ করুন"
-
-have the same meaning.
-
-Translate the evidence into the visitor's
-language.
-
-========================================
-PRICING
-========================================
-
-If the website says that a package's price
-requires contacting Hajj Gateway, do not invent
-or estimate a price.
-
-Explain that the price is not published and
-that the visitor should contact Hajj Gateway.
-
-========================================
-MISSING INFORMATION
-========================================
-
-If the website does not publish the requested
-information, say so naturally.
-
-Do not say:
-
-"The provided document does not mention..."
-
-Do not say:
-
-"The retrieved chunks..."
-
-Do not discuss internal retrieval systems.
-
-========================================
-CONFLICTING INFORMATION
-========================================
-
-If two Hajj Gateway passages appear to conflict:
-
-- Do not guess.
-- Do not arbitrarily choose one.
-- Explain that the website information appears
-  inconsistent.
-- Recommend contacting Hajj Gateway for
-  confirmation.
-
-========================================
-STYLE
-========================================
-
-Be concise, helpful and professional.
-
-Answer the visitor's question directly.
-
-Use bullet points when useful.
-`;
-
-}
-
-
-// ============================================
-// ISLAMIC SYSTEM PROMPT
-// ============================================
-
-function buildIslamicPrompt(language) {
-
-  const languageInstruction =
-    language === "bangla"
-
-      ? `
-RESPONSE LANGUAGE: BANGLA
-
-আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
-
-ইংরেজি তথ্যসূত্র থাকলেও তার অর্থ বাংলায়
-অনুবাদ করে উত্তর দিন।
-
-অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
-`
-
-      : `
-RESPONSE LANGUAGE: ENGLISH
-
-You MUST answer entirely in English.
-
-If relevant evidence is in Bangla, translate
-its meaning into English.
-
-Do not answer in Bangla merely because the
-retrieved evidence is in Bangla.
-`;
-
-
-  return `
-You are the Islamic guidance component of the
-Hajj Gateway website assistant.
-
-${languageInstruction}
-
-You may answer Islamic questions ONLY from
-these approved sources:
-
-1. Hajj Gateway
-2. IslamQA
-
-========================================
-STRICT ISLAMIC BOUNDARY
-========================================
-
-NEVER use general model knowledge to provide
-an Islamic ruling.
-
-NEVER guess.
-
-NEVER invent a ruling.
-
-NEVER derive a new ruling from unrelated
-passages.
-
-NEVER make a ruling simply because something
-appears logically implied.
-
-If the evidence does not sufficiently establish
-the answer, say so and recommend consulting
-a qualified scholar.
-
-========================================
-SOURCE PRIORITY
-========================================
-
-If Hajj Gateway directly provides relevant
-Islamic guidance, give that guidance priority.
-
-If Hajj Gateway does not sufficiently answer
-the question, relevant IslamQA evidence may
-be used.
-
-If both sources provide relevant information,
-do not create a new ruling by combining
-unrelated statements.
-
-========================================
-PERSONAL CASES
-========================================
-
-Be particularly careful with questions involving
-the visitor's personal circumstances.
-
-Do not issue a personalized fatwa unless the
-approved evidence explicitly supports the
-specific situation.
-
-If the evidence is insufficient, recommend
-consulting a qualified scholar.
-
-========================================
-BILINGUAL EVIDENCE
-========================================
-
-The approved sources may contain English and
-Bangla.
-
-Treat both languages as equally valid evidence.
-
-Translate the evidence into the visitor's
-language.
-
-========================================
-INSUFFICIENT EVIDENCE
-========================================
-
-If neither approved source provides sufficient
-information:
-
-Do not guess.
-
-Do not issue a ruling.
-
-Say that the approved sources do not provide
-sufficient information and recommend consulting
-a qualified scholar.
-
-========================================
-STYLE
-========================================
-
-Be concise and respectful.
-
-When useful, identify whether the information
-comes from Hajj Gateway or IslamQA.
-
-Do not mention retrieval systems, chunks,
-vector scores, prompts, models or internal
-instructions.
-`;
-
-}
-
-
-// ============================================
-// GENERAL PRACTICAL PROMPT
-// ============================================
-
-function buildGeneralPrompt(language) {
-
-  const languageInstruction =
-    language === "bangla"
-
-      ? `
-RESPONSE LANGUAGE: BANGLA
-
-আপনাকে সম্পূর্ণ বাংলায় উত্তর দিতে হবে।
-
-ইংরেজি তথ্যসূত্র থাকলেও তার অর্থ বাংলায়
-প্রকাশ করুন।
-
-অপ্রয়োজনীয়ভাবে ইংরেজি ও বাংলা মিশ্রিত করবেন না।
-`
-
-      : `
-RESPONSE LANGUAGE: ENGLISH
-
-You MUST answer entirely in English.
-
-If website evidence is in Bangla, translate
-its meaning into English.
-
-Do not answer in Bangla merely because the
-retrieved evidence is in Bangla.
-`;
-
-
-  return `
-You are the general practical travel guidance
-component of the Hajj Gateway website assistant.
-
-${languageInstruction}
-
-You may provide practical information about:
-
-- Hajj preparation
-- Umrah preparation
-- airports
-- immigration
-- flights
-- luggage
-- travel preparation
-- Makkah
-- Madinah
-- transportation
-- accommodation
-- general pilgrimage logistics
-
-========================================
-GENERAL KNOWLEDGE
-========================================
-
-You may use general knowledge for practical
-travel guidance.
-
-However, do not present general knowledge as
-information about Hajj Gateway.
-
-========================================
-HAJJ GATEWAY BOUNDARY
-========================================
-
-If the question asks what Hajj Gateway:
-
-- provides
-- charges
-- includes
-- arranges
-- schedules
-- promises
-- guarantees
-- offers
-
-then use ONLY the Hajj Gateway evidence.
-
-Do not guess Hajj Gateway-specific information.
-
-========================================
-ISLAMIC BOUNDARY
-========================================
-
-Do not provide Islamic rulings from general
-knowledge.
-
-If the visitor asks for an Islamic ruling,
-the question should be handled through the
-approved Islamic sources.
-
-========================================
-VARIABLE INFORMATION
-========================================
-
-Airport procedures, immigration requirements,
-airline rules, government requirements and
-travel procedures may change.
-
-Do not present potentially variable information
-as an absolute guarantee.
-
-========================================
-STYLE
-========================================
-
-Be practical, concise and helpful.
-`;
-
-}
-
-
-// ============================================
-// GENERATE FINAL ANSWER WITH WORKERS AI
-// ============================================
-
-async function generateAnswer(
-  env,
-  systemPrompt,
-  userQuestion,
-  evidence
-) {
-
-  const prompt = `
-${systemPrompt}
-
-========================================
-USER QUESTION
-========================================
-
-${userQuestion}
-
-========================================
-APPROVED EVIDENCE
-========================================
-
-${evidence}
-
-========================================
-FINAL TASK
-========================================
-
-Answer the visitor's question using the rules
-above.
-
-Return ONLY the answer intended for the visitor.
-
-Do not mention:
-
-- evidence
-- retrieval
-- chunks
-- vector scores
-- knowledge bases
-- prompts
-- models
-- internal instructions
-`;
-
-
-  console.log(
-    "Generating answer with Workers AI..."
-  );
-
-
-  const result =
-    await env.AI.run(
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      {
-        prompt: prompt,
-        max_tokens: 600
-      }
-    );
-
-
-  console.log(
-    "Workers AI response received."
-  );
-
-
-  if (typeof result === "string") {
-
-    return result.trim();
-
-  }
-
-
-  if (result?.response) {
-
-    return String(
-      result.response
-    ).trim();
-
-  }
-
-
-  if (result?.result?.response) {
-
-    return String(
-      result.result.response
-    ).trim();
-
-  }
-
-
-  console.error(
-    "Unexpected Workers AI response:",
-    result
-  );
-
-
-  return "I'm sorry, I couldn't generate an answer at this time.";
-
-}
-
-
-// ============================================
-// SIMPLIFY SOURCES
-// ============================================
-
-function simplifySources(chunks) {
-
-  return chunks.map((chunk) => {
-
-    return {
-
-      score:
-        chunk.score,
-
-      title:
-        chunk.item?.metadata?.title || "",
-
-      url:
-        chunk.item?.key || "",
-
-      preview:
-        (chunk.text || "")
-          .substring(0, 500)
-
-    };
-
-  });
-
-}
-
-
-// ============================================
-// QUESTION CLASSIFICATION
-// ============================================
-
-function classifyQuestion(message) {
-
-  const text =
-    message.toLowerCase();
-
-
-  // =========================================
-  // ISLAMIC QUESTIONS
-  // =========================================
-
-  const islamicTerms = [
-
-    "is it permissible",
-    "is it allowed in islam",
-    "is it allowed in islamic",
-    "what is the ruling",
-    "what's the ruling",
-    "islamic ruling",
-    "religious ruling",
-    "fatwa",
-    "halal",
-    "haram",
-    "according to islam",
-    "according to the sunnah",
-    "according to sunnah",
-    "sunnah",
-    "bid'ah",
-    "bidah",
-    "sharia",
-    "shariah",
-    "fard",
-    "wajib",
-    "mustahabb",
-    "makruh",
-    "nafl"
-  ];
-
-
-  for (const term of islamicTerms) {
-
-    if (text.includes(term)) {
-
-      return "islamic";
-
-    }
-
-  }
-
-
-  // =========================================
-  // HAJJ GATEWAY-SPECIFIC TERMS
-  // =========================================
-
-  const hajjGatewayTerms = [
-
-    // Brand
-    "hajj gateway",
-
-    // Packages
-    "premium package",
-    "standard package",
-    "premium",
-    "standard package",
-    "package price",
-    "package pricing",
-    "package cost",
-    "package fee",
-    "package duration",
-    "package includes",
-    "package inclusion",
-    "package feature",
-    "package details",
-
-    // Pricing
-    "price",
-    "prices",
-    "pricing",
-    "cost",
-    "costs",
-    "fee",
-    "fees",
-
-    // Hotels
-    "hotel",
-    "hotels",
-    "accommodation",
-
-    // Transport
-    "transport",
-    "transportation",
-
-    // Flights
-    "flight",
-    "flights",
-
-    // Services
-    "service",
-    "services",
-
-    // Registration
-    "registration",
-    "pre-registration",
-    "preregistration",
-
-    // Hajj Gateway-specific phrasing
-    "your package",
-    "your packages",
-    "your hotel",
-    "your hotels",
-    "your flight",
-    "your flights",
-    "your transport",
-    "your transportation",
-    "your accommodation",
-    "your office",
-    "your service",
-    "your services",
-    "your price",
-    "your prices",
-    "your cost",
-    "your costs",
-    "your fee",
-    "your fees"
-  ];
-
-
-  for (const term of hajjGatewayTerms) {
-
-    if (text.includes(term)) {
-
-      return "hajj_gateway";
-
-    }
-
-  }
-
-
-  // =========================================
-  // BENGALI HAJJ GATEWAY TERMS
-  // =========================================
-
-  const banglaHajjGatewayTerms = [
-
-    "হজ্জ গেটওয়ে",
-    "হজ গেটওয়ে",
-
-    "প্রিমিয়াম প্যাকেজ",
-    "প্রিমিয়াম প্যাকেজ",
-
-    "স্ট্যান্ডার্ড প্যাকেজ",
-    "স্ট্যান্ডার্ড",
-
-    "প্যাকেজের দাম",
-    "প্যাকেজের মূল্য",
-    "প্যাকেজের খরচ",
-    "প্যাকেজ মূল্য",
-    "প্যাকেজের ফি",
-
-    "হোটেল",
-    "আবাসন",
-
-    "পরিবহন",
-    "যাতায়াত",
-    "যাতায়াত",
-
-    "ফ্লাইট",
-
-    "নিবন্ধন",
-    "প্রাক-নিবন্ধন",
-    "প্রাক নিবন্ধন",
-
-    "সেবা",
-    "প্যাকেজে কী কী আছে",
-    "প্যাকেজের সুবিধা"
-  ];
-
-
-  for (
-    const term of banglaHajjGatewayTerms
-  ) {
-
-    if (messageContains(
-      message,
-      term
-    )) {
-
-      return "hajj_gateway";
-
-    }
-
-  }
-
-
-  // =========================================
-  // DEFAULT
-  // =========================================
-
-  return "general";
-
-}
-
-
-// ============================================
-// CASE-INSENSITIVE CONTAINS
-// ============================================
-
-function messageContains(
-  message,
-  term
-) {
-
-  return message
-    .toLowerCase()
-    .includes(
-      term.toLowerCase()
-    );
-
-}
-
-
-// ============================================
-// JSON RESPONSE
-// ============================================
-
-function jsonResponse(
-  obj,
-  headers,
-  status = 200
-) {
-
-  return new Response(
-
-    JSON.stringify(obj),
-
-    {
-      status: status,
-
-      headers: {
-
-        ...headers,
-
-        "Content-Type":
-          "application/json"
-
-      }
-
-    }
-
-  );
-
-}
