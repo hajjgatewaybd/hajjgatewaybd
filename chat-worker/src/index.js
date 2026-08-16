@@ -1,24 +1,7 @@
-// In-memory rate limiting map for chat worker
-const chatIpRateLimits = new Map();
-
-function pruneChatRateLimits() {
-  const now = Date.now();
-  for (const [ip, data] of chatIpRateLimits.entries()) {
-    if (now - data.windowStart > 600000) {
-      chatIpRateLimits.delete(ip);
-    }
-  }
-}
-
 export default {
   async fetch(request, env) {
-    pruneChatRateLimits();
 
     const url = new URL(request.url);
-    const clientIp = request.headers.get("CF-Connecting-IP") || 
-                     request.headers.get("x-real-ip") || 
-                     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                     "unknown-ip";
 
     // =========================================
     // CORS
@@ -30,21 +13,18 @@ export default {
     ];
 
     const origin = request.headers.get("Origin");
-    const isAllowedOrigin = origin && allowedOrigins.includes(origin);
 
     const corsHeaders = {
       "Access-Control-Allow-Origin":
-        isAllowedOrigin ? origin : "https://hajjgatewaybd.com",
+        allowedOrigins.includes(origin)
+          ? origin
+          : "https://hajjgatewaybd.com",
+
       "Access-Control-Allow-Methods":
-        "POST, GET, OPTIONS",
+        "POST, OPTIONS",
+
       "Access-Control-Allow-Headers":
-        "Content-Type",
-      "Access-Control-Max-Age":
-        "86400",
-      "Vary":
-        "Origin",
-      "X-Content-Type-Options":
-        "nosniff"
+        "Content-Type"
     };
 
 
@@ -53,10 +33,12 @@ export default {
     // =========================================
 
     if (request.method === "OPTIONS") {
+
       return new Response(null, {
         status: 204,
         headers: corsHeaders
       });
+
     }
 
 
@@ -65,9 +47,10 @@ export default {
     // =========================================
 
     if (
-      (request.method === "GET" || request.method === "HEAD") &&
-      (url.pathname === "/" || url.pathname === "/health" || url.pathname === "/api/health")
+      request.method === "GET" &&
+      url.pathname === "/"
     ) {
+
       return jsonResponse(
         {
           status: "ok",
@@ -75,6 +58,7 @@ export default {
         },
         corsHeaders
       );
+
     }
 
 
@@ -84,8 +68,9 @@ export default {
 
     if (
       request.method !== "POST" ||
-      (url.pathname !== "/chat" && url.pathname !== "/api/chat")
+      url.pathname !== "/chat"
     ) {
+
       return jsonResponse(
         {
           status: "error",
@@ -94,78 +79,31 @@ export default {
         corsHeaders,
         404
       );
+
     }
 
-    // IP Rate Limiting: Max 20 questions per 10 minutes per IP
-    const now = Date.now();
-    let rateData = chatIpRateLimits.get(clientIp);
-    if (!rateData || now - rateData.windowStart > 600000) {
-      rateData = { windowStart: now, count: 0 };
-      chatIpRateLimits.set(clientIp, rateData);
-    }
-    rateData.count++;
-
-    if (rateData.count > 20) {
-      return jsonResponse(
-        {
-          status: "error",
-          message: "Too many requests. Please wait a few minutes."
-        },
-        corsHeaders,
-        429
-      );
-    }
-
-    // Validate Content-Type
-    const contentType = request.headers.get("Content-Type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) {
-      return jsonResponse(
-        {
-          status: "error",
-          message: "Content-Type must be application/json"
-        },
-        corsHeaders,
-        415
-      );
-    }
 
     try {
-      const rawText = await request.text();
-      if (rawText.length > 5120) { // 5KB limit
+
+      const body = await request.json();
+
+      const message =
+        typeof body.message === "string"
+          ? body.message.trim()
+          : "";
+
+
+      if (!message) {
+
         return jsonResponse(
           {
             status: "error",
-            message: "Payload too large. Maximum 5KB allowed."
-          },
-          corsHeaders,
-          413
-        );
-      }
-
-      const body = JSON.parse(rawText);
-      let message = typeof body.message === "string" ? body.message.trim() : "";
-      message = message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
-
-      if (!message || message.length < 2) {
-        return jsonResponse(
-          {
-            status: "error",
-            message: "Message is required and must be at least 2 characters."
+            message: "Message is required."
           },
           corsHeaders,
           400
         );
-      }
 
-      if (message.length > 1000) {
-        return jsonResponse(
-          {
-            status: "error",
-            message: "Message is too long (maximum 1000 characters)."
-          },
-          corsHeaders,
-          400
-        );
       }
 
 
