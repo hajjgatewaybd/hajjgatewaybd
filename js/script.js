@@ -232,9 +232,9 @@ function initFormSubmission() {
   const form = document.getElementById('hajj-inquiry-form');
   const statusEl = document.getElementById('form-status-message');
   const submitBtn = document.getElementById('form-submit-btn');
-  // Use local endpoint when running in development or localhost, production API otherwise
-  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const workerUrl = isLocal ? '/api/enquiry' : 'https://api.hajjgatewaybd.com/';
+  // Use production Cloudflare Worker when on the live domain, local /api/enquiry endpoint otherwise
+  const isProductionDomain = window.location.hostname === 'hajjgatewaybd.com' || window.location.hostname === 'www.hajjgatewaybd.com';
+  const workerUrl = isProductionDomain ? 'https://api.hajjgatewaybd.com/' : '/api/enquiry';
   const isBangla = document.documentElement.lang === "bn";
   
   if (form) {
