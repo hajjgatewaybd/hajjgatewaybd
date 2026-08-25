@@ -153,7 +153,7 @@ function initTurnstileVerification() {
     if (cfContainer && !cfContainer.dataset.rendered) {
       try {
         window.turnstile.render(cfContainer, {
-          sitekey: cfContainer.getAttribute('data-sitekey') || '1x00000000000000000000AA',
+          sitekey: cfContainer.getAttribute('data-sitekey') || '0x4AAAAAAEcFpTmhQGZs8_GI',
           callback: function (token) {
             currentTurnstileToken = token;
             if (checkbox) {
