@@ -3,22 +3,31 @@
  * Cloudflare Worker with Queue Producer and Consumer
  *
  * Security Controls Implemented:
- * 1. Strict Endpoint & Method Whitelisting (rejects /wp-json/*, ?rest_route=*, etc. with 404/405)
+ * 1. Strict Endpoint & Method Whitelisting (rejects invalid routes and probes with 404/405)
  * 2. Enforced HTTPS & Content-Type validation
- * 3. Payload Size Limitation (max 32 KB)
+ * 3. Strict 32 KB Payload Size Enforcement (buffered before JSON parsing)
  * 4. Comprehensive Server-Side Schema & Type Validation
- * 5. Cloudflare Turnstile Server-Side Token Verification
+ * 5. Fail-Closed Cloudflare Turnstile Server-Side Token Verification with Hostname Check
  * 6. Spreadsheet / CSV Formula Injection Sanitization
- * 7. Rate Limiting & Replay / Duplicate Prevention
- * 8. Queue Consumer Integrity & Schema Re-validation
- * 9. Structured Privacy-Safe Security Logging
+ * 7. In-Memory Best-Effort Rate Limiting & Rapid Replay Prevention
+ * 8. Queue Consumer Integrity, Timeout via AbortController & Idempotent Google Apps Script Dispatch
+ * 9. Structured Privacy-Safe Security Logging (PII Minimized)
  */
 
-// Allowed origins for browser CORS
+// Explicitly allowed origins for browser CORS
 const ALLOWED_ORIGINS = [
   "https://hajjgatewaybd.com",
   "https://www.hajjgatewaybd.com",
-  "http://localhost:3000"
+  "http://localhost:3000",
+  "http://localhost:8787"
+];
+
+// Production hostnames allowed for Turnstile verification
+const ALLOWED_TURNSTILE_HOSTNAMES = [
+  "hajjgatewaybd.com",
+  "www.hajjgatewaybd.com",
+  "localhost",
+  "127.0.0.1"
 ];
 
 // Valid values for schema validation
@@ -27,6 +36,7 @@ const VALID_PACKAGES = [
   "none",
   "standard",
   "premium",
+  "custom",
   "Undecided / Custom Request",
   "Standard Package",
   "Premium Package"
@@ -38,10 +48,15 @@ const VALID_HEARD_ABOUT = [
   "Website",
   "WhatsApp",
   "Other",
+  "word-of-mouth",
+  "social-media",
+  "google-search",
+  "recommendation",
+  "other",
   ""
 ];
 
-// In-memory rate limiting and replay cache (per Worker isolate)
+// In-memory rate limiting and replay cache (best-effort per Worker isolate)
 const rateLimitMap = new Map();
 const recentSubmissionHashes = new Map();
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -64,7 +79,7 @@ function cleanupMemoryCache() {
 }
 
 /**
- * Check and apply rate limiting
+ * Check and apply lightweight in-memory rate limiting
  */
 function isRateLimited(clientIp) {
   cleanupMemoryCache();
@@ -88,7 +103,7 @@ function isRateLimited(clientIp) {
 }
 
 /**
- * Check for replayed or identical rapid submissions
+ * Check for replayed or identical rapid submissions (best-effort browser protection)
  */
 function isReplayedSubmission(hash) {
   cleanupMemoryCache();
@@ -106,12 +121,18 @@ function isReplayedSubmission(hash) {
 /**
  * Spreadsheet / CSV Formula Injection Defense
  * Prepends single quote if string starts with dangerous characters: =, +, -, @, \t, \r, \n
+ * Preserves international phone numbers formatted with leading '+'
  */
-function sanitizeFormulaInjection(value) {
+function sanitizeFormulaInjection(value, isPhone = false) {
   if (typeof value !== "string") return "";
   const trimmed = value.trim();
   if (!trimmed) return "";
   
+  // For phone numbers: if it begins with '+' followed strictly by digits/formatting, do not mangle
+  if (isPhone && /^\+[0-9\s\-().]{5,24}$/.test(trimmed)) {
+    return trimmed;
+  }
+
   // If starts with formula triggers (=, +, -, @, tab, return)
   if (/^[=+\-@\t\r\n]/.test(trimmed)) {
     return "'" + trimmed;
@@ -122,46 +143,47 @@ function sanitizeFormulaInjection(value) {
 /**
  * Sanitizes general string, removing control characters and excessive whitespace
  */
-function sanitizeString(value, maxLength = 255) {
+function sanitizeString(value, maxLength = 255, isPhone = false) {
   if (typeof value !== "string") return "";
-  // Strip null bytes and non-printable control characters except standard newlines/tabs
+  // Strip null bytes and non-printable control characters
   const cleaned = value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
   const truncated = cleaned.slice(0, maxLength);
-  return sanitizeFormulaInjection(truncated);
+  return sanitizeFormulaInjection(truncated, isPhone);
 }
 
 /**
- * Validates email format
+ * Validates email format strictly before sanitization
  */
 function isValidEmail(email) {
   if (typeof email !== "string") return false;
   const trimmed = email.trim();
   if (trimmed.length < 5 || trimmed.length > 100) return false;
-  // RFC 5322 compliant simplified regex
   const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
   return emailRegex.test(trimmed);
 }
 
 /**
- * Validates phone number format
+ * Validates phone number format strictly before sanitization
  */
 function isValidPhone(phone) {
   if (typeof phone !== "string") return false;
   const trimmed = phone.trim();
   if (trimmed.length < 6 || trimmed.length > 25) return false;
-  // Allow international and domestic format: digits, +, -, space, brackets
   const phoneRegex = /^[+]?[0-9\s\-().]{6,25}$/;
   return phoneRegex.test(trimmed);
 }
 
 /**
- * Verify Cloudflare Turnstile token server-side
+ * Verify Cloudflare Turnstile token server-side with fail-closed production check
  */
-async function verifyTurnstileToken(secretKey, token, remoteIp) {
+async function verifyTurnstileToken(secretKey, token, remoteIp, isDevelopment) {
   if (!secretKey) {
-    // If secret key is not set in environment (e.g. dev/staging preview), log warning
-    console.warn("TURNSTILE_SECRET_KEY not configured in environment bindings. Skipping remote verification.");
-    return { success: true, warning: "Turnstile secret not configured" };
+    if (isDevelopment) {
+      console.warn("TURNSTILE_SECRET_KEY not configured. Allowing in development mode.");
+      return { success: true, warning: "Turnstile bypassed in development mode" };
+    }
+    console.error("Critical Security: TURNSTILE_SECRET_KEY missing in production environment.");
+    return { success: false, error: "Turnstile secret key not configured in production" };
   }
 
   if (!token || typeof token !== "string" || token.trim().length === 0) {
@@ -187,15 +209,24 @@ async function verifyTurnstileToken(secretKey, token, remoteIp) {
     }
 
     const outcome = await response.json();
+    
+    // Validate hostname matching if present and not in local development
+    if (outcome.success && outcome.hostname && !isDevelopment) {
+      if (!ALLOWED_TURNSTILE_HOSTNAMES.includes(outcome.hostname)) {
+        console.warn("Security Alert: Turnstile hostname mismatch:", outcome.hostname);
+        return { success: false, error: "Security hostname verification mismatch" };
+      }
+    }
+
     return outcome;
   } catch (err) {
     console.error("Turnstile verification network error:", err);
-    return { success: false, error: "Turnstile verification error" };
+    return { success: false, error: "Turnstile verification network error" };
   }
 }
 
 /**
- * Helper to compute cryptographic hash for duplicate detection
+ * Helper to compute cryptographic hash for rapid duplicate detection
  */
 async function computeSubmissionHash(data) {
   const normalized = `${(data.name || "").toLowerCase()}|${data.phone || ""}|${(data.email || "").toLowerCase()}|${data.hajjYear || ""}|${data.numPilgrims || 1}`;
@@ -213,21 +244,39 @@ export default {
     const country = request.headers.get("CF-IPCountry") || "unknown";
     const userAgent = request.headers.get("User-Agent") || "unknown";
     const rayId = request.headers.get("CF-Ray") || "unknown";
+    const isDevelopment = env.ENVIRONMENT === "development" || url.hostname === "localhost" || url.hostname === "127.0.0.1";
 
-    // Set CORS headers
+    // Strict CORS: Only set Access-Control-Allow-Origin when the origin is explicitly approved
     const isAllowedOrigin = origin && ALLOWED_ORIGINS.includes(origin);
     const corsHeaders = {
-      "Access-Control-Allow-Origin": isAllowedOrigin ? origin : "https://hajjgatewaybd.com",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Requested-With",
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY"
+      "X-Content-Type-Options": "nosniff"
     };
+
+    if (isAllowedOrigin) {
+      corsHeaders["Access-Control-Allow-Origin"] = origin;
+      corsHeaders["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+      corsHeaders["Access-Control-Allow-Headers"] = "Content-Type, X-Requested-With";
+      corsHeaders["Access-Control-Max-Age"] = "86400";
+    }
 
     // ==============================================================
     // 1. Handle browser preflight (OPTIONS)
     // ==============================================================
     if (request.method === "OPTIONS") {
+      // If origin was provided but not approved, reject preflight
+      if (origin && !isAllowedOrigin) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Origin not allowed" }),
+          {
+            status: 403,
+            headers: {
+              "Content-Type": "application/json",
+              "X-Content-Type-Options": "nosniff"
+            }
+          }
+        );
+      }
+
       return new Response(null, {
         status: 204,
         headers: corsHeaders
@@ -235,7 +284,27 @@ export default {
     }
 
     // ==============================================================
-    // 2. Strict Endpoint & Route Whitelisting (Root Cause Fix for 15 Aug Incident)
+    // 2. HTTPS Enforcement (behind Cloudflare)
+    // ==============================================================
+    const proto = request.headers.get("x-forwarded-proto") || (url.protocol ? url.protocol.replace(":", "") : "https");
+    if (proto === "http" && !isDevelopment) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "HTTPS is required"
+        }),
+        {
+          status: 403,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
+          }
+        }
+      );
+    }
+
+    // ==============================================================
+    // 3. Strict Endpoint & Route Whitelisting
     // ==============================================================
     // Only allow POST to "/" or "/api/enquiry" or "/enquiry"
     const allowedPaths = ["/", "/api/enquiry", "/enquiry"];
@@ -249,7 +318,6 @@ export default {
         method: request.method,
         clientIp,
         country,
-        userAgent,
         rayId
       });
 
@@ -269,7 +337,7 @@ export default {
     }
 
     // ==============================================================
-    // 3. Method Validation (Only POST allowed)
+    // 4. Method Validation (Only POST allowed)
     // ==============================================================
     if (request.method !== "POST") {
       return new Response(
@@ -288,7 +356,7 @@ export default {
     }
 
     // ==============================================================
-    // 4. Content-Type & Payload Size Validation
+    // 5. Content-Type Validation
     // ==============================================================
     const contentType = request.headers.get("Content-Type") || "";
     if (!contentType.toLowerCase().includes("application/json")) {
@@ -307,12 +375,50 @@ export default {
       );
     }
 
+    // ==============================================================
+    // 6. Enforce Real 32 KB Payload Size Limit
+    // ==============================================================
     const contentLength = parseInt(request.headers.get("Content-Length") || "0", 10);
-    if (contentLength > 32 * 1024) { // Max 32 KB payload
+    if (contentLength > 32 * 1024) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "Payload too large"
+          error: "Payload too large (maximum 32 KB)"
+        }),
+        {
+          status: 413,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
+          }
+        }
+      );
+    }
+
+    let rawText;
+    try {
+      rawText = await request.text();
+    } catch (err) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Unable to read request payload"
+        }),
+        {
+          status: 400,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
+          }
+        }
+      );
+    }
+
+    if (rawText.length > 32 * 1024) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Payload too large (maximum 32 KB)"
         }),
         {
           status: 413,
@@ -325,13 +431,12 @@ export default {
     }
 
     // ==============================================================
-    // 5. Rate Limiting Check
+    // 7. Rate Limiting Check (Best-effort isolate rate limiter)
     // ==============================================================
     if (isRateLimited(clientIp)) {
       console.warn("Security Alert: Rate limit exceeded for IP:", {
         clientIp,
         country,
-        userAgent,
         rayId
       });
 
@@ -352,16 +457,15 @@ export default {
     }
 
     // ==============================================================
-    // 6. JSON Parsing & Schema Validation
+    // 8. JSON Parsing & Object Verification
     // ==============================================================
     let rawBody;
     try {
-      rawBody = await request.json();
+      rawBody = JSON.parse(rawText);
     } catch (err) {
       console.warn("Security Alert: Malformed JSON payload received:", {
         clientIp,
         country,
-        userAgent,
         rayId
       });
 
@@ -396,7 +500,7 @@ export default {
       );
     }
 
-    // Extract fields
+    // Extract canonical fields
     const rawName = rawBody.name;
     const rawPhone = rawBody.phone;
     const rawEmail = rawBody.email;
@@ -444,9 +548,12 @@ export default {
       validationErrors.push("Number of pilgrims must be an integer between 1 and 50");
     }
 
-    // Heard About validation
-    if (rawHeardAbout && typeof rawHeardAbout === "string" && !VALID_HEARD_ABOUT.includes(rawHeardAbout.trim()) && rawHeardAbout.trim().length > 50) {
-      validationErrors.push("Invalid 'Heard about' option");
+    // Heard About validation (Strict Whitelist)
+    if (rawHeardAbout !== undefined && rawHeardAbout !== null) {
+      const heardValue = typeof rawHeardAbout === "string" ? rawHeardAbout.trim() : null;
+      if (heardValue === null || !VALID_HEARD_ABOUT.includes(heardValue)) {
+        validationErrors.push("Please select a valid 'How did you hear about us' option");
+      }
     }
 
     // Referrer validation (optional)
@@ -465,7 +572,6 @@ export default {
         errors: validationErrors,
         clientIp,
         country,
-        userAgent,
         rayId
       });
 
@@ -486,41 +592,38 @@ export default {
     }
 
     // ==============================================================
-    // 7. Cloudflare Turnstile Server-Side Verification
+    // 9. Cloudflare Turnstile Server-Side Verification
     // ==============================================================
-    if (env.TURNSTILE_SECRET_KEY) {
-      const turnstileResult = await verifyTurnstileToken(env.TURNSTILE_SECRET_KEY, turnstileToken, clientIp);
-      if (!turnstileResult.success) {
-        console.warn("Security Alert: Turnstile verification failed:", {
-          error: turnstileResult["error-codes"] || turnstileResult.error,
-          clientIp,
-          country,
-          userAgent,
-          rayId
-        });
+    const turnstileResult = await verifyTurnstileToken(env.TURNSTILE_SECRET_KEY, turnstileToken, clientIp, isDevelopment);
+    if (!turnstileResult.success) {
+      console.warn("Security Alert: Turnstile verification failed:", {
+        error: turnstileResult["error-codes"] || turnstileResult.error,
+        clientIp,
+        country,
+        rayId
+      });
 
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "Security verification failed. Please refresh and try again."
-          }),
-          {
-            status: 403,
-            headers: {
-              ...corsHeaders,
-              "Content-Type": "application/json"
-            }
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Security verification failed. Please refresh and try again."
+        }),
+        {
+          status: 403,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json"
           }
-        );
-      }
+        }
+      );
     }
 
     // ==============================================================
-    // 8. Replay / Rapid Duplicate Detection
+    // 10. Replay / Rapid Duplicate Detection
     // ==============================================================
     const validatedData = {
       name: sanitizeString(rawName, 100),
-      phone: sanitizeString(rawPhone, 25),
+      phone: sanitizeString(rawPhone, 25, true),
       email: sanitizeString(rawEmail, 100),
       hajjYear: rawHajjYear.trim(),
       packageInterest: rawPackage.trim(),
@@ -555,7 +658,7 @@ export default {
     }
 
     // ==============================================================
-    // 9. Generate Secure Unique Enquiry ID and Enqueue
+    // 11. Generate Secure Unique Enquiry ID and Enqueue
     // ==============================================================
     try {
       const enquiryId =
@@ -564,6 +667,7 @@ export default {
         "-" +
         crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
 
+      // Note: turnstileToken is strictly stripped and NOT forwarded to queue
       const enquiryPayload = {
         ...validatedData,
         enquiryId,
@@ -577,7 +681,7 @@ export default {
       if (env.ENQUIRY_QUEUE && typeof env.ENQUIRY_QUEUE.send === "function") {
         await env.ENQUIRY_QUEUE.send(enquiryPayload);
       } else {
-        console.warn("ENQUIRY_QUEUE binding not present. Logging validated enquiry locally.");
+        console.warn("ENQUIRY_QUEUE binding not present. Logged validated enquiry locally with ID:", enquiryId);
       }
 
       console.log("Enquiry validated and queued successfully:", {
@@ -626,7 +730,7 @@ export default {
   },
 
   // ==============================================================
-  // 10. Cloudflare Queue Consumer with Trust Boundary Validation
+  // 12. Cloudflare Queue Consumer with Trust Boundary Validation
   // ==============================================================
   async queue(batch, env, ctx) {
     const scriptUrl =
@@ -641,8 +745,7 @@ export default {
       if (!data || typeof data !== "object" || !data.name || !data.phone || !data.email || !data.enquiryId) {
         console.error("Queue Consumer Error: Discarding corrupted/malformed queue message:", {
           messageId: message.id,
-          attempt: message.attempts,
-          data
+          attempt: message.attempts
         });
         // Acknowledge and discard corrupted message to prevent infinite retry loops
         message.ack();
@@ -659,7 +762,7 @@ export default {
         // Build URLSearchParams with formula injection protection
         const params = new URLSearchParams();
         params.append("name", sanitizeString(data.name, 100));
-        params.append("phone", sanitizeString(data.phone, 25));
+        params.append("phone", sanitizeString(data.phone, 25, true));
         params.append("email", sanitizeString(data.email, 100));
         params.append("hajjYear", sanitizeString(data.hajjYear, 10));
         params.append("packageInterest", sanitizeString(data.packageInterest, 50));
@@ -671,24 +774,33 @@ export default {
         params.append("source", sanitizeString(data.source || "Website Form", 50));
 
         // Secret token for Google Apps Script verification
-        if (env.APPS_SCRIPT_SECRET) {
-          params.append("token", env.APPS_SCRIPT_SECRET);
+        if (env.APPS_SCRIPT_SECRET || env.SECRET_TOKEN) {
+          params.append("token", env.APPS_SCRIPT_SECRET || env.SECRET_TOKEN);
         }
 
-        // Dispatch to Google Apps Script
-        const response = await fetch(scriptUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: params.toString()
-        });
+        // Dispatch to Google Apps Script with 15-second AbortController timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+        let response;
+        try {
+          response = await fetch(scriptUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: params.toString(),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
         if (!response.ok) {
           const text = await response.text();
           console.error("Google Apps Script HTTP error:", {
             status: response.status,
-            response: text.slice(0, 300),
+            response: text.slice(0, 200),
             enquiryId: data.enquiryId
           });
 
@@ -697,9 +809,9 @@ export default {
         }
 
         const result = await response.json();
-        if (result.status !== "success") {
+        if (result.status !== "success" && !result.duplicate) {
           console.error("Google Apps Script reported failure status:", {
-            result,
+            resultStatus: result.status,
             enquiryId: data.enquiryId
           });
 
@@ -711,19 +823,19 @@ export default {
           duplicate: result.duplicate || false
         });
 
-        // Automatically acknowledged on normal loop termination
+        // Acknowledge successfully processed message
         message.ack();
 
       } catch (err) {
         console.error("Queue Consumer processing failure:", {
           enquiryId: data.enquiryId,
           attempt: message.attempts,
-          error: err.message
+          error: err?.message || String(err)
         });
 
-        // If maximum attempts reached (e.g. 5 retries), acknowledge to prevent poison loop
+        // If maximum attempts reached (5 retries), acknowledge to prevent poison loop
         if (message.attempts >= 5) {
-          console.error("Max queue retry attempts reached for enquiry. Dropping poison message:", data.enquiryId);
+          console.error("Max queue retry attempts reached. Acknowledging poison message:", data.enquiryId);
           message.ack();
         } else {
           // Re-throw so Cloudflare Queue retries transient failure
@@ -733,4 +845,5 @@ export default {
     }
   }
 };
+
 
