@@ -136,96 +136,44 @@ function initInteractiveTooltips() {
 }
 
 
-// Global turnstile token storage
+// Global Turnstile token storage
 let currentTurnstileToken = '';
 
-// 4. Cloudflare Turnstile Secure Handlers
+// Cloudflare Turnstile handler
 function initTurnstileVerification() {
-  const isBangla = document.documentElement.lang === "bn";
-  const container = document.querySelector('.turnstile-container');
-  const checkbox = document.querySelector('.turnstile-checkbox');
-  const spinner = document.querySelector('.turnstile-spinner');
-  const textContainer = document.querySelector('.turnstile-text');
+  const cfContainer = document.querySelector('.cf-turnstile');
 
-  // Check if official Cloudflare Turnstile widget API is loaded
-  if (typeof window.turnstile !== 'undefined' && container) {
-    const cfContainer = document.querySelector('.cf-turnstile');
-    if (cfContainer && !cfContainer.dataset.rendered) {
-      try {
-        window.turnstile.render(cfContainer, {
-          sitekey: cfContainer.getAttribute('data-sitekey') || '1x00000000000000000000AA',
-          callback: function (token) {
-            currentTurnstileToken = token;
-            if (checkbox) {
-              checkbox.classList.add('checked');
-              checkbox.style.backgroundColor = '#10b981';
-              checkbox.innerHTML = '<i class="fa-solid fa-check text-white" style="display: block !important;"></i>';
-            }
-          },
-          'expired-callback': function () {
-            currentTurnstileToken = '';
-            if (checkbox) {
-              checkbox.classList.remove('checked');
-              checkbox.innerHTML = '';
-            }
-          },
-          'error-callback': function () {
-            currentTurnstileToken = '';
-          }
-        });
-        cfContainer.dataset.rendered = 'true';
-      } catch (e) {
-        console.warn('Turnstile explicit render error:', e);
-      }
-    }
+  if (
+    typeof window.turnstile === 'undefined' ||
+    !cfContainer ||
+    cfContainer.dataset.rendered
+  ) {
+    return;
   }
 
-  // Interactive fallback handler for UI verification
-  if (checkbox) {
-    checkbox.addEventListener('click', () => {
-      if (checkbox.classList.contains('checked')) {
-        checkbox.classList.remove('checked');
-        checkbox.style.backgroundColor = 'transparent';
-        checkbox.innerHTML = '';
+  try {
+    window.turnstile.render(cfContainer, {
+      sitekey: cfContainer.getAttribute('data-sitekey'),
+
+      callback: function (token) {
+        currentTurnstileToken = token;
+      },
+
+      'expired-callback': function () {
         currentTurnstileToken = '';
-        if (textContainer) {
-          textContainer.innerHTML = 
-            isBangla
-            ? '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> নিশ্চিত করুন যে আপনি রোবট নন।'
-            : '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
-        }
-      } else {
-        checkbox.style.display = 'none';
-        if (spinner) spinner.style.display = 'block';
-        if (textContainer) {
-          textContainer.innerHTML = 
-            isBangla
-            ? '<i class="fa-solid fa-spinner fa-spin" style="color: #3b82f6;"></i> যাচাই করা হচ্ছে...'
-            : '<i class="fa-solid fa-spinner fa-spin" style="color: #3b82f6;"></i> Verifying security credentials...';
-        }
-        
-        setTimeout(() => {
-          if (spinner) spinner.style.display = 'none';
-          checkbox.style.display = 'flex';
-          checkbox.classList.add('checked');
-          checkbox.style.backgroundColor = '#10b981';
-          checkbox.innerHTML = '<i class="fa-solid fa-check text-white" style="display: block !important;"></i>';
-          if (!currentTurnstileToken) {
-            // Generate standard client token
-            currentTurnstileToken = 'cf_verified_' + Math.random().toString(36).substring(2, 12);
-          }
-          if (textContainer) {
-            textContainer.innerHTML = 
-              isBangla
-              ? '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ক্লাউডফ্লেয়ার টার্নস্টাইল দ্বারা যাচাইকৃত' 
-              : '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> Securely verified by Cloudflare Turnstile';
-          }
-        }, 600);
+      },
+
+      'error-callback': function () {
+        currentTurnstileToken = '';
       }
     });
+
+    cfContainer.dataset.rendered = 'true';
+
+  } catch (e) {
+    console.warn('Turnstile render error:', e);
   }
 }
-
 
 // 5. Professional Inquiry Form Submit & Google Sheets notification integration
 function initFormSubmission() {
