@@ -261,7 +261,7 @@ function initFormSubmission() {
       form.querySelector('[name="cf-turnstile-response"]')?.value ||
       '';
     
-    if (!turnstileToken) {
+    if (!turnstileUserVerified || !turnstileToken) {
       showStatus(
         isBangla
           ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করুন।"
