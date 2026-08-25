@@ -161,10 +161,21 @@ function initTurnstileVerification() {
       callback: function (token) {
         currentTurnstileToken = token;
       
+        const spinner = document.querySelector('.turnstile-spinner');
+        const checkbox = document.querySelector('.turnstile-checkbox');
+      
+        // Stop verification animation
+        if (spinner) {
+          spinner.style.display = 'none';
+        }
+      
+        // Show checkbox again
+        if (checkbox) {
+          checkbox.style.display = 'flex';
+        }
+      
         // Only count this as verification after the user has clicked
         if (turnstileUserVerified) {
-          const checkbox = document.querySelector('.turnstile-checkbox');
-      
           if (checkbox) {
             checkbox.classList.remove('unchecked');
             checkbox.classList.add('checked');
@@ -189,18 +200,32 @@ function initTurnstileVerification() {
   }
 
   if (checkbox) {
-  checkbox.addEventListener('click', () => {
-    turnstileUserVerified = true;
-
-    // If Turnstile already generated a token,
-    // the callback may already have fired, so update UI now.
-    if (currentTurnstileToken) {
-      checkbox.classList.remove('unchecked');
-      checkbox.classList.add('checked');
-      checkbox.style.backgroundColor = '#10b981';
-    }
-  });
-}
+    checkbox.addEventListener('click', () => {
+      turnstileUserVerified = true;
+      const spinner = document.querySelector('.turnstile-spinner');
+  
+      if (checkbox) {
+        checkbox.style.display = 'none';
+      }
+      
+      if (spinner) {
+        spinner.style.display = 'block';
+      }
+  
+      // If Turnstile already generated a token,
+      // the callback may already have fired, so update UI now.
+      if (currentTurnstileToken) {
+        if (spinner) {
+          spinner.style.display = 'none';
+        }
+      
+        checkbox.style.display = 'flex';
+        checkbox.classList.remove('unchecked');
+        checkbox.classList.add('checked');
+        checkbox.style.backgroundColor = '#10b981';
+      }
+    });
+  }
 }
 
 // 5. Professional Inquiry Form Submit & Google Sheets notification integration
