@@ -405,8 +405,24 @@ function initFormSubmission() {
         console.error("Submission error:", err);
       
         submitBtn.disabled = false;
-        submitBtn.innerHTML = isBangla ? "অনুসন্ধান সাবমিট করুন" : "Submit Inquiry";
+        submitBtn.innerHTML = isBangla ? '<i class="fa-solid fa-paper-plane"></i> অনুসন্ধান সাবমিট করুন' : '<i class="fa-solid fa-paper-plane"></i> Submit Hajj Inquiry';
       
+        // Reset turnstile token and UI on submission error so user can re-verify
+        currentTurnstileToken = '';
+        const turnstileCheckbox = document.querySelector(".turnstile-checkbox");
+        if (turnstileCheckbox) {
+          turnstileCheckbox.classList.remove('checked');
+          turnstileCheckbox.style.backgroundColor = 'transparent';
+          turnstileCheckbox.innerHTML = '';
+          const textContainer = document.querySelector('.turnstile-text');
+          if (textContainer) {
+            textContainer.innerHTML = 
+              isBangla
+              ? '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> নিশ্চিত করুন যে আপনি রোবট নন।'
+              : '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
+          }
+        }
+
         showStatus(
           err.message || (isBangla
             ? "সাবমিট করার সময় একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
