@@ -536,18 +536,19 @@
             </div>
 
 
-            <!-- Cloudflare Turnstile CAPTCHA Placeholder -->
-            <div class="turnstile-container">
-              <div class="turnstile-mock">
-                <div class="turnstile-spinner"></div>
-                <div class="turnstile-text">
-                  <i class="fa-solid fa-shield-halved text-green"></i> ক্লাউডফ্লেয়ার টার্নস্টাইল দ্বারা সুরক্ষিতভাবে যাচাইকৃত
-                </div>
-                <div class="turnstile-checkbox unchecked"></div>
-              </div>
-              <p class="turnstile-sub">স্বয়ংক্রিয় স্প্যাম প্রতিরোধে সুরক্ষিত</p>
-            </div>
-
+			<!-- Cloudflare Turnstile -->
+			<div class="turnstile-container">
+			  <div
+			    id="cf-turnstile"
+			    class="cf-turnstile"
+			    data-sitekey="0x4AAAAAAEcFpTmhQGZs8_GI"
+			    data-theme="light">
+			  </div>
+			
+			  <p class="turnstile-sub">
+			    Protects against automated form submissions.
+			  </p>
+			</div>
 
             <button type="submit" class="btn btn-contactSubmit btn-block" id="form-submit-btn">
               <i class="fa-solid fa-paper-plane"></i> অনুসন্ধান সাবমিট করুন
