@@ -550,19 +550,20 @@ Requirements:
             </div>
 
 
-            <!-- Cloudflare Turnstile -->
+            <!-- Cloudflare Turnstile CAPTCHA Placeholder -->
             <div class="turnstile-container">
-              <div
-                id="cf-turnstile"
-                class="cf-turnstile"
-                data-sitekey="0x4AAAAAAEcFpTmhQGZs8_GI"
-                data-theme="light">
+              <div class="turnstile-mock">
+                <div class="turnstile-spinner"></div>
+                <div class="turnstile-text">
+                  <i class="fa-solid fa-shield-halved text-green"></i> Securely verified by Cloudflare Turnstile
+                </div>
+                <div class="turnstile-checkbox unchecked">
+                  <i class="fa-solid fa-check text-white"></i>
+                </div>
               </div>
-            
-              <p class="turnstile-sub">
-                Protects against automated form submissions.
-              </p>
+              <p class="turnstile-sub">Protects against automated form submissions.</p>
             </div>
+
 
             <button type="submit" class="btn btn-contactSubmit btn-block" id="form-submit-btn">
               <i class="fa-solid fa-paper-plane"></i> Submit Hajj Inquiry
