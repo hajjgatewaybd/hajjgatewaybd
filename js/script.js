@@ -337,11 +337,13 @@ function initFormSubmission() {
         );      
         form.reset();
         currentTurnstileToken = '';
-              
-        if (typeof window.turnstile !== 'undefined') {
-          window.turnstile.reset();
-        }
-      
+        
+        if (
+          typeof window.turnstile !== 'undefined' &&
+          turnstileWidgetId !== null
+        ) {
+          window.turnstile.reset(turnstileWidgetId);
+        }      
       })
       .catch((err) => {
         console.error("Submission error:", err);
