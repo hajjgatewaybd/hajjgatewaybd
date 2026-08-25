@@ -227,19 +227,22 @@ function initFormSubmission() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      // Check Turnstile verification
-      const turnstileCheckbox = document.querySelector('.turnstile-checkbox');
-      const turnstileChecked = (turnstileCheckbox && turnstileCheckbox.classList.contains('checked')) || currentTurnstileToken;
-      if (!turnstileChecked) {
-        showStatus(
-          isBangla
-            ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করে নিশ্চিত করুন যে আপনি রোবট নন।"
-            : "Please confirm you are human using the Cloudflare Turnstile verification check.",
-          "error"
-        );
-        return;
-      }
-      
+    // Check Cloudflare Turnstile verification
+    const turnstileToken =
+      currentTurnstileToken ||
+      form.querySelector('[name="cf-turnstile-response"]')?.value ||
+      '';
+    
+    if (!turnstileToken) {
+      showStatus(
+        isBangla
+          ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করুন।"
+          : "Please complete the Cloudflare Turnstile verification.",
+        "error"
+      );
+      return;
+    }      
+     
       // Capture Form Data
       const formData = new FormData(form);
       const name = (formData.get('name') || '').trim();
@@ -297,7 +300,7 @@ function initFormSubmission() {
         heardAbout,
         referrerName,
         numPilgrims,
-        turnstileToken: currentTurnstileToken || formData.get('cf-turnstile-response') || ''
+        turnstileToken
       };
       
       fetch(workerUrl, {
@@ -333,19 +336,9 @@ function initFormSubmission() {
         );      
         form.reset();
         currentTurnstileToken = '';
-      
-        const turnstileCheckbox = document.querySelector(".turnstile-checkbox");
-        if (turnstileCheckbox) {
-          turnstileCheckbox.classList.remove('checked');
-          turnstileCheckbox.style.backgroundColor = 'transparent';
-          turnstileCheckbox.innerHTML = '';
-          const textContainer = document.querySelector('.turnstile-text');
-          if (textContainer) {
-            textContainer.innerHTML = 
-              isBangla
-              ? '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> নিশ্চিত করুন যে আপনি রোবট নন।'
-              : '<i class="fa-solid fa-shield-halved animate-pulse" style="color: #f59e0b;"></i> Verify you are human with Cloudflare Turnstile';
-          }
+              
+        if (typeof window.turnstile !== 'undefined') {
+          window.turnstile.reset();
         }
       
       })
