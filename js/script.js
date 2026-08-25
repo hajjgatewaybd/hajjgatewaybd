@@ -136,8 +136,9 @@ function initInteractiveTooltips() {
 }
 
 
-// Global Turnstile token storage
+// Global Turnstile state
 let currentTurnstileToken = '';
+let turnstileWidgetId = null;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
@@ -152,7 +153,7 @@ function initTurnstileVerification() {
   }
 
   try {
-    window.turnstile.render(cfContainer, {
+    turnstileWidgetId = window.turnstile.render(cfContainer, {
       sitekey: cfContainer.getAttribute('data-sitekey'),
 
       callback: function (token) {
