@@ -136,13 +136,15 @@ function initInteractiveTooltips() {
 }
 
 
-// Global Turnstile state
+// Global Turnstile verification state
 let currentTurnstileToken = '';
+let turnstileUserVerified = false;
 let turnstileWidgetId = null;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
   const cfContainer = document.querySelector('.cf-turnstile');
+  const checkbox = document.querySelector('.turnstile-checkbox');
 
   if (
     typeof window.turnstile === 'undefined' ||
@@ -158,8 +160,19 @@ function initTurnstileVerification() {
 
       callback: function (token) {
         currentTurnstileToken = token;
+      
+        // Only count this as verification after the user has clicked
+        if (turnstileUserVerified) {
+          const checkbox = document.querySelector('.turnstile-checkbox');
+      
+          if (checkbox) {
+            checkbox.classList.remove('unchecked');
+            checkbox.classList.add('checked');
+            checkbox.style.backgroundColor = '#10b981';
+          }
+        }
       },
-
+      
       'expired-callback': function () {
         currentTurnstileToken = '';
       },
@@ -174,6 +187,20 @@ function initTurnstileVerification() {
   } catch (e) {
     console.warn('Turnstile render error:', e);
   }
+
+  if (checkbox) {
+  checkbox.addEventListener('click', () => {
+    turnstileUserVerified = true;
+
+    // If Turnstile already generated a token,
+    // the callback may already have fired, so update UI now.
+    if (currentTurnstileToken) {
+      checkbox.classList.remove('unchecked');
+      checkbox.classList.add('checked');
+      checkbox.style.backgroundColor = '#10b981';
+    }
+  });
+}
 }
 
 // 5. Professional Inquiry Form Submit & Google Sheets notification integration
