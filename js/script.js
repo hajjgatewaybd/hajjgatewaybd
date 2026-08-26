@@ -141,7 +141,7 @@ let currentTurnstileToken = '';
 let turnstileWidgetId = null;
 let turnstileUserVerified = false;
 let turnstileVerificationStartedAt = 0;
-const MIN_VERIFICATION_ANIMATION = 600;
+const MIN_VERIFICATION_ANIMATION = 400;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
