@@ -138,21 +138,27 @@ function initInteractiveTooltips() {
 
 // Global Turnstile verification state
 let currentTurnstileToken = '';
-let turnstileUserVerified = false;
 let turnstileWidgetId = null;
+let turnstileUserVerified = false;
+let turnstileVerificationStartedAt = 0;
+const MIN_VERIFICATION_ANIMATION = 600;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
   const cfContainer = document.querySelector('.cf-turnstile');
   const checkbox = document.querySelector('.turnstile-checkbox');
+  const spinner = document.querySelector('.turnstile-spinner');
 
   if (
     typeof window.turnstile === 'undefined' ||
     !cfContainer ||
+    !checkbox ||
     cfContainer.dataset.rendered
   ) {
     return;
   }
+
+  let isVerifying = false;
 
   try {
     turnstileWidgetId = window.turnstile.render(cfContainer, {
@@ -161,35 +167,60 @@ function initTurnstileVerification() {
       callback: function (token) {
         currentTurnstileToken = token;
       
-        const spinner = document.querySelector('.turnstile-spinner');
-        const checkbox = document.querySelector('.turnstile-checkbox');
+        const elapsed = Date.now() - turnstileVerificationStartedAt;
+        const remainingDelay = Math.max(
+          0,
+          MIN_VERIFICATION_ANIMATION - elapsed
+        );
       
-        // Stop verification animation
-        if (spinner) {
-          spinner.style.display = 'none';
-        }
+        setTimeout(() => {
+          isVerifying = false;
       
-        // Show checkbox again
-        if (checkbox) {
+          // Hide spinner
+          if (spinner) {
+            spinner.style.display = 'none';
+          }
+      
+          // Show checkbox
           checkbox.style.display = 'flex';
-        }
       
-        // Only count this as verification after the user has clicked
-        if (turnstileUserVerified) {
-          if (checkbox) {
+          // Only visually verify after user interaction
+          if (turnstileUserVerified) {
             checkbox.classList.remove('unchecked');
             checkbox.classList.add('checked');
             checkbox.style.backgroundColor = '#10b981';
           }
-        }
+        }, remainingDelay);
       },
       
       'expired-callback': function () {
         currentTurnstileToken = '';
+        turnstileUserVerified = false;
+        isVerifying = false;
+
+        if (spinner) {
+          spinner.style.display = 'none';
+        }
+
+        checkbox.style.display = 'flex';
+        checkbox.classList.remove('checked');
+        checkbox.classList.add('unchecked');
+        checkbox.style.backgroundColor = 'transparent';
       },
 
       'error-callback': function () {
         currentTurnstileToken = '';
+        turnstileUserVerified = false;
+        isVerifying = false;
+
+        if (spinner) {
+          spinner.style.display = 'none';
+        }
+
+        checkbox.style.display = 'flex';
+        checkbox.classList.remove('checked');
+        checkbox.classList.add('unchecked');
+        checkbox.style.backgroundColor = 'transparent';
       }
     });
 
@@ -197,35 +228,51 @@ function initTurnstileVerification() {
 
   } catch (e) {
     console.warn('Turnstile render error:', e);
+    return;
   }
 
-  if (checkbox) {
-    checkbox.addEventListener('click', () => {
-      turnstileUserVerified = true;
-      const spinner = document.querySelector('.turnstile-spinner');
-  
-      if (checkbox) {
-        checkbox.style.display = 'none';
+  checkbox.addEventListener('click', () => {
+
+    // Prevent repeated clicks while verification is running
+    if (isVerifying) {
+      return;
+    }
+
+    // If already verified, clicking again resets Turnstile
+    if (turnstileUserVerified && currentTurnstileToken) {
+
+      turnstileUserVerified = false;
+      currentTurnstileToken = '';
+
+      // Reset real Cloudflare Turnstile widget
+      if (typeof turnstileWidgetId !== 'undefined') {
+        window.turnstile.reset(turnstileWidgetId);
       }
-      
-      if (spinner) {
-        spinner.style.display = 'block';
-      }
-  
-      // If Turnstile already generated a token,
-      // the callback may already have fired, so update UI now.
-      if (currentTurnstileToken) {
-        if (spinner) {
-          spinner.style.display = 'none';
-        }
-      
-        checkbox.style.display = 'flex';
-        checkbox.classList.remove('unchecked');
-        checkbox.classList.add('checked');
-        checkbox.style.backgroundColor = '#10b981';
-      }
-    });
-  }
+
+      checkbox.classList.remove('checked');
+      checkbox.classList.add('unchecked');
+      checkbox.style.backgroundColor = 'transparent';
+
+      return;
+    }
+
+    // Start verification
+    turnstileUserVerified = true;
+    isVerifying = true;
+    turnstileVerificationStartedAt = Date.now();
+
+    // Show spinner
+    checkbox.style.display = 'none';
+
+    if (spinner) {
+      spinner.style.display = 'block';
+    }
+
+    // Reset Turnstile to trigger a fresh verification
+    if (typeof turnstileWidgetId !== 'undefined') {
+      window.turnstile.reset(turnstileWidgetId);
+    }
+  });
 }
 
 // 5. Professional Inquiry Form Submit & Google Sheets notification integration
