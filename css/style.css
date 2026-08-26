@@ -128,6 +128,7 @@ html {
   color: var(--color-text-dark);
   font-family: var(--font-sans);
   width: 100%;
+  overflow-x: hidden;
 }
 
 
@@ -135,6 +136,7 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   width: 100%;
+  max-width: 100vw;
   position: relative;
   -webkit-font-smoothing: antialiased;
 }
@@ -1566,6 +1568,9 @@ html[lang="bn"] .hero-tagline {
   flex-direction: column;
   align-items: flex-start;
   min-height: 95px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .cf-turnstile-wrapper {
@@ -1573,11 +1578,18 @@ html[lang="bn"] .hero-tagline {
   display: flex;
   align-items: center;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .cf-turnstile {
   display: block;
   min-height: 65px;
+  max-width: 100%;
+}
+
+.cf-turnstile iframe {
+  max-width: 100% !important;
 }
 
 .turnstile-sub {
@@ -1585,6 +1597,7 @@ html[lang="bn"] .hero-tagline {
   color: var(--color-text-light);
   margin-top: 0.4rem;
   line-height: 1.4;
+  word-break: break-word;
 }
 
 
@@ -2000,6 +2013,7 @@ html[lang="bn"] .hero-tagline {
   
   .contact-form-block {
     padding: 2rem 1.5rem;
+    overflow: hidden;
   }
   
   .form-grid {
@@ -2019,6 +2033,12 @@ html[lang="bn"] .hero-tagline {
 
 
 @media (max-width: 480px) {
+  .contact-form-block {
+    padding: 1.5rem 1rem;
+  }
+  .turnstile-container {
+    padding: 0.75rem 0.5rem;
+  }
   .brand-name {
     font-size: 1.15rem;
   }
@@ -2066,6 +2086,26 @@ html[lang="bn"] .hero-tagline {
     padding: 0.5rem 0.8rem;
     left: 8px;
     bottom: -8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .contact-form-block {
+    padding: 1.25rem 0.75rem;
+  }
+  .turnstile-container {
+    padding: 0.5rem 0.25rem;
+  }
+  .cf-turnstile-wrapper {
+    transform: scale(0.9);
+    transform-origin: left center;
+  }
+}
+
+@media (max-width: 330px) {
+  .cf-turnstile-wrapper {
+    transform: scale(0.8);
+    transform-origin: left center;
   }
 }
 
