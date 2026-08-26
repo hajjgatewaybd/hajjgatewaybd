@@ -139,110 +139,107 @@ function initInteractiveTooltips() {
 // Global Turnstile verification state
 let currentTurnstileToken = '';
 let turnstileWidgetId = null;
-let turnstileUserVerified = false;
-let turnstileVerificationStartedAt = 0;
-let turnstileTimeoutId = null;
-
-const MIN_VERIFICATION_ANIMATION = 400;
-const TURNSTILE_TIMEOUT = 10000;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
   const cfContainer = document.querySelector('.cf-turnstile');
   const checkbox = document.querySelector('.turnstile-checkbox');
   const spinner = document.querySelector('.turnstile-spinner');
+  const textContainer = document.querySelector('.turnstile-text');
 
-  if (!cfContainer || !checkbox || cfContainer.dataset.rendered) {
+  if (
+    typeof window.turnstile === 'undefined' ||
+    !cfContainer ||
+    !checkbox ||
+    !spinner
+  ) {
     return;
   }
-  
-  // Wait for the Cloudflare Turnstile API if it has not loaded yet
-  if (typeof window.turnstile === 'undefined') {
-    setTimeout(initTurnstileVerification, 100);
-    return;
-  }
 
+  // State
   let isVerifying = false;
+  let verificationStartedAt = 0;
+  const MIN_VERIFICATION_ANIMATION = 500; // milliseconds
 
+  // Reset UI to unchecked state
+  function setUnchecked() {
+    checkbox.classList.remove('checked');
+    checkbox.classList.add('unchecked');
+    checkbox.style.backgroundColor = 'transparent';
+    checkbox.style.display = 'flex';
+
+    spinner.style.display = 'none';
+
+    if (textContainer) {
+      textContainer.innerHTML =
+        '<i class="fa-solid fa-shield-halved text-green"></i> ' +
+        'Securely verified by Cloudflare Turnstile';
+    }
+  }
+
+  // Show verification animation
+  function setVerifying() {
+    checkbox.style.display = 'none';
+    spinner.style.display = 'block';
+
+    if (textContainer) {
+      textContainer.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin" style="color: #3b82f6;"></i> ' +
+        'Verifying...';
+    }
+  }
+
+  // Show successful verification
+  function setChecked() {
+    checkbox.classList.remove('unchecked');
+    checkbox.classList.add('checked');
+    checkbox.style.backgroundColor = '#10b981';
+    checkbox.style.display = 'flex';
+
+    spinner.style.display = 'none';
+
+    if (textContainer) {
+      textContainer.innerHTML =
+        '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ' +
+        'Securely verified by Cloudflare Turnstile';
+    }
+  }
+
+  // Complete verification while ensuring animation is visible
+  function completeVerification(token) {
+    currentTurnstileToken = token;
+
+    const elapsed = Date.now() - verificationStartedAt;
+    const remaining = Math.max(
+      0,
+      MIN_VERIFICATION_ANIMATION - elapsed
+    );
+
+    setTimeout(() => {
+      isVerifying = false;
+      setChecked();
+    }, remaining);
+  }
+
+  // Render Turnstile
   try {
     turnstileWidgetId = window.turnstile.render(cfContainer, {
       sitekey: cfContainer.getAttribute('data-sitekey'),
 
       callback: function (token) {
-        // Clear stuck-verification timeout
-        if (turnstileTimeoutId) {
-          clearTimeout(turnstileTimeoutId);
-          turnstileTimeoutId = null;
-        }
-
-        currentTurnstileToken = token;
-        isVerifying = false;
-
-        // Keep your existing animation delay logic here
-        const elapsed = Date.now() - turnstileVerificationStartedAt;
-        const remainingDelay = Math.max(
-          0,
-          MIN_VERIFICATION_ANIMATION - elapsed
-        );
-
-        setTimeout(() => {
-          // Hide spinner
-          if (spinner) {
-            spinner.style.display = 'none';
-          }
-
-          // Show checkbox
-          checkbox.style.display = 'flex';
-
-          // Only visually verify after user interaction
-          if (turnstileUserVerified) {
-            checkbox.classList.remove('unchecked');
-            checkbox.classList.add('checked');
-            checkbox.style.backgroundColor = '#10b981';
-          }
-        }, remainingDelay);
+        completeVerification(token);
       },
 
       'expired-callback': function () {
-        // Clear timeout
-        if (turnstileTimeoutId) {
-          clearTimeout(turnstileTimeoutId);
-          turnstileTimeoutId = null;
-        }
-
         currentTurnstileToken = '';
-        turnstileUserVerified = false;
         isVerifying = false;
-
-        if (spinner) {
-          spinner.style.display = 'none';
-        }
-
-        checkbox.style.display = 'flex';
-        checkbox.classList.remove('checked');
-        checkbox.classList.add('unchecked');
-        checkbox.style.backgroundColor = 'transparent';
+        setUnchecked();
       },
 
       'error-callback': function () {
-        // Clear timeout
-        if (turnstileTimeoutId) {
-          clearTimeout(turnstileTimeoutId);
-          turnstileTimeoutId = null;
-        }
-
         currentTurnstileToken = '';
-        turnstileUserVerified = false;
         isVerifying = false;
-
-        if (spinner) {
-          spinner.style.display = 'none';
-        }
-
-        checkbox.style.display = 'flex';
-        checkbox.classList.remove('checked');
-        checkbox.classList.add('unchecked');
-        checkbox.style.backgroundColor = 'transparent';
+        setUnchecked();
       }
     });
 
@@ -253,72 +250,52 @@ function initTurnstileVerification() {
     return;
   }
 
+  // Initial UI state
+  setUnchecked();
+
+  // Handle custom checkbox interaction
   checkbox.addEventListener('click', () => {
 
-    // Ignore clicks while verification is running
+    // Prevent multiple simultaneous verification attempts
     if (isVerifying) {
       return;
     }
 
     // If already verified, reset Turnstile
-    if (turnstileUserVerified && currentTurnstileToken) {
+    if (currentTurnstileToken) {
 
-      turnstileUserVerified = false;
       currentTurnstileToken = '';
 
-      if (turnstileWidgetId !== null) {
+      if (
+        turnstileWidgetId !== null &&
+        typeof window.turnstile.reset === 'function'
+      ) {
         window.turnstile.reset(turnstileWidgetId);
       }
 
-      checkbox.classList.remove('checked');
-      checkbox.classList.add('unchecked');
-      checkbox.style.backgroundColor = 'transparent';
-
+      setUnchecked();
       return;
     }
 
     // Start verification
-    turnstileUserVerified = true;
     isVerifying = true;
+    verificationStartedAt = Date.now();
 
-    // Record start time for your animation delay
-    turnstileVerificationStartedAt = Date.now();
+    setVerifying();
 
-    // Hide checkbox and show spinner
-    checkbox.style.display = 'none';
+    // Execute Turnstile explicitly
+    if (
+      turnstileWidgetId !== null &&
+      typeof window.turnstile.execute === 'function'
+    ) {
+      try {
+        window.turnstile.execute(turnstileWidgetId);
+      } catch (e) {
+        console.warn('Turnstile execute error:', e);
 
-    if (spinner) {
-      spinner.style.display = 'block';
-    }
-
-    // Clear any previous timeout
-    if (turnstileTimeoutId) {
-      clearTimeout(turnstileTimeoutId);
-    }
-
-    // Recovery if Turnstile gets stuck and never responds
-    turnstileTimeoutId = setTimeout(() => {
-      console.warn('Turnstile verification timed out');
-
-      isVerifying = false;
-      currentTurnstileToken = '';
-      turnstileUserVerified = false;
-
-      if (spinner) {
-        spinner.style.display = 'none';
+        isVerifying = false;
+        setUnchecked();
       }
-
-      checkbox.style.display = 'flex';
-      checkbox.classList.remove('checked');
-      checkbox.classList.add('unchecked');
-      checkbox.style.backgroundColor = 'transparent';
-
-      turnstileTimeoutId = null;
-    }, TURNSTILE_TIMEOUT);
-
-    // Reset Turnstile to start a fresh verification
-    if (turnstileWidgetId !== null) {
-      window.turnstile.reset(turnstileWidgetId);
     }
   });
 }
@@ -381,7 +358,7 @@ function initFormSubmission() {
       form.querySelector('[name="cf-turnstile-response"]')?.value ||
       '';
     
-    if (!turnstileUserVerified || !turnstileToken) {
+    if (!turnstileToken) {
       showStatus(
         isBangla
           ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করুন।"
