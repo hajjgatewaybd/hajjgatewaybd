@@ -128,16 +128,16 @@ html {
   color: var(--color-text-dark);
   font-family: var(--font-sans);
   width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 
 body {
   line-height: 1.6;
-  overflow-x: clip;
   width: 100%;
   position: relative;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
 }
 
 
@@ -636,9 +636,7 @@ section {
   background-color: var(--color-cream);
   color: var(--color-charcoal);
   padding: 9rem 0 7rem;
-  overflow: hidden !important;
-  overflow-y: hidden !important;
-  overflow-x: hidden !important;
+  overflow: clip;
 }
 
 
