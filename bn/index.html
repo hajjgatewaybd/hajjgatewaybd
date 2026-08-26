@@ -61,7 +61,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=2.2.0">
 
   <style>
     /* Integrate Noto Sans Bengali cleanly into the typography */
@@ -495,14 +495,14 @@
 
             <div class="form-group">
               <label for="form-pilgrims">হজ্জযাত্রীর সংখ্যা <span class="req">*</span></label>
-              <div class="input-wrapper input-wrapper-stepper">
+              <div class="input-wrapper input-wrapper-stepper" style="position: relative; width: 100%;">
                 <i class="fa-solid fa-users input-icon"></i>
-                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="যেমন: ২" min="1" step="1" inputmode="numeric" required="">
-                <div class="stepper-controls">
-                  <button type="button" class="stepper-btn stepper-inc" id="pilgrim-inc" title="হজ্জযাত্রী সংখ্যা বাড়ান" aria-label="হজ্জযাত্রী সংখ্যা বাড়ান">
+                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="যেমন: ২" min="1" step="1" inputmode="numeric" required="" style="padding-right: 3rem;">
+                <div class="stepper-controls" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 10;">
+                  <button type="button" class="stepper-btn stepper-inc" id="pilgrim-inc" title="হজ্জযাত্রী সংখ্যা বাড়ান" aria-label="হজ্জযাত্রী সংখ্যা বাড়ান" style="width: 24px; height: 18px; display: flex; align-items: center; justify-content: center; background: rgba(12, 16, 51, 0.06); border: 1px solid rgba(12, 16, 51, 0.15); border-radius: 3px; color: #0C1033; font-size: 10px; cursor: pointer; padding: 0; line-height: 1;">
                     <i class="fa-solid fa-chevron-up"></i>
                   </button>
-                  <button type="button" class="stepper-btn stepper-dec" id="pilgrim-dec" title="হজ্জযাত্রী সংখ্যা কমান" aria-label="হজ্জযাত্রী সংখ্যা কমান">
+                  <button type="button" class="stepper-btn stepper-dec" id="pilgrim-dec" title="হজ্জযাত্রী সংখ্যা কমান" aria-label="হজ্জযাত্রী সংখ্যা কমান" style="width: 24px; height: 18px; display: flex; align-items: center; justify-content: center; background: rgba(12, 16, 51, 0.06); border: 1px solid rgba(12, 16, 51, 0.15); border-radius: 3px; color: #0C1033; font-size: 10px; cursor: pointer; padding: 0; line-height: 1;">
                     <i class="fa-solid fa-chevron-down"></i>
                   </button>
                 </div>
