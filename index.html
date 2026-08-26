@@ -90,7 +90,7 @@
   }
   </script>
   <!-- Cloudflare Turnstile API -->
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
 </head>
 <body>
 
@@ -550,35 +550,16 @@ Requirements:
             </div>
 
 
-            <!-- Cloudflare Turnstile CAPTCHA -->
+            <!-- Cloudflare Turnstile Verification -->
             <div class="turnstile-container">
-              <div class="turnstile-mock">
-                <div class="turnstile-spinner"></div>
-            
-                <div class="turnstile-text">
-                  <i class="fa-solid fa-shield-halved text-green"></i>
-                  Securely verified by Cloudflare Turnstile
-                </div>
-            
-                <div class="turnstile-checkbox unchecked">
-                  <i class="fa-solid fa-check text-white"></i>
+              <div class="cf-turnstile-wrapper">
+                <div
+                  id="turnstile-widget"
+                  class="cf-turnstile"
+                  data-sitekey="0x4AAAAAAEcFpTmhQGZs8_GI"
+                  data-theme="light">
                 </div>
               </div>
-            
-              <!-- Real Cloudflare Turnstile, visually hidden but still functional -->
-              <div
-                class="cf-turnstile"
-                data-sitekey="0x4AAAAAAEcFpTmhQGZs8_GI"
-                style="
-                  position: absolute;
-                  width: 1px;
-                  height: 1px;
-                  opacity: 0;
-                  pointer-events: none;
-                  overflow: hidden;
-                ">
-              </div>
-              
               <p class="turnstile-sub">
                 Protects against automated form submissions.
               </p>
