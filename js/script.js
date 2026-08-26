@@ -208,13 +208,18 @@ function initTurnstileVerification() {
   // Complete verification while ensuring animation is visible
   function completeVerification(token) {
     currentTurnstileToken = token;
-
+  
+    // Do not visually verify until the user has clicked
+    if (!isVerifying) {
+      return;
+    }
+  
     const elapsed = Date.now() - verificationStartedAt;
     const remaining = Math.max(
       0,
       MIN_VERIFICATION_ANIMATION - elapsed
     );
-
+  
     setTimeout(() => {
       isVerifying = false;
       setChecked();
@@ -280,22 +285,13 @@ function initTurnstileVerification() {
     // Start verification
     isVerifying = true;
     verificationStartedAt = Date.now();
-
+    
     setVerifying();
-
-    // Execute Turnstile explicitly
-    if (
-      turnstileWidgetId !== null &&
-      typeof window.turnstile.execute === 'function'
-    ) {
-      try {
-        window.turnstile.execute(turnstileWidgetId);
-      } catch (e) {
-        console.warn('Turnstile execute error:', e);
-
-        isVerifying = false;
-        setUnchecked();
-      }
+    
+    // If Turnstile has already generated a token,
+    // complete the custom verification immediately.
+    if (currentTurnstileToken) {
+      completeVerification(currentTurnstileToken);
     }
   });
 }
