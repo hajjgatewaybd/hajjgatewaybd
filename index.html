@@ -565,13 +565,20 @@ Requirements:
                 </div>
               </div>
             
-              <!-- Real Cloudflare Turnstile, hidden from layout -->
+              <!-- Real Cloudflare Turnstile, visually hidden but still functional -->
               <div
                 class="cf-turnstile"
                 data-sitekey="0x4AAAAAAEcFpTmhQGZs8_GI"
-                style="display: none;">
+                style="
+                  position: absolute;
+                  width: 1px;
+                  height: 1px;
+                  opacity: 0;
+                  pointer-events: none;
+                  overflow: hidden;
+                ">
               </div>
-            
+              
               <p class="turnstile-sub">
                 Protects against automated form submissions.
               </p>
