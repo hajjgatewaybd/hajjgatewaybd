@@ -128,13 +128,13 @@ html {
   color: var(--color-text-dark);
   font-family: var(--font-sans);
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 
 body {
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   position: relative;
   -webkit-font-smoothing: antialiased;
@@ -1555,6 +1555,68 @@ html[lang="bn"] .hero-tagline {
   outline: none;
   border-color: var(--color-gold-bright);
   box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.15);
+}
+
+
+/* Stepper Component for Pilgrims Number Field */
+.input-wrapper-stepper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrapper-stepper input[type="number"] {
+  padding-right: 3rem;
+  -moz-appearance: textfield;
+}
+
+.input-wrapper-stepper input[type="number"]::-webkit-inner-spin-button,
+.input-wrapper-stepper input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+  display: none;
+}
+
+.stepper-controls {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  z-index: 5;
+  height: calc(100% - 10px);
+}
+
+.stepper-btn {
+  width: 24px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(12, 16, 51, 0.05);
+  border: 1px solid rgba(12, 16, 51, 0.12);
+  border-radius: 3px;
+  color: var(--color-navy-dark);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  padding: 0;
+  user-select: none;
+  line-height: 1;
+}
+
+.stepper-btn:hover {
+  background-color: var(--color-gold-bright);
+  border-color: var(--color-gold-dark);
+  color: var(--color-navy-dark);
+}
+
+.stepper-btn:active {
+  background-color: var(--color-gold-dark);
 }
 
 
