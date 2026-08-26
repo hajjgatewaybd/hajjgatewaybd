@@ -139,161 +139,71 @@ function initInteractiveTooltips() {
 // Global Turnstile verification state
 let currentTurnstileToken = '';
 let turnstileWidgetId = null;
+let isTurnstileRendered = false;
 
-// Cloudflare Turnstile handler
-function initTurnstileVerification() {
-  const cfContainer = document.querySelector('.cf-turnstile');
-  const checkbox = document.querySelector('.turnstile-checkbox');
-  const spinner = document.querySelector('.turnstile-spinner');
-  const textContainer = document.querySelector('.turnstile-text');
+// Renders the Cloudflare Turnstile widget exactly once
+function renderTurnstileWidget() {
+  if (isTurnstileRendered) {
+    return;
+  }
+
+  const container = document.getElementById('turnstile-widget');
+  if (!container) {
+    return;
+  }
 
   if (
     typeof window.turnstile === 'undefined' ||
-    !cfContainer ||
-    !checkbox ||
-    !spinner
+    typeof window.turnstile.render !== 'function'
   ) {
     return;
   }
 
-  // State
-  let isVerifying = false;
-  let verificationStartedAt = 0;
-  const MIN_VERIFICATION_ANIMATION = 500; // milliseconds
+  const sitekey = container.getAttribute('data-sitekey') || '0x4AAAAAAEcFpTmhQGZs8_GI';
+  const theme = container.getAttribute('data-theme') || 'light';
 
-  // Reset UI to unchecked state
-  function setUnchecked() {
-    checkbox.classList.remove('checked');
-    checkbox.classList.add('unchecked');
-    checkbox.style.backgroundColor = 'transparent';
-    checkbox.style.display = 'flex';
-
-    spinner.style.display = 'none';
-
-    if (textContainer) {
-      textContainer.innerHTML =
-        '<i class="fa-solid fa-shield-halved text-green"></i> ' +
-        'Securely verified by Cloudflare Turnstile';
-    }
-  }
-
-  // Show verification animation
-  function setVerifying() {
-    checkbox.style.display = 'none';
-    spinner.style.display = 'block';
-
-    if (textContainer) {
-      textContainer.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin" style="color: #3b82f6;"></i> ' +
-        'Verifying...';
-    }
-  }
-
-  // Show successful verification
-  function setChecked() {
-    checkbox.classList.remove('unchecked');
-    checkbox.classList.add('checked');
-    checkbox.style.backgroundColor = '#10b981';
-    checkbox.style.display = 'flex';
-
-    spinner.style.display = 'none';
-
-    if (textContainer) {
-      textContainer.innerHTML =
-        '<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ' +
-        'Securely verified by Cloudflare Turnstile';
-    }
-  }
-
-  // Complete verification while ensuring animation is visible
-  function completeVerification(token) {
-    currentTurnstileToken = token;
-  
-    // Do not visually verify until the user has clicked
-    if (!isVerifying) {
-      return;
-    }
-  
-    const elapsed = Date.now() - verificationStartedAt;
-    const remaining = Math.max(
-      0,
-      MIN_VERIFICATION_ANIMATION - elapsed
-    );
-  
-    setTimeout(() => {
-      isVerifying = false;
-      setChecked();
-    }, remaining);
-  }
-
-  // Render Turnstile
   try {
-    turnstileWidgetId = window.turnstile.render(cfContainer, {
-      sitekey: cfContainer.getAttribute('data-sitekey'),
-
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: sitekey,
+      theme: theme,
       callback: function (token) {
-        completeVerification(token);
+        currentTurnstileToken = token;
+        const statusEl = document.getElementById('form-status-message');
+        if (statusEl && statusEl.classList.contains('error')) {
+          statusEl.classList.add('hidden');
+          statusEl.textContent = '';
+        }
       },
-
       'expired-callback': function () {
         currentTurnstileToken = '';
-        isVerifying = false;
-        setUnchecked();
       },
-
       'error-callback': function () {
         currentTurnstileToken = '';
-        isVerifying = false;
-        setUnchecked();
+        console.warn('Turnstile verification encountered an error.');
       }
     });
 
-    cfContainer.dataset.rendered = 'true';
-
-  } catch (e) {
-    console.warn('Turnstile render error:', e);
-    return;
+    isTurnstileRendered = true;
+  } catch (err) {
+    console.error('Turnstile render exception:', err);
   }
+}
 
-  // Initial UI state
-  setUnchecked();
+// Global hook for Cloudflare Turnstile API script onload parameter
+window.onloadTurnstileCallback = function () {
+  renderTurnstileWidget();
+};
 
-  // Handle custom checkbox interaction
-  checkbox.addEventListener('click', () => {
+// Cloudflare Turnstile handler
+function initTurnstileVerification() {
+  currentTurnstileToken = '';
+  isTurnstileRendered = false;
+  turnstileWidgetId = null;
 
-    // Prevent multiple simultaneous verification attempts
-    if (isVerifying) {
-      return;
-    }
-
-    // If already verified, reset Turnstile
-    if (currentTurnstileToken) {
-
-      currentTurnstileToken = '';
-
-      if (
-        turnstileWidgetId !== null &&
-        typeof window.turnstile.reset === 'function'
-      ) {
-        window.turnstile.reset(turnstileWidgetId);
-      }
-
-      setUnchecked();
-      return;
-    }
-
-    // Start verification
-    isVerifying = true;
-    verificationStartedAt = Date.now();
-    
-    setVerifying();
-    
-    // If Turnstile has already generated a token,
-    // complete the custom verification immediately.
-    if (currentTurnstileToken) {
-      completeVerification(currentTurnstileToken);
-    }
-  });
+  // If the Turnstile API script was already parsed and ready
+  if (typeof window.turnstile !== 'undefined') {
+    renderTurnstileWidget();
+  }
 }
 
 // 5. Professional Inquiry Form Submit & Google Sheets notification integration
@@ -333,7 +243,7 @@ function initFormSubmission() {
       });
     }
 
-    // Hide conditional fields when the form is reset
+    // Hide conditional fields and reset token when the form is reset
     form.addEventListener('reset', () => {
       if (referrerGroup) {
         referrerGroup.style.opacity = '0';
@@ -343,27 +253,38 @@ function initFormSubmission() {
         }, 300);
       }
       currentTurnstileToken = '';
+      if (
+        typeof window.turnstile !== 'undefined' &&
+        turnstileWidgetId !== null &&
+        typeof window.turnstile.reset === 'function'
+      ) {
+        try {
+          window.turnstile.reset(turnstileWidgetId);
+        } catch (e) {
+          console.warn('Turnstile reset error:', e);
+        }
+      }
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
-    // Check Cloudflare Turnstile verification
-    const turnstileToken =
-      currentTurnstileToken ||
-      form.querySelector('[name="cf-turnstile-response"]')?.value ||
-      '';
-    
-    if (!turnstileToken) {
-      showStatus(
-        isBangla
-          ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করুন।"
-          : "Please complete the Cloudflare Turnstile verification.",
-        "error"
-      );
-      return;
-    }      
-     
+      // Check Cloudflare Turnstile verification
+      const turnstileToken =
+        currentTurnstileToken ||
+        form.querySelector('[name="cf-turnstile-response"]')?.value ||
+        '';
+      
+      if (!turnstileToken) {
+        showStatus(
+          isBangla
+            ? "অনুগ্রহ করে ক্লাউডফ্লেয়ার টার্নস্টাইল যাচাইকরণ সম্পন্ন করুন।"
+            : "Please complete the Cloudflare Turnstile verification.",
+          "error"
+        );
+        return;
+      }      
+       
       // Capture Form Data
       const formData = new FormData(form);
       const name = (formData.get('name') || '').trim();
@@ -460,9 +381,14 @@ function initFormSubmission() {
         
         if (
           typeof window.turnstile !== 'undefined' &&
-          turnstileWidgetId !== null
+          turnstileWidgetId !== null &&
+          typeof window.turnstile.reset === 'function'
         ) {
-          window.turnstile.reset(turnstileWidgetId);
+          try {
+            window.turnstile.reset(turnstileWidgetId);
+          } catch (e) {
+            console.warn('Turnstile reset error:', e);
+          }
         }      
       })
       .catch((err) => {
