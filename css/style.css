@@ -1561,85 +1561,30 @@ html[lang="bn"] .hero-tagline {
   background-color: rgba(0, 0, 0, 0.02);
   border: 1px solid rgba(0, 0, 0, 0.05);
   border-radius: 4px;
-  padding: 1rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 95px;
 }
 
-
-.turnstile-mock {
-  background-color: var(--color-white);
-  border: 1px solid #d1d5db;
-  border-radius: 3px;
-  padding: 0.5rem 1rem;
+.cf-turnstile-wrapper {
+  min-height: 65px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 300px;
+  width: 100%;
 }
 
-
-.turnstile-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(229, 193, 88, 0.1);
-  border-top-color: var(--color-gold-bright);
-  border-radius: 50%;
-  animation: turnstileSpin 1s linear infinite;
-  display: none;
+.cf-turnstile {
+  display: block;
+  min-height: 65px;
 }
-
-
-.turnstile-mock:has(.checked) .turnstile-spinner {
-  display: none;
-}
-
-
-.turnstile-text {
-  font-size: 0.75rem;
-  color: #4b5563;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-
-.turnstile-checkbox {
-  width: 20px;
-  height: 20px;
-  border: 1px solid #9ca3af;
-  border-radius: 2px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-.turnstile-checkbox i {
-  display: none !important;
-}
-
-
-.turnstile-checkbox.checked {
-  background-color: #10b981;
-  border-color: #10b981;
-}
-
-
-.turnstile-checkbox.checked i {
-  display: block !important;
-}
-
-
-@keyframes turnstileSpin {
-  to { transform: rotate(360deg); }
-}
-
 
 .turnstile-sub {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--color-text-light);
   margin-top: 0.4rem;
+  line-height: 1.4;
 }
 
 
