@@ -152,12 +152,13 @@ function initTurnstileVerification() {
   const checkbox = document.querySelector('.turnstile-checkbox');
   const spinner = document.querySelector('.turnstile-spinner');
 
-  if (
-    typeof window.turnstile === 'undefined' ||
-    !cfContainer ||
-    !checkbox ||
-    cfContainer.dataset.rendered
-  ) {
+  if (!cfContainer || !checkbox || cfContainer.dataset.rendered) {
+    return;
+  }
+  
+  // Wait for the Cloudflare Turnstile API if it has not loaded yet
+  if (typeof window.turnstile === 'undefined') {
+    setTimeout(initTurnstileVerification, 100);
     return;
   }
 
