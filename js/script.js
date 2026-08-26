@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initInteractiveTooltips();
   initTurnstileVerification();
   initFormSubmission();
+  initPilgrimStepper();
   initJourneyNavigators();
   initVideoLectures();
 });
@@ -417,6 +418,67 @@ function initFormSubmission() {
       statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
+}
+
+// 5b. Pilgrim Count Stepper Buttons (Up / Down arrows & Keyboard support)
+function initPilgrimStepper() {
+  const inputs = document.querySelectorAll('input[name="numPilgrims"]');
+  inputs.forEach(input => {
+    const wrapper = input.closest('.input-wrapper');
+    if (!wrapper) return;
+
+    const decBtn = wrapper.querySelector('.stepper-dec') || wrapper.querySelector('#pilgrim-dec');
+    const incBtn = wrapper.querySelector('.stepper-inc') || wrapper.querySelector('#pilgrim-inc');
+
+    function decrement() {
+      let val = parseInt(input.value, 10);
+      if (isNaN(val) || val <= 1) {
+        input.value = 1;
+      } else {
+        input.value = val - 1;
+      }
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function increment() {
+      let val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 1) {
+        input.value = 1;
+      } else {
+        input.value = val + 1;
+      }
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (decBtn) {
+      decBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        decrement();
+      });
+    }
+
+    if (incBtn) {
+      incBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        increment();
+      });
+    }
+
+    // Keyboard ArrowUp and ArrowDown event support
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        increment();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        decrement();
+      }
+    });
+  });
 }
 
 // 6. Interactive Journey Navigator for Umrah & Hajj
