@@ -141,7 +141,10 @@ let currentTurnstileToken = '';
 let turnstileWidgetId = null;
 let turnstileUserVerified = false;
 let turnstileVerificationStartedAt = 0;
+let turnstileTimeoutId = null;
+
 const MIN_VERIFICATION_ANIMATION = 400;
+const TURNSTILE_TIMEOUT = 10000;
 
 // Cloudflare Turnstile handler
 function initTurnstileVerification() {
@@ -165,25 +168,31 @@ function initTurnstileVerification() {
       sitekey: cfContainer.getAttribute('data-sitekey'),
 
       callback: function (token) {
+        // Clear stuck-verification timeout
+        if (turnstileTimeoutId) {
+          clearTimeout(turnstileTimeoutId);
+          turnstileTimeoutId = null;
+        }
+
         currentTurnstileToken = token;
-      
+        isVerifying = false;
+
+        // Keep your existing animation delay logic here
         const elapsed = Date.now() - turnstileVerificationStartedAt;
         const remainingDelay = Math.max(
           0,
           MIN_VERIFICATION_ANIMATION - elapsed
         );
-      
+
         setTimeout(() => {
-          isVerifying = false;
-      
           // Hide spinner
           if (spinner) {
             spinner.style.display = 'none';
           }
-      
+
           // Show checkbox
           checkbox.style.display = 'flex';
-      
+
           // Only visually verify after user interaction
           if (turnstileUserVerified) {
             checkbox.classList.remove('unchecked');
@@ -192,8 +201,14 @@ function initTurnstileVerification() {
           }
         }, remainingDelay);
       },
-      
+
       'expired-callback': function () {
+        // Clear timeout
+        if (turnstileTimeoutId) {
+          clearTimeout(turnstileTimeoutId);
+          turnstileTimeoutId = null;
+        }
+
         currentTurnstileToken = '';
         turnstileUserVerified = false;
         isVerifying = false;
@@ -209,6 +224,12 @@ function initTurnstileVerification() {
       },
 
       'error-callback': function () {
+        // Clear timeout
+        if (turnstileTimeoutId) {
+          clearTimeout(turnstileTimeoutId);
+          turnstileTimeoutId = null;
+        }
+
         currentTurnstileToken = '';
         turnstileUserVerified = false;
         isVerifying = false;
@@ -233,19 +254,18 @@ function initTurnstileVerification() {
 
   checkbox.addEventListener('click', () => {
 
-    // Prevent repeated clicks while verification is running
+    // Ignore clicks while verification is running
     if (isVerifying) {
       return;
     }
 
-    // If already verified, clicking again resets Turnstile
+    // If already verified, reset Turnstile
     if (turnstileUserVerified && currentTurnstileToken) {
 
       turnstileUserVerified = false;
       currentTurnstileToken = '';
 
-      // Reset real Cloudflare Turnstile widget
-      if (typeof turnstileWidgetId !== 'undefined') {
+      if (turnstileWidgetId !== null) {
         window.turnstile.reset(turnstileWidgetId);
       }
 
@@ -259,17 +279,44 @@ function initTurnstileVerification() {
     // Start verification
     turnstileUserVerified = true;
     isVerifying = true;
+
+    // Record start time for your animation delay
     turnstileVerificationStartedAt = Date.now();
 
-    // Show spinner
+    // Hide checkbox and show spinner
     checkbox.style.display = 'none';
 
     if (spinner) {
       spinner.style.display = 'block';
     }
 
-    // Reset Turnstile to trigger a fresh verification
-    if (typeof turnstileWidgetId !== 'undefined') {
+    // Clear any previous timeout
+    if (turnstileTimeoutId) {
+      clearTimeout(turnstileTimeoutId);
+    }
+
+    // Recovery if Turnstile gets stuck and never responds
+    turnstileTimeoutId = setTimeout(() => {
+      console.warn('Turnstile verification timed out');
+
+      isVerifying = false;
+      currentTurnstileToken = '';
+      turnstileUserVerified = false;
+
+      if (spinner) {
+        spinner.style.display = 'none';
+      }
+
+      checkbox.style.display = 'flex';
+      checkbox.classList.remove('checked');
+      checkbox.classList.add('unchecked');
+      checkbox.style.backgroundColor = 'transparent';
+
+      turnstileTimeoutId = null;
+    }, TURNSTILE_TIMEOUT);
+
+    // Reset Turnstile to start a fresh verification
+    if (turnstileWidgetId !== null) {
       window.turnstile.reset(turnstileWidgetId);
     }
   });
