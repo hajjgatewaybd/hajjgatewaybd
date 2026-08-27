@@ -433,12 +433,12 @@
             <p class="">নিচে আপনার তথ্য প্রদান করুন। আমাদের টিম অল্প সময়ের মধ্যেই আপনার সঙ্গে যোগাযোগ করে পরবর্তী ধাপ সম্পর্কে আলোচনা করবে।</p>
           </div>
           
-          <form id="hajj-inquiry-form" class="hajj-form">
+          <form id="hajj-inquiry-form" class="hajj-form" autocomplete="on">
             <div class="form-group">
               <label for="form-name">হজ্জযাত্রীর পূর্ণ নাম (জাতীয় পরিচয়পত্র/পাসপোর্ট অনুযায়ী) <span class="req">*</span></label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-user input-icon"></i>
-                <input type="text" id="form-name" name="name" placeholder="যেমন: আব্দুল্লাহ" required="">
+                <input type="text" id="form-name" name="name" placeholder="যেমন: আব্দুল্লাহ" autocomplete="name" required="">
               </div>
             </div>
 
@@ -448,7 +448,7 @@
                 <label for="form-phone">সক্রিয় মোবাইল নম্বর <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-mobile-screen input-icon"></i>
-                  <input type="tel" id="form-phone" name="phone" placeholder="যেমন: ০১৭১০৪৭১৩৮৫" required="">
+                  <input type="tel" id="form-phone" name="phone" placeholder="যেমন: ০১৭১০৪৭১৩৮৫" autocomplete="tel" required="">
                 </div>
               </div>
 
@@ -457,7 +457,7 @@
                 <label for="form-email">ইমেইল ঠিকানা <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-envelope input-icon"></i>
-                  <input type="email" id="form-email" name="email" placeholder="যেমন: name@example.com" required="">
+                  <input type="email" id="form-email" name="email" placeholder="যেমন: name@example.com" autocomplete="email" required="">
                 </div>
               </div>
             </div>
@@ -468,7 +468,7 @@
                 <label for="form-year">কাঙ্ক্ষিত হজ্জের বছর <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-calendar-check input-icon"></i>
-                  <select id="form-year" name="hajjYear" required="">
+                  <select id="form-year" name="hajjYear" autocomplete="off" required="">
 		            <option value="" disabled="" selected="">নির্বাচন করুন</option>
                     <option value="2027">হজ্জ ২০২৭ (প্রাক-নিবন্ধন চলছে)</option>
                     <option value="2028">হজ্জ ২০২৮ (অগ্রিম বুকিং)</option>
@@ -482,7 +482,7 @@
                 <label for="form-package">পছন্দনীয় প্যাকেজ <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-layer-group input-icon"></i>
-                  <select id="form-package" name="packageInterest" required="">
+                  <select id="form-package" name="packageInterest" autocomplete="off" required="">
 		            <option value="" disabled="" selected="">নির্বাচন করুন</option>
                     <option value="none">এখনো সিদ্ধান্ত নিইনি / কাস্টমাইজড করতে চাই</option>
                     <option value="standard">স্ট্যান্ডার্ড প্যাকেজ</option>
@@ -497,7 +497,7 @@
               <label for="form-pilgrims">হজ্জযাত্রীর সংখ্যা <span class="req">*</span></label>
               <div class="input-wrapper input-wrapper-stepper" style="position: relative; width: 100%;">
                 <i class="fa-solid fa-users input-icon"></i>
-                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="যেমন: ২" min="1" step="1" inputmode="numeric" required="" style="padding-right: 3rem;">
+                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="যেমন: ২" min="1" step="1" inputmode="numeric" autocomplete="off" required="" style="padding-right: 3rem;">
                 <div class="stepper-controls" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 10;">
                   <button type="button" class="stepper-btn stepper-inc" id="pilgrim-inc" title="হজ্জযাত্রী সংখ্যা বাড়ান" aria-label="হজ্জযাত্রী সংখ্যা বাড়ান" style="width: 24px; height: 18px; display: flex; align-items: center; justify-content: center; background: rgba(12, 16, 51, 0.06); border: 1px solid rgba(12, 16, 51, 0.15); border-radius: 3px; color: #0C1033; font-size: 10px; cursor: pointer; padding: 0; line-height: 1;">
                     <i class="fa-solid fa-chevron-up"></i>
@@ -514,7 +514,7 @@
               <label for="form-heard">আপনি হজ্জ গেটওয়ে সম্পর্কে কীভাবে জানতে পেরেছেন? <span class="req">*</span></label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-bullhorn input-icon"></i>
-                <select id="form-heard" name="heardAbout" required="">
+                <select id="form-heard" name="heardAbout" autocomplete="off" required="">
                   <option value="" disabled="" selected="">নির্বাচন করুন</option>
                   <option value="Recommended by someone">পরিচিত কারও মাধ্যমে</option>
                   <option value="Facebook">ফেসবুক</option>
@@ -531,7 +531,7 @@
               <label for="form-referrer">কে আপনাকে হজ্জ গেটওয়ে সম্পর্কে জানিয়েছেন?</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-user-tag input-icon"></i>
-                <input type="text" id="form-referrer" name="referrerName" placeholder="নাম লিখুন">
+                <input type="text" id="form-referrer" name="referrerName" placeholder="নাম লিখুন" autocomplete="off">
               </div>
             </div>
 
@@ -540,7 +540,7 @@
               <label for="form-message">বিশেষ কোনো জিজ্ঞাসা বা আবাসন সংক্রান্ত চাহিদা</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-comment-dots input-icon-textarea"></i>
-                <textarea id="form-message" name="message" rows="4" placeholder="পরিবারের সদস্যদের সাথে নিবন্ধন, রুম শেয়ারিং সংক্রান্ত পছন্দ অথবা বিশেষ শারীরিক বা স্বাস্থ্যগত কোনো প্রয়োজনীয়তা থাকলে উল্লেখ করুন..."></textarea>
+                <textarea id="form-message" name="message" rows="4" placeholder="পরিবারের সদস্যদের সাথে নিবন্ধন, রুম শেয়ারিং সংক্রান্ত পছন্দ অথবা বিশেষ শারীরিক বা স্বাস্থ্যগত কোনো প্রয়োজনীয়তা থাকলে উল্লেখ করুন..." autocomplete="off"></textarea>
               </div>
             </div>
 
