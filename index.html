@@ -447,12 +447,12 @@ Requirements:
             <p>Please share your details below. Our team will contact you within a short time to discuss next steps.</p>
           </div>
           
-          <form id="hajj-inquiry-form" class="hajj-form">
+          <form id="hajj-inquiry-form" class="hajj-form" autocomplete="on">
             <div class="form-group">
               <label for="form-name">Full Pilgrim Name (as in NID/Passport) <span class="req">*</span></label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-user input-icon"></i>
-                <input type="text" id="form-name" name="name" placeholder="E.g., Abdullah" required="">
+                <input type="text" id="form-name" name="name" placeholder="E.g., Abdullah" autocomplete="name" required="">
               </div>
             </div>
 
@@ -462,7 +462,7 @@ Requirements:
                 <label for="form-phone">Mobile Phone Number <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-mobile-screen input-icon"></i>
-                  <input type="tel" id="form-phone" name="phone" placeholder="E.g., 017XXXXXXXX" required="">
+                  <input type="tel" id="form-phone" name="phone" placeholder="E.g., 017XXXXXXXX" autocomplete="tel" required="">
                 </div>
               </div>
 
@@ -471,7 +471,7 @@ Requirements:
                 <label for="form-email">Email Address <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-envelope input-icon"></i>
-                  <input type="email" id="form-email" name="email" placeholder="E.g., name@example.com" required="">
+                  <input type="email" id="form-email" name="email" placeholder="E.g., name@example.com" autocomplete="email" required="">
                 </div>
               </div>
             </div>
@@ -482,7 +482,7 @@ Requirements:
                 <label for="form-year">Target Hajj Year <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-calendar-check input-icon"></i>
-                  <select id="form-year" name="hajjYear" required="">
+                  <select id="form-year" name="hajjYear" autocomplete="off" required="">
                     <option value="" disabled="" selected="">Select an option</option>
                     <option value="2027">Hajj 2027 (Pre-Registration Open)</option>
                     <option value="2028">Hajj 2028 (Advance Booking)</option>
@@ -495,7 +495,7 @@ Requirements:
                 <label for="form-package">Package Interest <span class="req">*</span></label>
                 <div class="input-wrapper">
                   <i class="fa-solid fa-layer-group input-icon"></i>
-                  <select id="form-package" name="packageInterest" required="">
+                  <select id="form-package" name="packageInterest" autocomplete="off" required="">
                     <option value="" disabled="" selected="">Select an option</option>
                     <option value="none">Undecided / Custom Request</option>
                     <option value="standard">Standard Package</option>
@@ -510,7 +510,7 @@ Requirements:
               <label for="form-pilgrims">Number of Pilgrims <span class="req">*</span></label>
               <div class="input-wrapper input-wrapper-stepper" style="position: relative; width: 100%;">
                 <i class="fa-solid fa-users input-icon"></i>
-                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="e.g. 2" min="1" step="1" inputmode="numeric" required="" style="padding-right: 3rem;">
+                <input type="number" id="form-pilgrims" name="numPilgrims" placeholder="e.g. 2" min="1" step="1" inputmode="numeric" autocomplete="off" required="" style="padding-right: 3rem;">
                 <div class="stepper-controls" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 10;">
                   <button type="button" class="stepper-btn stepper-inc" id="pilgrim-inc" title="Increase number of pilgrims" aria-label="Increase pilgrims" style="width: 24px; height: 18px; display: flex; align-items: center; justify-content: center; background: rgba(12, 16, 51, 0.06); border: 1px solid rgba(12, 16, 51, 0.15); border-radius: 3px; color: #0C1033; font-size: 10px; cursor: pointer; padding: 0; line-height: 1;">
                     <i class="fa-solid fa-chevron-up"></i>
@@ -527,7 +527,7 @@ Requirements:
               <label for="form-heard">How did you hear about Hajj Gateway? <span class="req">*</span></label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-bullhorn input-icon"></i>
-                <select id="form-heard" name="heardAbout" required="">
+                <select id="form-heard" name="heardAbout" autocomplete="off" required="">
                   <option value="" disabled="" selected="">Select an option</option>
                   <option value="Recommended by someone">Recommended by someone</option>
                   <option value="Facebook">Facebook</option>
@@ -544,7 +544,7 @@ Requirements:
               <label for="form-referrer">Who recommended Hajj Gateway to you? (Optional)</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-user-tag input-icon"></i>
-                <input type="text" id="form-referrer" name="referrerName" placeholder="Enter their name">
+                <input type="text" id="form-referrer" name="referrerName" placeholder="Enter their name" autocomplete="off">
               </div>
             </div>
 
@@ -553,7 +553,7 @@ Requirements:
               <label for="form-message">Special Requirements / Room occupancy request</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-comment-dots input-icon-textarea"></i>
-                <textarea id="form-message" name="message" rows="4" placeholder="Mention if you are registering with family members, room sharing preferences, or health requirements..."></textarea>
+                <textarea id="form-message" name="message" rows="4" placeholder="Mention if you are registering with family members, room sharing preferences, or health requirements..." autocomplete="off"></textarea>
               </div>
             </div>
 
