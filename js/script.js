@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPilgrimStepper();
   initJourneyNavigators();
   initVideoLectures();
+  initScrollAnimations();
 });
 
 
@@ -1157,3 +1158,172 @@ function initVideoLectures() {
   // Initialize
   renderPlaylist();
 }
+
+// 9. Subtle & Performant Scroll-Triggered Animation Engine
+function initScrollAnimations() {
+  // Respect user accessibility preference for reduced motion
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    return;
+  }
+
+  // Graceful fallback for browsers without IntersectionObserver
+  if (!('IntersectionObserver' in window)) {
+    return;
+  }
+
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px 0px -40px 0px',
+    threshold: 0.08
+  };
+
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('reveal-visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
+    if (!el || el.dataset.revealBound) return;
+    el.dataset.revealBound = 'true';
+    el.classList.add('reveal-init', effectClass);
+    if (delayMs > 0) {
+      el.style.transitionDelay = `${delayMs}ms`;
+    }
+    observer.observe(el);
+  }
+
+  function registerStaggerGroup(elements, effectClass = 'reveal-fade-up', baseDelay = 0, stepDelay = 80) {
+    elements.forEach((el, index) => {
+      registerReveal(el, effectClass, baseDelay + index * stepDelay);
+    });
+  }
+
+  // 1. Explicitly tagged elements with data attributes
+  document.querySelectorAll('[data-reveal]').forEach(el => {
+    const effect = el.getAttribute('data-reveal') || 'fade-up';
+    const delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+    registerReveal(el, `reveal-${effect}`, delay);
+  });
+
+  // 2. Section Headers across all pages
+  document.querySelectorAll('.section-header').forEach(header => {
+    registerReveal(header, 'reveal-fade-up');
+  });
+
+  // 3. Pre-registration Banner
+  const preRegBanner = document.querySelector('.pre-reg-banner');
+  if (preRegBanner) {
+    registerReveal(preRegBanner, 'reveal-fade-up');
+  }
+
+  // 4. Feature Cards / Why Choose Us Grid (Home, About)
+  document.querySelectorAll('.features-grid').forEach(grid => {
+    const cards = grid.querySelectorAll('.feature-card');
+    registerStaggerGroup(cards, 'reveal-fade-up', 40, 75);
+  });
+
+  // 5. Packages Grid (Home)
+  const packagesGrid = document.querySelector('.packages-grid');
+  if (packagesGrid) {
+    const packageCards = packagesGrid.querySelectorAll('.package-card');
+    registerStaggerGroup(packageCards, 'reveal-fade-up', 60, 140);
+  }
+
+  // 6. CTA Hub / Banner Hub
+  document.querySelectorAll('.cta-hub-content, .cta-hub-section').forEach(cta => {
+    registerReveal(cta, 'reveal-fade-up');
+  });
+
+  // 7. Contact Section (Home)
+  const contactInfoBlock = document.querySelector('.contact-info-block');
+  const contactFormBlock = document.querySelector('.contact-form-block');
+  if (contactInfoBlock && contactFormBlock) {
+    registerReveal(contactInfoBlock, 'reveal-slide-left');
+    registerReveal(contactFormBlock, 'reveal-slide-right', 100);
+
+    const infoItems = contactInfoBlock.querySelectorAll('.info-item');
+    registerStaggerGroup(infoItems, 'reveal-fade-up', 120, 60);
+
+    const mapWidget = contactInfoBlock.querySelector('.map-widget-container');
+    if (mapWidget) {
+      registerReveal(mapWidget, 'reveal-scale', 200);
+    }
+  }
+
+  // 8. About Us Page Sections
+  const storyGrid = document.querySelector('#story .contact-grid');
+  if (storyGrid) {
+    const leftStory = storyGrid.firstElementChild;
+    const rightStory = storyGrid.lastElementChild;
+    if (leftStory) registerReveal(leftStory, 'reveal-slide-left');
+    if (rightStory) registerReveal(rightStory, 'reveal-slide-right', 100);
+  }
+
+  const visionGrid = document.querySelector('#vision .contact-grid');
+  if (visionGrid) {
+    const leftVision = visionGrid.firstElementChild;
+    const rightVision = visionGrid.lastElementChild;
+    if (leftVision) registerReveal(leftVision, 'reveal-slide-left');
+    if (rightVision) registerReveal(rightVision, 'reveal-slide-right', 100);
+  }
+
+  // 9. Guides & Resources Page
+  const mabroorList = document.querySelector('#mabroor-conditions-list');
+  if (mabroorList) {
+    const items = mabroorList.querySelectorAll(':scope > div');
+    registerStaggerGroup(items, 'reveal-fade-up', 40, 70);
+  }
+
+  const mabroorRightCol = document.querySelector('#merged-columns-row > div:last-child');
+  if (mabroorRightCol && mabroorRightCol !== mabroorList?.parentElement) {
+    registerReveal(mabroorRightCol, 'reveal-slide-right', 120);
+  }
+
+  document.querySelectorAll('.journey-navigator-container').forEach(nav => {
+    registerReveal(nav, 'reveal-scale', 60);
+  });
+
+  const lectureContainer = document.querySelector('#lecture-player-wrapper') || document.querySelector('.lecture-player-wrapper') || document.querySelector('#video-lectures .container');
+  if (lectureContainer) {
+    registerReveal(lectureContainer, 'reveal-fade-up', 60);
+  }
+
+  const checklistGrid = document.querySelector('.checklist-grid') || document.querySelector('#luggage-checklist');
+  if (checklistGrid) {
+    const checklistCards = checklistGrid.querySelectorAll('.checklist-card, .checklist-category-card, .luggage-category-block, [id^="checklist-category"]');
+    if (checklistCards.length > 0) {
+      registerStaggerGroup(checklistCards, 'reveal-fade-up', 40, 70);
+    }
+  }
+
+  const booksGrid = document.querySelector('.books-grid') || document.querySelector('#recommended-books');
+  if (booksGrid) {
+    const bookCards = booksGrid.querySelectorAll('.book-card, .literature-card, [id^="book-card"]');
+    if (bookCards.length > 0) {
+      registerStaggerGroup(bookCards, 'reveal-fade-up', 40, 80);
+    }
+  }
+
+  // 10. FAQ Page Accordion Groups
+  document.querySelectorAll('.faq-accordion-group').forEach(group => {
+    const accordionItems = group.querySelectorAll('.faq-accordion-item');
+    registerStaggerGroup(accordionItems, 'reveal-fade-up', 30, 50);
+  });
+
+  document.querySelectorAll('.section-disclaimer, .faq-category-header').forEach(el => {
+    registerReveal(el, 'reveal-fade-up');
+  });
+
+  // 11. Footer Columns
+  const footerGrid = document.querySelector('.footer-grid-layout');
+  if (footerGrid) {
+    const cols = footerGrid.querySelectorAll(':scope > div');
+    registerStaggerGroup(cols, 'reveal-fade-up', 40, 70);
+  }
+}
+
