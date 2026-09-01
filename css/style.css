@@ -3422,3 +3422,136 @@ html[lang="bn"] .hero-tagline {
 .lecture-drawer-body::-webkit-scrollbar-thumb:hover {
   background: var(--color-gold-dark);
 }
+
+/* ==========================================================================
+   Scroll-Triggered Motion & Progressive Reveal Layer
+   ========================================================================== */
+
+/* Base reveal transition styling */
+.reveal-init {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition-property: opacity, transform;
+  transition-duration: 0.75s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Transform Variants */
+.reveal-fade-up {
+  transform: translateY(22px);
+}
+
+.reveal-fade-down {
+  transform: translateY(-18px);
+}
+
+.reveal-slide-left {
+  transform: translateX(-28px);
+}
+
+.reveal-slide-right {
+  transform: translateX(28px);
+}
+
+.reveal-scale {
+  transform: scale(0.96) translateY(12px);
+}
+
+.reveal-fade {
+  transform: translateY(0);
+}
+
+/* Active In-Viewport State */
+.reveal-visible {
+  opacity: 1 !important;
+  transform: translate(0, 0) scale(1) !important;
+}
+
+/* Stagger transition delay helper classes */
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+.reveal-delay-5 { transition-delay: 0.40s; }
+.reveal-delay-6 { transition-delay: 0.48s; }
+.reveal-delay-7 { transition-delay: 0.56s; }
+.reveal-delay-8 { transition-delay: 0.64s; }
+
+/* Subtle Hero Initial Load Animations */
+.hero-content .hero-tagline,
+.hero-content .hero-title,
+.hero-content .hero-description,
+.hero-content .hero-actions {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-content .hero-tagline { animation-delay: 0.1s; }
+.hero-content .hero-title { animation-delay: 0.22s; }
+.hero-content .hero-description { animation-delay: 0.34s; }
+.hero-content .hero-actions { animation-delay: 0.46s; }
+
+.hero-image-container {
+  opacity: 0;
+  transform: scale(0.97) translateY(12px);
+  animation: heroImageReveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroImageReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.97) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Responsive adjustments: mobile touch performance & comfortable displacement */
+@media (max-width: 768px) {
+  .reveal-fade-up {
+    transform: translateY(14px);
+  }
+  .reveal-slide-left,
+  .reveal-slide-right {
+    transform: translateY(14px);
+  }
+  .reveal-scale {
+    transform: translateY(10px);
+  }
+  .reveal-init {
+    transition-duration: 0.6s;
+  }
+}
+
+/* Accessibility: prefers-reduced-motion override */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-init,
+  .reveal-visible,
+  .hero-content .hero-tagline,
+  .hero-content .hero-title,
+  .hero-content .hero-description,
+  .hero-content .hero-actions,
+  .hero-image-container {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
