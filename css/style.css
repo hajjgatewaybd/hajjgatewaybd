@@ -3432,29 +3432,33 @@ html[lang="bn"] .hero-tagline {
   opacity: 0;
   will-change: opacity, transform;
   transition-property: opacity, transform;
-  transition-duration: 0.75s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 0.78s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Transform Variants */
 .reveal-fade-up {
-  transform: translateY(22px);
+  transform: translateY(32px);
 }
 
 .reveal-fade-down {
-  transform: translateY(-18px);
+  transform: translateY(-24px);
 }
 
 .reveal-slide-left {
-  transform: translateX(-28px);
+  transform: translateX(-32px);
 }
 
 .reveal-slide-right {
-  transform: translateX(28px);
+  transform: translateX(32px);
 }
 
 .reveal-scale {
-  transform: scale(0.96) translateY(12px);
+  transform: scale(0.96) translateY(18px);
+}
+
+.reveal-scale-card {
+  transform: scale(0.96) translateY(24px);
 }
 
 .reveal-fade {
@@ -3523,17 +3527,18 @@ html[lang="bn"] .hero-tagline {
 /* Responsive adjustments: mobile touch performance & comfortable displacement */
 @media (max-width: 768px) {
   .reveal-fade-up {
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   .reveal-slide-left,
   .reveal-slide-right {
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
-  .reveal-scale {
-    transform: translateY(10px);
+  .reveal-scale,
+  .reveal-scale-card {
+    transform: translateY(12px);
   }
   .reveal-init {
-    transition-duration: 0.6s;
+    transition-duration: 0.62s;
   }
 }
 
