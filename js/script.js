@@ -1181,38 +1181,68 @@ function initScrollAnimations() {
 
   // Track whether the visitor has initiated user scroll
   let hasScrolled = window.scrollY > 30;
-  if (!hasScrolled) {
-    const onFirstScroll = () => {
-      hasScrolled = true;
-      window.removeEventListener('scroll', onFirstScroll, { passive: true });
-    };
-    window.addEventListener('scroll', onFirstScroll, { passive: true });
+  const pendingInitialElements = new Set();
+
+  function triggerReveal(el) {
+    if (!el || el.classList.contains('reveal-visible')) return;
+    const assignedDelay = parseInt(el.dataset.revealDelay || '0', 10);
+    if (assignedDelay > 0) {
+      el.style.transitionDelay = `${assignedDelay}ms`;
+    } else {
+      el.style.transitionDelay = '0ms';
+    }
+    // Force a micro-tick before adding reveal-visible so CSS transition is guaranteed
+    requestAnimationFrame(() => {
+      el.classList.add('reveal-visible');
+    });
   }
 
   const observer = new IntersectionObserver((entries, obs) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const el = entry.target;
-        const assignedDelay = parseInt(el.dataset.revealDelay || '0', 10);
-        
-        // If element intersects at initial page load (before user has scrolled),
-        // give it a deliberate sequencing delay (post-hero cascade) so the user
-        // clearly sees it animate after the hero text enters, rather than finishing
-        // instantly while the user is still looking at the top.
-        if (!hasScrolled && window.scrollY < 30) {
-          const initialDelay = Math.max(assignedDelay + 240, 280);
-          el.style.transitionDelay = `${initialDelay}ms`;
-        } else if (assignedDelay > 0) {
-          el.style.transitionDelay = `${assignedDelay}ms`;
-        } else {
-          el.style.transitionDelay = '0ms';
-        }
+        const rect = el.getBoundingClientRect();
 
-        el.classList.add('reveal-visible');
-        obs.unobserve(el);
+        // If user has already scrolled OR the element is in the immediate top hero area (< 200px)
+        if (hasScrolled || rect.top < 200) {
+          triggerReveal(el);
+          obs.unobserve(el);
+        } else {
+          // Element is partially visible in lower portion on initial load before any scrolling.
+          // Hold it in pending queue so it animates when the user initiates scroll!
+          pendingInitialElements.add(el);
+        }
+      } else {
+        pendingInitialElements.delete(entry.target);
       }
     });
   }, observerOptions);
+
+  function activatePendingElements() {
+    if (hasScrolled) return;
+    hasScrolled = true;
+    
+    // When user scrolls, trigger all pending elements that are currently in or near viewport
+    pendingInitialElements.forEach(el => {
+      triggerReveal(el);
+      observer.unobserve(el);
+    });
+    pendingInitialElements.clear();
+  }
+
+  // Listen to any user interaction that indicates scrolling or reading intent
+  window.addEventListener('scroll', activatePendingElements, { passive: true, once: true });
+  window.addEventListener('wheel', activatePendingElements, { passive: true, once: true });
+  window.addEventListener('touchmove', activatePendingElements, { passive: true, once: true });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End'].includes(e.code)) {
+      activatePendingElements();
+    }
+  }, { passive: true, once: true });
+
+  // Safety fallback: on large desktop monitors if user doesn't scroll for 3 seconds,
+  // reveal gracefully so content is never stuck hidden
+  setTimeout(activatePendingElements, 3000);
 
   function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
     if (!el || el.dataset.revealBound) return;
