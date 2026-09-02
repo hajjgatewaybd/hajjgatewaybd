@@ -1175,23 +1175,27 @@ function initScrollAnimations() {
   // Refined trigger boundary: triggers smoothly when element enters reading view
   const observerOptions = {
     root: null,
-    rootMargin: '0px 0px -40px 0px',
-    threshold: 0.04
+    rootMargin: '0px 0px -30px 0px',
+    threshold: 0.02
   };
 
-  // Track whether the visitor has initiated user scroll
-  let hasScrolled = window.scrollY > 30;
-  const pendingInitialElements = new Set();
+  let isInitialLoadPhase = true;
+  const initialViewportQueue = [];
 
-  function triggerReveal(el) {
+  function triggerReveal(el, customDelayMs) {
     if (!el || el.classList.contains('reveal-visible')) return;
-    const assignedDelay = parseInt(el.dataset.revealDelay || '0', 10);
+    
+    const assignedDelay = customDelayMs !== undefined 
+      ? customDelayMs 
+      : parseInt(el.dataset.revealDelay || '0', 10);
+      
     if (assignedDelay > 0) {
       el.style.transitionDelay = `${assignedDelay}ms`;
     } else {
       el.style.transitionDelay = '0ms';
     }
-    // Force a micro-tick before adding reveal-visible so CSS transition is guaranteed
+    
+    // Use requestAnimationFrame so the browser commits the transition style
     requestAnimationFrame(() => {
       el.classList.add('reveal-visible');
     });
@@ -1201,48 +1205,18 @@ function initScrollAnimations() {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const el = entry.target;
-        const rect = el.getBoundingClientRect();
+        obs.unobserve(el);
 
-        // If user has already scrolled OR the element is in the immediate top hero area (< 200px)
-        if (hasScrolled || rect.top < 200) {
-          triggerReveal(el);
-          obs.unobserve(el);
+        if (isInitialLoadPhase) {
+          // Element is visible during initial page render: collect for choreographed entrance
+          initialViewportQueue.push(el);
         } else {
-          // Element is partially visible in lower portion on initial load before any scrolling.
-          // Hold it in pending queue so it animates when the user initiates scroll!
-          pendingInitialElements.add(el);
+          // Element entered viewport as user scrolled: reveal immediately with assigned stagger
+          triggerReveal(el);
         }
-      } else {
-        pendingInitialElements.delete(entry.target);
       }
     });
   }, observerOptions);
-
-  function activatePendingElements() {
-    if (hasScrolled) return;
-    hasScrolled = true;
-    
-    // When user scrolls, trigger all pending elements that are currently in or near viewport
-    pendingInitialElements.forEach(el => {
-      triggerReveal(el);
-      observer.unobserve(el);
-    });
-    pendingInitialElements.clear();
-  }
-
-  // Listen to any user interaction that indicates scrolling or reading intent
-  window.addEventListener('scroll', activatePendingElements, { passive: true, once: true });
-  window.addEventListener('wheel', activatePendingElements, { passive: true, once: true });
-  window.addEventListener('touchmove', activatePendingElements, { passive: true, once: true });
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End'].includes(e.code)) {
-      activatePendingElements();
-    }
-  }, { passive: true, once: true });
-
-  // Safety fallback: on large desktop monitors if user doesn't scroll for 3 seconds,
-  // reveal gracefully so content is never stuck hidden
-  setTimeout(activatePendingElements, 3000);
 
   function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
     if (!el || el.dataset.revealBound) return;
@@ -1455,5 +1429,29 @@ function initScrollAnimations() {
     const cols = footerGrid.querySelectorAll(':scope > div');
     registerStaggerGroup(cols, 'reveal-fade-up', 60, 80);
   }
+
+  // Force layout calculation so browser registers the initial hidden state (reveal-init)
+  void document.body.offsetHeight;
+
+  // Process elements visible in initial viewport with a graceful post-hero entrance sequence
+  setTimeout(() => {
+    isInitialLoadPhase = false;
+
+    // Sort initial elements from top-to-bottom and left-to-right
+    initialViewportQueue.sort((a, b) => {
+      const rectA = a.getBoundingClientRect();
+      const rectB = b.getBoundingClientRect();
+      if (Math.abs(rectA.top - rectB.top) > 20) {
+        return rectA.top - rectB.top;
+      }
+      return rectA.left - rectB.left;
+    });
+
+    initialViewportQueue.forEach((el, index) => {
+      const originalDelay = parseInt(el.dataset.revealDelay || '0', 10);
+      const entranceDelay = Math.max(originalDelay + 220, 260) + (index * 60);
+      triggerReveal(el, entranceDelay);
+    });
+  }, 100);
 }
 
