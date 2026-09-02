@@ -1179,15 +1179,12 @@ function initScrollAnimations() {
     threshold: 0.02
   };
 
-  let isInitialLoadPhase = true;
-  const initialViewportQueue = [];
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
-  function triggerReveal(el, customDelayMs) {
+  function triggerReveal(el) {
     if (!el || el.classList.contains('reveal-visible')) return;
     
-    const assignedDelay = customDelayMs !== undefined 
-      ? customDelayMs 
-      : parseInt(el.dataset.revealDelay || '0', 10);
+    const assignedDelay = parseInt(el.dataset.revealDelay || '0', 10);
       
     if (assignedDelay > 0) {
       el.style.transitionDelay = `${assignedDelay}ms`;
@@ -1206,14 +1203,7 @@ function initScrollAnimations() {
       if (entry.isIntersecting) {
         const el = entry.target;
         obs.unobserve(el);
-
-        if (isInitialLoadPhase) {
-          // Element is visible during initial page render: collect for choreographed entrance
-          initialViewportQueue.push(el);
-        } else {
-          // Element entered viewport as user scrolled: reveal immediately with assigned stagger
-          triggerReveal(el);
-        }
+        triggerReveal(el);
       }
     });
   }, observerOptions);
@@ -1221,6 +1211,20 @@ function initScrollAnimations() {
   function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
     if (!el || el.dataset.revealBound) return;
     el.dataset.revealBound = 'true';
+
+    // Check if the element is already inside the initial visible viewport
+    const rect = el.getBoundingClientRect();
+    const isInitiallyVisible = rect.top < viewportHeight - 40 && rect.bottom > 0;
+
+    if (isInitiallyVisible) {
+      // Element is already visible on the screen when page rendered:
+      // Leave it in place cleanly without applying any initial offset/hidden classes,
+      // avoiding any backward jump, snap, or FOUC glitch.
+      el.classList.add('reveal-visible');
+      return;
+    }
+
+    // Element is below the fold: safely hide and apply initial offset off-screen
     el.dataset.revealDelay = delayMs.toString();
     el.classList.add('reveal-init', effectClass);
     observer.observe(el);
@@ -1429,29 +1433,5 @@ function initScrollAnimations() {
     const cols = footerGrid.querySelectorAll(':scope > div');
     registerStaggerGroup(cols, 'reveal-fade-up', 60, 80);
   }
-
-  // Force layout calculation so browser registers the initial hidden state (reveal-init)
-  void document.body.offsetHeight;
-
-  // Process elements visible in initial viewport with a graceful post-hero entrance sequence
-  setTimeout(() => {
-    isInitialLoadPhase = false;
-
-    // Sort initial elements from top-to-bottom and left-to-right
-    initialViewportQueue.sort((a, b) => {
-      const rectA = a.getBoundingClientRect();
-      const rectB = b.getBoundingClientRect();
-      if (Math.abs(rectA.top - rectB.top) > 20) {
-        return rectA.top - rectB.top;
-      }
-      return rectA.left - rectB.left;
-    });
-
-    initialViewportQueue.forEach((el, index) => {
-      const originalDelay = parseInt(el.dataset.revealDelay || '0', 10);
-      const entranceDelay = Math.max(originalDelay + 220, 260) + (index * 60);
-      triggerReveal(el, entranceDelay);
-    });
-  }, 100);
 }
 
