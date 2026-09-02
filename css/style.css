@@ -3485,16 +3485,24 @@ html[lang="bn"] .hero-tagline {
 .hero-content .hero-tagline,
 .hero-content .hero-title,
 .hero-content .hero-description,
-.hero-content .hero-actions {
+.hero-content .hero-actions,
+.hero-section .hero-tagline,
+.hero-section .hero-title,
+.hero-section .hero-description,
+.hero-section .hero-actions {
   opacity: 0;
   transform: translateY(16px);
   animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.hero-content .hero-tagline { animation-delay: 0.1s; }
-.hero-content .hero-title { animation-delay: 0.22s; }
-.hero-content .hero-description { animation-delay: 0.34s; }
-.hero-content .hero-actions { animation-delay: 0.46s; }
+.hero-content .hero-tagline,
+.hero-section .hero-tagline { animation-delay: 0.1s; }
+.hero-content .hero-title,
+.hero-section .hero-title { animation-delay: 0.22s; }
+.hero-content .hero-description,
+.hero-section .hero-description { animation-delay: 0.34s; }
+.hero-content .hero-actions,
+.hero-section .hero-actions { animation-delay: 0.46s; }
 
 .hero-image-container {
   opacity: 0;
