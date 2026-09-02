@@ -1172,10 +1172,11 @@ function initScrollAnimations() {
     return;
   }
 
+  // Refined trigger boundary: triggers when element enters reading view (75px above viewport bottom)
   const observerOptions = {
     root: null,
-    rootMargin: '0px 0px -40px 0px',
-    threshold: 0.08
+    rootMargin: '0px 0px -75px 0px',
+    threshold: 0.10
   };
 
   const observer = new IntersectionObserver((entries, obs) => {
@@ -1197,7 +1198,7 @@ function initScrollAnimations() {
     observer.observe(el);
   }
 
-  function registerStaggerGroup(elements, effectClass = 'reveal-fade-up', baseDelay = 0, stepDelay = 80) {
+  function registerStaggerGroup(elements, effectClass = 'reveal-fade-up', baseDelay = 0, stepDelay = 90) {
     elements.forEach((el, index) => {
       registerReveal(el, effectClass, baseDelay + index * stepDelay);
     });
@@ -1210,48 +1211,57 @@ function initScrollAnimations() {
     registerReveal(el, `reveal-${effect}`, delay);
   });
 
-  // 2. Section Headers across all pages
+  // 2. Section Headers across all pages (lead sections with immediate reveal)
   document.querySelectorAll('.section-header').forEach(header => {
-    registerReveal(header, 'reveal-fade-up');
+    registerReveal(header, 'reveal-fade-up', 0);
   });
 
   // 3. Pre-registration Banner
   const preRegBanner = document.querySelector('.pre-reg-banner');
   if (preRegBanner) {
-    registerReveal(preRegBanner, 'reveal-fade-up');
+    registerReveal(preRegBanner, 'reveal-fade-up', 60);
   }
 
   // 4. Feature Cards / Why Choose Us Grid (Home, About)
+  // Base delay of 120ms lets the section heading establish first, with a rhythmic 90ms stagger
   document.querySelectorAll('.features-grid').forEach(grid => {
     const cards = grid.querySelectorAll('.feature-card');
-    registerStaggerGroup(cards, 'reveal-fade-up', 40, 75);
+    registerStaggerGroup(cards, 'reveal-fade-up', 120, 90);
   });
 
   // 5. Packages Grid (Home)
+  // Standard card enters with fade-up; flagship Premium card enters with subtle scale and distinct timing
   const packagesGrid = document.querySelector('.packages-grid');
   if (packagesGrid) {
-    const packageCards = packagesGrid.querySelectorAll('.package-card');
-    registerStaggerGroup(packageCards, 'reveal-fade-up', 60, 140);
+    const standardCard = packagesGrid.querySelector('.package-card:not(.premium-card)');
+    const premiumCard = packagesGrid.querySelector('.premium-card, .card-premiumPkgCard');
+    if (standardCard) {
+      registerReveal(standardCard, 'reveal-fade-up', 120);
+    }
+    if (premiumCard) {
+      registerReveal(premiumCard, 'reveal-scale-card', 220);
+    } else {
+      const allCards = packagesGrid.querySelectorAll('.package-card');
+      registerStaggerGroup(allCards, 'reveal-fade-up', 120, 100);
+    }
   }
 
   // 6. CTA Hub / Banner Hub
   document.querySelectorAll('.cta-hub-content, .cta-hub-section').forEach(cta => {
-    registerReveal(cta, 'reveal-fade-up');
+    registerReveal(cta, 'reveal-fade-up', 60);
   });
 
   // 7. Contact Section (Home)
+  // Parent blocks animate coherently without simultaneous child element conflicts
   const contactInfoBlock = document.querySelector('.contact-info-block');
   const contactFormBlock = document.querySelector('.contact-form-block');
   if (contactInfoBlock && contactFormBlock) {
-    registerReveal(contactInfoBlock, 'reveal-slide-left');
-    registerReveal(contactFormBlock, 'reveal-slide-right', 100);
-
-    const infoItems = contactInfoBlock.querySelectorAll('.info-item');
-    registerStaggerGroup(infoItems, 'reveal-fade-up', 120, 60);
+    registerReveal(contactInfoBlock, 'reveal-slide-left', 0);
+    registerReveal(contactFormBlock, 'reveal-slide-right', 120);
 
     const mapWidget = contactInfoBlock.querySelector('.map-widget-container');
     if (mapWidget) {
-      registerReveal(mapWidget, 'reveal-scale', 200);
+      registerReveal(mapWidget, 'reveal-scale', 240);
     }
   }
 
@@ -1260,70 +1270,71 @@ function initScrollAnimations() {
   if (storyGrid) {
     const leftStory = storyGrid.firstElementChild;
     const rightStory = storyGrid.lastElementChild;
-    if (leftStory) registerReveal(leftStory, 'reveal-slide-left');
-    if (rightStory) registerReveal(rightStory, 'reveal-slide-right', 100);
+    if (leftStory) registerReveal(leftStory, 'reveal-slide-left', 0);
+    if (rightStory) registerReveal(rightStory, 'reveal-slide-right', 120);
   }
 
   const visionGrid = document.querySelector('#vision .contact-grid');
   if (visionGrid) {
     const leftVision = visionGrid.firstElementChild;
     const rightVision = visionGrid.lastElementChild;
-    if (leftVision) registerReveal(leftVision, 'reveal-slide-left');
-    if (rightVision) registerReveal(rightVision, 'reveal-slide-right', 100);
+    if (leftVision) registerReveal(leftVision, 'reveal-slide-left', 0);
+    if (rightVision) registerReveal(rightVision, 'reveal-slide-right', 120);
   }
 
   // 9. Guides & Resources Page
   const mabroorList = document.querySelector('#mabroor-conditions-list');
   if (mabroorList) {
     const items = mabroorList.querySelectorAll(':scope > div');
-    registerStaggerGroup(items, 'reveal-fade-up', 40, 70);
+    registerStaggerGroup(items, 'reveal-fade-up', 80, 85);
   }
 
   const mabroorRightCol = document.querySelector('#merged-columns-row > div:last-child');
   if (mabroorRightCol && mabroorRightCol !== mabroorList?.parentElement) {
-    registerReveal(mabroorRightCol, 'reveal-slide-right', 120);
+    registerReveal(mabroorRightCol, 'reveal-slide-right', 140);
   }
 
   document.querySelectorAll('.journey-navigator-container').forEach(nav => {
-    registerReveal(nav, 'reveal-scale', 60);
+    registerReveal(nav, 'reveal-scale', 80);
   });
 
   const lectureContainer = document.querySelector('#lecture-player-wrapper') || document.querySelector('.lecture-player-wrapper') || document.querySelector('#video-lectures .container');
   if (lectureContainer) {
-    registerReveal(lectureContainer, 'reveal-fade-up', 60);
+    registerReveal(lectureContainer, 'reveal-fade-up', 80);
   }
 
   const checklistGrid = document.querySelector('.checklist-grid') || document.querySelector('#luggage-checklist');
   if (checklistGrid) {
     const checklistCards = checklistGrid.querySelectorAll('.checklist-card, .checklist-category-card, .luggage-category-block, [id^="checklist-category"]');
     if (checklistCards.length > 0) {
-      registerStaggerGroup(checklistCards, 'reveal-fade-up', 40, 70);
+      registerStaggerGroup(checklistCards, 'reveal-fade-up', 100, 90);
     }
   }
 
-  const booksGrid = document.querySelector('.books-grid') || document.querySelector('#recommended-books');
-  if (booksGrid) {
-    const bookCards = booksGrid.querySelectorAll('.book-card, .literature-card, [id^="book-card"]');
+  // Literature cards utilize subtle scale-card reveal with 90ms stagger
+  const booksSection = document.querySelector('#recommended-books') || document.querySelector('.books-grid');
+  if (booksSection) {
+    const bookCards = booksSection.querySelectorAll('.book-card, .literature-card, [id^="book-card"], div[style*="background-color: var(--color-cream)"]');
     if (bookCards.length > 0) {
-      registerStaggerGroup(bookCards, 'reveal-fade-up', 40, 80);
+      registerStaggerGroup(bookCards, 'reveal-scale-card', 120, 90);
     }
   }
 
   // 10. FAQ Page Accordion Groups
   document.querySelectorAll('.faq-accordion-group').forEach(group => {
     const accordionItems = group.querySelectorAll('.faq-accordion-item');
-    registerStaggerGroup(accordionItems, 'reveal-fade-up', 30, 50);
+    registerStaggerGroup(accordionItems, 'reveal-fade-up', 60, 80);
   });
 
   document.querySelectorAll('.section-disclaimer, .faq-category-header').forEach(el => {
-    registerReveal(el, 'reveal-fade-up');
+    registerReveal(el, 'reveal-fade-up', 0);
   });
 
   // 11. Footer Columns
   const footerGrid = document.querySelector('.footer-grid-layout');
   if (footerGrid) {
     const cols = footerGrid.querySelectorAll(':scope > div');
-    registerStaggerGroup(cols, 'reveal-fade-up', 40, 70);
+    registerStaggerGroup(cols, 'reveal-fade-up', 60, 85);
   }
 }
 
