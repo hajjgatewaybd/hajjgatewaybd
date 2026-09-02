@@ -1266,6 +1266,7 @@ function initScrollAnimations() {
   }
 
   // 8. About Us Page Sections
+  // "Who We Are" (Story Section)
   const storyGrid = document.querySelector('#story .contact-grid');
   if (storyGrid) {
     const leftStory = storyGrid.firstElementChild;
@@ -1274,12 +1275,21 @@ function initScrollAnimations() {
     if (rightStory) registerReveal(rightStory, 'reveal-slide-right', 120);
   }
 
-  const visionGrid = document.querySelector('#vision .contact-grid');
-  if (visionGrid) {
+  // "The Future Path" (Vision Section)
+  const visionGrid = document.querySelector('#vision .contact-grid') || 
+                     document.querySelector('.contact-info-block .section-tag:not(#story *)')?.closest('.contact-grid') ||
+                     document.querySelectorAll('.contact-grid')[1];
+  if (visionGrid && visionGrid !== storyGrid) {
     const leftVision = visionGrid.firstElementChild;
     const rightVision = visionGrid.lastElementChild;
     if (leftVision) registerReveal(leftVision, 'reveal-slide-left', 0);
     if (rightVision) registerReveal(rightVision, 'reveal-slide-right', 120);
+  }
+
+  // "Our Founding Team" Section
+  const teamSection = document.querySelector('.team-grid');
+  if (teamSection) {
+    registerReveal(teamSection, 'reveal-fade-up', 100);
   }
 
   // 9. Guides & Resources Page
