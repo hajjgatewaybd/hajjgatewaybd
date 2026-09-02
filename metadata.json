@@ -1,0 +1,8 @@
+{
+  "name": "Hajj Gateway",
+  "description": "Authentic Sunnah-guided Hajj and Umrah pilgrimage services with pre-registration and guidance resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

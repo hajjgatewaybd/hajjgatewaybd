@@ -3489,7 +3489,8 @@ html[lang="bn"] .hero-tagline {
 .hero-section .hero-tagline,
 .hero-section .hero-title,
 .hero-section .hero-description,
-.hero-section .hero-actions {
+.hero-section .hero-actions,
+.faq-quick-links {
   opacity: 0;
   transform: translateY(16px);
   animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -3503,6 +3504,7 @@ html[lang="bn"] .hero-tagline {
 .hero-section .hero-description { animation-delay: 0.34s; }
 .hero-content .hero-actions,
 .hero-section .hero-actions { animation-delay: 0.46s; }
+.faq-quick-links { animation-delay: 0.52s; }
 
 .hero-image-container {
   opacity: 0;

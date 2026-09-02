@@ -1172,18 +1172,44 @@ function initScrollAnimations() {
     return;
   }
 
-  // Refined trigger boundary: triggers when element enters reading view (75px above viewport bottom)
+  // Refined trigger boundary: triggers smoothly when element enters reading view
   const observerOptions = {
     root: null,
-    rootMargin: '0px 0px -75px 0px',
-    threshold: 0.10
+    rootMargin: '0px 0px -40px 0px',
+    threshold: 0.04
   };
+
+  // Track whether the visitor has initiated user scroll
+  let hasScrolled = window.scrollY > 30;
+  if (!hasScrolled) {
+    const onFirstScroll = () => {
+      hasScrolled = true;
+      window.removeEventListener('scroll', onFirstScroll, { passive: true });
+    };
+    window.addEventListener('scroll', onFirstScroll, { passive: true });
+  }
 
   const observer = new IntersectionObserver((entries, obs) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('reveal-visible');
-        obs.unobserve(entry.target);
+        const el = entry.target;
+        const assignedDelay = parseInt(el.dataset.revealDelay || '0', 10);
+        
+        // If element intersects at initial page load (before user has scrolled),
+        // give it a deliberate sequencing delay (post-hero cascade) so the user
+        // clearly sees it animate after the hero text enters, rather than finishing
+        // instantly while the user is still looking at the top.
+        if (!hasScrolled && window.scrollY < 30) {
+          const initialDelay = Math.max(assignedDelay + 240, 280);
+          el.style.transitionDelay = `${initialDelay}ms`;
+        } else if (assignedDelay > 0) {
+          el.style.transitionDelay = `${assignedDelay}ms`;
+        } else {
+          el.style.transitionDelay = '0ms';
+        }
+
+        el.classList.add('reveal-visible');
+        obs.unobserve(el);
       }
     });
   }, observerOptions);
@@ -1191,10 +1217,8 @@ function initScrollAnimations() {
   function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
     if (!el || el.dataset.revealBound) return;
     el.dataset.revealBound = 'true';
+    el.dataset.revealDelay = delayMs.toString();
     el.classList.add('reveal-init', effectClass);
-    if (delayMs > 0) {
-      el.style.transitionDelay = `${delayMs}ms`;
-    }
     observer.observe(el);
   }
 
@@ -1212,37 +1236,35 @@ function initScrollAnimations() {
   });
 
   // 2. Section Headers across all pages (lead sections with immediate reveal)
-  document.querySelectorAll('.section-header').forEach(header => {
+  document.querySelectorAll('.section-header, .faq-section-header, .faq-category-header').forEach(header => {
     registerReveal(header, 'reveal-fade-up', 0);
   });
 
-  // 3. Pre-registration Banner
+  // 3. Pre-registration Banner (Home)
   const preRegBanner = document.querySelector('.pre-reg-banner');
   if (preRegBanner) {
     registerReveal(preRegBanner, 'reveal-fade-up', 60);
   }
 
   // 4. Feature Cards / Why Choose Us Grid (Home, About)
-  // Base delay of 120ms lets the section heading establish first, with a rhythmic 90ms stagger
   document.querySelectorAll('.features-grid').forEach(grid => {
     const cards = grid.querySelectorAll('.feature-card');
-    registerStaggerGroup(cards, 'reveal-fade-up', 120, 90);
+    registerStaggerGroup(cards, 'reveal-fade-up', 100, 90);
   });
 
   // 5. Packages Grid (Home)
-  // Standard card enters with fade-up; flagship Premium card enters with subtle scale and distinct timing
   const packagesGrid = document.querySelector('.packages-grid');
   if (packagesGrid) {
     const standardCard = packagesGrid.querySelector('.package-card:not(.premium-card)');
     const premiumCard = packagesGrid.querySelector('.premium-card, .card-premiumPkgCard');
     if (standardCard) {
-      registerReveal(standardCard, 'reveal-fade-up', 120);
+      registerReveal(standardCard, 'reveal-fade-up', 100);
     }
     if (premiumCard) {
-      registerReveal(premiumCard, 'reveal-scale-card', 220);
+      registerReveal(premiumCard, 'reveal-scale-card', 200);
     } else {
       const allCards = packagesGrid.querySelectorAll('.package-card');
-      registerStaggerGroup(allCards, 'reveal-fade-up', 120, 100);
+      registerStaggerGroup(allCards, 'reveal-fade-up', 100, 90);
     }
   }
 
@@ -1252,9 +1274,8 @@ function initScrollAnimations() {
   });
 
   // 7. Contact Section (Home)
-  // Parent blocks animate coherently without simultaneous child element conflicts
-  const contactInfoBlock = document.querySelector('.contact-info-block');
-  const contactFormBlock = document.querySelector('.contact-form-block');
+  const contactInfoBlock = document.querySelector('#contact .contact-info-block') || document.querySelector('.contact-info-block');
+  const contactFormBlock = document.querySelector('#contact .contact-form-block') || document.querySelector('.contact-form-block');
   if (contactInfoBlock && contactFormBlock) {
     registerReveal(contactInfoBlock, 'reveal-slide-left', 0);
     registerReveal(contactFormBlock, 'reveal-slide-right', 120);
@@ -1287,64 +1308,122 @@ function initScrollAnimations() {
   }
 
   // "Our Founding Team" Section
-  const teamSection = document.querySelector('.team-grid');
+  const teamSection = document.querySelector('.team-grid') || document.querySelector('#team .contact-grid');
   if (teamSection) {
     registerReveal(teamSection, 'reveal-fade-up', 100);
   }
 
   // 9. Guides & Resources Page
+  // Section 1: Before You Begin & Hajj Mabroor
   const mabroorList = document.querySelector('#mabroor-conditions-list');
   if (mabroorList) {
     const items = mabroorList.querySelectorAll(':scope > div');
-    registerStaggerGroup(items, 'reveal-fade-up', 80, 85);
+    registerStaggerGroup(items, 'reveal-fade-up', 60, 80);
   }
 
-  const mabroorRightCol = document.querySelector('#merged-columns-row > div:last-child');
+  const mabroorRightCol = document.querySelector('#rewards-column-box') || document.querySelector('#merged-columns-row > div:last-child');
   if (mabroorRightCol && mabroorRightCol !== mabroorList?.parentElement) {
-    registerReveal(mabroorRightCol, 'reveal-slide-right', 140);
+    registerReveal(mabroorRightCol, 'reveal-slide-right', 120);
   }
 
+  const scholarlyCallout = document.querySelector('#scholarly-guidance-callout');
+  if (scholarlyCallout) {
+    registerReveal(scholarlyCallout, 'reveal-fade-up', 80);
+  }
+
+  // Section 1.5: Rulings of Hajj & Umrah + Eligibility
+  const rulingSection = document.querySelector('#hajj-umrah-ruling');
+  if (rulingSection) {
+    const rulingCards = rulingSection.querySelectorAll('.container > div:nth-of-type(2) > div');
+    if (rulingCards.length > 0) {
+      registerStaggerGroup(rulingCards, 'reveal-fade-up', 80, 100);
+    }
+  }
+
+  const eligibilityContainer = document.querySelector('#eligibility');
+  if (eligibilityContainer) {
+    registerReveal(eligibilityContainer, 'reveal-fade-up', 60);
+    const criteriaCards = eligibilityContainer.querySelectorAll('div[style*="flex: 1 1 260px"], div[style*="max-width: 320px"]');
+    if (criteriaCards.length > 0) {
+      registerStaggerGroup(criteriaCards, 'reveal-scale-card', 100, 75);
+    }
+  }
+
+  // Section 2: Step-by-Step Interactive Navigators
   document.querySelectorAll('.journey-navigator-container').forEach(nav => {
     registerReveal(nav, 'reveal-scale', 80);
   });
 
+  // Section 5.1: Madinah Guidelines
+  const madinahSection = document.querySelector('#madinah-guidelines');
+  if (madinahSection) {
+    const madinahCard = madinahSection.querySelector('.container > div:last-child');
+    if (madinahCard) {
+      registerReveal(madinahCard, 'reveal-fade-up', 80);
+    }
+  }
+
+  // Section 5.2: Women's Guide
+  const womensSection = document.querySelector('#womens-guide');
+  if (womensSection) {
+    const womensCards = womensSection.querySelectorAll('.container > div:last-child > div, div[style*="flex: 1 1 260px"]');
+    if (womensCards.length > 0) {
+      registerStaggerGroup(womensCards, 'reveal-scale-card', 80, 80);
+    }
+  }
+
+  // Section 6: Video Lessons
   const lectureContainer = document.querySelector('#lecture-player-wrapper') || document.querySelector('.lecture-player-wrapper') || document.querySelector('#video-lectures .container');
   if (lectureContainer) {
     registerReveal(lectureContainer, 'reveal-fade-up', 80);
   }
 
-  const checklistGrid = document.querySelector('.checklist-grid') || document.querySelector('#luggage-checklist');
-  if (checklistGrid) {
-    const checklistCards = checklistGrid.querySelectorAll('.checklist-card, .checklist-category-card, .luggage-category-block, [id^="checklist-category"]');
-    if (checklistCards.length > 0) {
-      registerStaggerGroup(checklistCards, 'reveal-fade-up', 100, 90);
-    }
-  }
-
-  // Literature cards utilize subtle scale-card reveal with 90ms stagger
+  // Section 7: Literature & Recommended Books
   const booksSection = document.querySelector('#recommended-books') || document.querySelector('.books-grid');
   if (booksSection) {
-    const bookCards = booksSection.querySelectorAll('.book-card, .literature-card, [id^="book-card"], div[style*="background-color: var(--color-cream)"]');
+    const bookCards = booksSection.querySelectorAll('.book-card, .literature-card, [id^="book-card"], .container > div:last-child > div, div[style*="flex: 1 1 220px"]');
     if (bookCards.length > 0) {
-      registerStaggerGroup(bookCards, 'reveal-scale-card', 120, 90);
+      registerStaggerGroup(bookCards, 'reveal-scale-card', 100, 90);
     }
   }
 
-  // 10. FAQ Page Accordion Groups
+  // Section 8: Luggage & Packing Checklist
+  const checklistSection = document.querySelector('#luggage-checklist') || document.querySelector('#checklist');
+  if (checklistSection) {
+    const checklistCard = checklistSection.querySelector('.container > div:last-child') || checklistSection.querySelector('.checklist-card');
+    if (checklistCard) {
+      registerReveal(checklistCard, 'reveal-scale-card', 80);
+    }
+  }
+
+  // Section 9: Resources CTA (Still Have Questions)
+  const resourcesCta = document.querySelector('section.why-choose-section:last-of-type .container > div');
+  if (resourcesCta && !resourcesCta.dataset.revealBound) {
+    registerReveal(resourcesCta, 'reveal-fade-up', 80);
+  }
+
+  // 10. FAQ Page
+  // FAQ Intro Card (immediately following hero)
+  const faqIntro = document.querySelector('section:first-of-type .faq-container > div, .faq-intro-card');
+  if (faqIntro) {
+    registerReveal(faqIntro, 'reveal-fade-up', 60);
+  }
+
+  // FAQ Accordion Groups
   document.querySelectorAll('.faq-accordion-group').forEach(group => {
     const accordionItems = group.querySelectorAll('.faq-accordion-item');
-    registerStaggerGroup(accordionItems, 'reveal-fade-up', 60, 80);
+    registerStaggerGroup(accordionItems, 'reveal-fade-up', 50, 75);
   });
 
-  document.querySelectorAll('.section-disclaimer, .faq-category-header').forEach(el => {
-    registerReveal(el, 'reveal-fade-up', 0);
+  document.querySelectorAll('.section-disclaimer').forEach(el => {
+    registerReveal(el, 'reveal-fade-up', 60);
   });
 
   // 11. Footer Columns
   const footerGrid = document.querySelector('.footer-grid-layout');
   if (footerGrid) {
     const cols = footerGrid.querySelectorAll(':scope > div');
-    registerStaggerGroup(cols, 'reveal-fade-up', 60, 85);
+    registerStaggerGroup(cols, 'reveal-fade-up', 60, 80);
   }
 }
 
