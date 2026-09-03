@@ -1200,6 +1200,13 @@ function initScrollAnimations() {
     requestAnimationFrame(() => {
       el.classList.add('reveal-visible');
     });
+
+    // Clean up inline transition-delay after entrance completes so hover/tap animations are immediate
+    setTimeout(() => {
+      if (el && el.classList.contains('reveal-visible')) {
+        el.style.transitionDelay = '';
+      }
+    }, assignedDelay + 850);
   }
 
   const observer = new IntersectionObserver((entries, obs) => {
