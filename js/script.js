@@ -1,7 +1,7 @@
 // script.js - Pure Vanilla JS for Hajj Gateway Website
 
 
-document.addEventListener('DOMContentLoaded', () => {
+function initAllApp() {
   initStickyNavbar();
   initMobileMenu();
   initLanguageSwitcher();
@@ -12,7 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initJourneyNavigators();
   initVideoLectures();
   initScrollAnimations();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAllApp);
+} else {
+  initAllApp();
+}
 
 
 // 1. Sticky Navbar Navigation
@@ -1179,8 +1185,6 @@ function initScrollAnimations() {
     threshold: 0.02
   };
 
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
   function triggerReveal(el) {
     if (!el || el.classList.contains('reveal-visible')) return;
     
@@ -1212,19 +1216,6 @@ function initScrollAnimations() {
     if (!el || el.dataset.revealBound) return;
     el.dataset.revealBound = 'true';
 
-    // Check if the element is already inside the initial visible viewport
-    const rect = el.getBoundingClientRect();
-    const isInitiallyVisible = rect.top < viewportHeight - 40 && rect.bottom > 0;
-
-    if (isInitiallyVisible) {
-      // Element is already visible on the screen when page rendered:
-      // Leave it in place cleanly without applying any initial offset/hidden classes,
-      // avoiding any backward jump, snap, or FOUC glitch.
-      el.classList.add('reveal-visible');
-      return;
-    }
-
-    // Element is below the fold: safely hide and apply initial offset off-screen
     el.dataset.revealDelay = delayMs.toString();
     el.classList.add('reveal-init', effectClass);
     observer.observe(el);
