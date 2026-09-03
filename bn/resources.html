@@ -2049,86 +2049,86 @@
       </div>
 
       <!-- Books Grid (Aligned Center on Wrap) -->
-      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
+      <div class="books-grid" id="books-grid-container-bn">
         
         <!-- Book 1 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div class="book-card" id="book-card-bn-1">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
-            <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-              <img src="/src/assets/images/umrah_handbook.jpg" alt="Performing Umrah" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
+            <div class="book-cover-wrapper" id="book-cover-bn-1">
+              <img src="/src/assets/images/umrah_handbook.jpg" alt="Performing Umrah" class="book-cover-img" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
+            <span class="book-publisher-tag">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
-            <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">উমরা হ্যান্ডবুক</h3>
+            <h3 class="book-title">উমরা হ্যান্ডবুক</h3>
             <!-- Description -->
-            <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
+            <p class="book-description">
               উমরার বিধান, ধাপসমূহ, প্রয়োজনীয় পরামর্শ এবং সহীহ দোআসমূহ সহজ ভাষায় উপস্থাপিত একটি পূর্ণাঙ্গ নির্দেশিকা।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1733984159" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1733984159" target="_blank" rel="noopener noreferrer" class="btn btn-outline book-buy-btn" id="book-buy-bn-1"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 2 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div class="book-card" id="book-card-bn-2">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
-            <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-              <img src="/src/assets/images/hajj_umrah_handbook.jpg" alt="Performing Hajj &amp; Umrah" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
+            <div class="book-cover-wrapper" id="book-cover-bn-2">
+              <img src="/src/assets/images/hajj_umrah_handbook.jpg" alt="Performing Hajj &amp; Umrah" class="book-cover-img" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
+            <span class="book-publisher-tag">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
-            <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">হজ্জ-উমরা হ্যান্ডবুক</h3>
+            <h3 class="book-title">হজ্জ-উমরা হ্যান্ডবুক</h3>
             <!-- Description -->
-            <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
+            <p class="book-description">
               হজ্জ ও উমরার বিধান, ধাপে ধাপে করণীয়, ব্যবহারিক পরামর্শ এবং সহীহ দোআসমূহ নিয়ে একটি বিস্তারিত নির্দেশিকা।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1745830724" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1745830724" target="_blank" rel="noopener noreferrer" class="btn btn-outline book-buy-btn" id="book-buy-bn-2"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 3 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div class="book-card" id="book-card-bn-3">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
-            <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-              <img src="/src/assets/images/supplication_handbook.jpg" alt="Book of Du'ā" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer">
+            <div class="book-cover-wrapper" id="book-cover-bn-3">
+              <img src="/src/assets/images/supplication_handbook.jpg" alt="Book of Du'ā" class="book-cover-img" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">সবুজ উদ্যোগ প্রকাশনী</span>
+            <span class="book-publisher-tag">সবুজ উদ্যোগ প্রকাশনী</span>
             <!-- Book Title -->
-            <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">কুরআন হাদীস ভিত্তিক দোয়ার সংকলন</h3>
+            <h3 class="book-title">কুরআন হাদীস ভিত্তিক দোয়ার সংকলন</h3>
             <!-- Description -->
-            <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
+            <p class="book-description">
               কুরআন ও সহীহ হাদীস থেকে সংকলিত প্রয়োজনীয় ও উপকারী দোআসমূহের একটি নির্ভরযোগ্য সংকলন, যা হজ্জ ও উমরার সফরে বিশেষভাবে সহায়ক।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://sabujuddyog.com/products/details/p-book-1745831551" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
+          <a href="https://sabujuddyog.com/products/details/p-book-1745831551" target="_blank" rel="noopener noreferrer" class="btn btn-outline book-buy-btn" id="book-buy-bn-3"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
         <!-- Book 4 -->
-        <div style="background-color: var(--color-cream); border: 1px solid rgba(197, 160, 61, 0.12); border-radius: 8px; padding: 2.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.01); transition: transform var(--transition-normal), box-shadow var(--transition-normal); flex: 1 1 220px; max-width: 280px; width: 100%; box-sizing: border-box;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(197, 160, 61, 0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.01)';">
+        <div class="book-card" id="book-card-bn-4">
           <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
             <!-- Book Cover Image -->
-            <div style="width: 110px; aspect-ratio: 3 / 4; margin-bottom: 1.5rem; border-radius: 4px; overflow: hidden; box-shadow: 5px 8px 18px rgba(0,0,0,0.15); transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-              <img src="/src/assets/images/getting_best_out_of_hajj.jpg" alt="Getting the Best out of Al-Hajj" style="width: 100%; height: 100%; object-fit: fill;" referrerpolicy="no-referrer">
+            <div class="book-cover-wrapper" id="book-cover-bn-4">
+              <img src="/src/assets/images/getting_best_out_of_hajj.jpg" alt="Getting the Best out of Al-Hajj" class="book-cover-img book-cover-img-fill" referrerpolicy="no-referrer">
             </div>
             <!-- Publisher Tag -->
-            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold-dark); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.5rem; display: block;">Darussalam Publications</span>
+            <span class="book-publisher-tag">Darussalam Publications</span>
             <!-- Book Title -->
-            <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--color-navy-dark); margin-bottom: 0.75rem; font-weight: 600; line-height: 1.3;">Getting the Best out of Al-Hajj</h3>
+            <h3 class="book-title">Getting the Best out of Al-Hajj</h3>
             <!-- Description -->
-            <p style="color: var(--color-text-light); font-size: 0.82rem; line-height: 1.6; font-weight: 300; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.8em;">
+            <p class="book-description">
               হজ্জকে আরও ফলপ্রসূ করতে প্রয়োজনীয় ব্যবহারিক পরামর্শ, স্বাস্থ্যবিষয়ক নির্দেশনা এবং ঈমানী ও আত্মশুদ্ধিমূলক দিকনির্দেশনা সম্বলিত একটি মূল্যবান গ্রন্থ।
             </p>
           </div>
           <!-- Button -->
-          <a href="https://darussalampublication.com/product/getting-the-best-out-of-al-hajj-pilgrimage/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-size: 0.8rem; border-radius: 4px; width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
+          <a href="https://darussalampublication.com/product/getting-the-best-out-of-al-hajj-pilgrimage/" target="_blank" rel="noopener noreferrer" class="btn btn-outline book-buy-btn" id="book-buy-bn-4"><i class="fa-solid fa-cart-shopping" style="font-size: 0.75rem;"></i> কোথায় পাবেন</a>
         </div>
 
       </div>
