@@ -17,6 +17,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0C1033">
 
+  <!-- Page Scroll & Restoration Controller -->
+  <script>
+    (function() {
+      try {
+        var isReload = false;
+        var isBackForward = false;
+        var entries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        if (entries && entries.length > 0) {
+          isReload = entries[0].type === 'reload';
+          isBackForward = entries[0].type === 'back_forward';
+        } else if (performance.navigation) {
+          isReload = performance.navigation.type === 1;
+          isBackForward = performance.navigation.type === 2;
+        }
+
+        var isLangSwitch = false;
+        try {
+          var raw = sessionStorage.getItem('hajj_lang_switch');
+          if (raw) {
+            var data = JSON.parse(raw);
+            if (data && (Date.now() - data.timestamp < 15000)) {
+              isLangSwitch = true;
+            } else {
+              sessionStorage.removeItem('hajj_lang_switch');
+            }
+          }
+        } catch (e) {}
+
+        var hasAnchorHash = !!(window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#');
+
+        if ('scrollRestoration' in history) {
+          if (isBackForward) {
+            history.scrollRestoration = 'auto';
+          } else {
+            history.scrollRestoration = 'manual';
+          }
+        }
+
+        if ((isReload || !isBackForward) && !isLangSwitch && !hasAnchorHash) {
+          window.scrollTo(0, 0);
+        }
+      } catch (err) {}
+    })();
+  </script>
+
   <!-- Favicons & Web Manifest -->
   <link rel="icon" type="image/png" sizes="32x32" href="/src/assets/images/icon.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/src/assets/images/icon.png">
@@ -307,7 +352,7 @@
 
 
   <!-- Why Choose Section -->
-  <section class="why-choose-section" style="background-color: var(--color-white); padding: 5rem 0;">
+  <section id="approach" class="why-choose-section" style="background-color: var(--color-white); padding: 5rem 0;">
     <div class="container">
       <div class="section-header">
         <span class="section-tag">OUR APPROACH</span>
@@ -446,7 +491,7 @@
 
 
   <!-- Our Founding Team Section -->
-  <section class="why-choose-section" style="background-color: var(--color-white); border-top: 1px solid rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.02); padding: 5rem 0;">
+  <section id="team" class="why-choose-section" style="background-color: var(--color-white); border-top: 1px solid rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.02); padding: 5rem 0;">
     <div class="container" style="max-width: 1150px; margin: 0 auto; padding: 0 1rem;">
       <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
         <span class="section-tag" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-gold-dark); font-weight: 700; display: block; margin-bottom: 0.5rem; letter-spacing: 0.05em; text-transform: uppercase;">Sincere Foundations</span>
@@ -479,7 +524,7 @@
 
 
   <!-- Call to Action Section -->
-  <section class="cta-hub-section">
+  <section class="cta-hub-section" id="about-cta">
     <div class="cta-hub-bg-overlay"></div>
     <div class="container">
       <div class="cta-hub-content">
