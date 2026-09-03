@@ -175,10 +175,46 @@ function restoreLanguageSwitchPosition() {
   return null;
 }
 
-// Attempt immediate restore as soon as DOM is ready or script executes
-restoreLanguageSwitchPosition();
+// Navigation Type Detection Utility
+function getAppNavigationType() {
+  try {
+    const entries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+    if (entries && entries.length > 0) {
+      return entries[0].type; // 'reload', 'navigate', 'back_forward', 'prerender'
+    }
+    if (performance.navigation) {
+      if (performance.navigation.type === 1) return 'reload';
+      if (performance.navigation.type === 2) return 'back_forward';
+    }
+  } catch (e) {}
+  return 'navigate';
+}
 
-// Ensure manual scroll restoration before reload/navigation unless switching language
+const initialNavType = getAppNavigationType();
+const isReloadNavigation = initialNavType === 'reload';
+const isBackForwardNavigation = initialNavType === 'back_forward';
+const hasInitialAnchorHash = !!(window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#');
+
+// On Back/Forward navigation, allow automatic scroll restoration so browser restores previous position
+if (isBackForwardNavigation && 'scrollRestoration' in history) {
+  history.scrollRestoration = 'auto';
+} else if ('scrollRestoration' in history) {
+  // On reloads (F5, Ctrl+F5, Reload button) and fresh visits, set manual scroll restoration so page starts at top
+  history.scrollRestoration = 'manual';
+}
+
+// Attempt immediate restore for language switch (protected mechanism)
+const initialRestoredLanguageState = restoreLanguageSwitchPosition();
+
+// If this is a page reload (F5, Ctrl+F5, Reload button) without anchor hash and not language switch:
+// guarantee top scroll position immediately before any rendering or animation binding
+if (isReloadNavigation && !initialRestoredLanguageState && !hasInitialAnchorHash) {
+  if (window.scrollY !== 0) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+// Ensure manual scroll restoration before reload/refresh unless switching language
 window.addEventListener('beforeunload', () => {
   try {
     if (!sessionStorage.getItem('hajj_lang_switch') && 'scrollRestoration' in history) {
@@ -194,16 +230,41 @@ window.addEventListener('pageshow', (event) => {
   }
 });
 
-// Once page is initialized, enable standard browser scroll restoration for subsequent in-page interactions
-window.addEventListener('load', () => {
+// When user navigates forward to another page via an internal link, allow browser
+// to record this page's scroll position in session history so Back/Forward can restore it
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const href = link.getAttribute('href');
+  if (!href || href.startsWith('#') || href.startsWith('javascript:') || link.classList.contains('lang-toggle-btn')) {
+    return;
+  }
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'auto';
   }
-});
+}, true);
 
 
 function initAllApp() {
   const restoredState = restoreLanguageSwitchPosition();
+  const currentNavType = getAppNavigationType();
+  const isReload = currentNavType === 'reload';
+  const hasAnchor = !!(window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#');
+
+  // If reload without anchor and not language switch, ensure top scroll and reset navbar
+  if (isReload && !restoredState && !hasAnchor) {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    if (window.scrollY !== 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    const navbar = document.getElementById('navbar');
+    if (navbar) {
+      navbar.classList.remove('scrolled');
+    }
+  }
+
   initStickyNavbar();
   initMobileMenu();
   initLanguageSwitcher();
