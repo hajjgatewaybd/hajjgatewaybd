@@ -1,7 +1,209 @@
 // script.js - Pure Vanilla JS for Hajj Gateway Website
 
+// 0. Scroll Context & Language Switch Restoration Engine
+function captureCurrentScrollContext() {
+  const currentY = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight;
+  const winHeight = window.innerHeight;
+  const maxScroll = Math.max(1, docHeight - winHeight);
+  const scrollRatio = Math.min(1, Math.max(0, currentY / maxScroll));
+
+  // If very near the top, mark as top
+  if (currentY < 100) {
+    return {
+      sectionId: 'top',
+      sectionOffset: 0,
+      scrollRatio: 0,
+      scrollY: 0,
+      timestamp: Date.now()
+    };
+  }
+
+  // If near the bottom of the document
+  if (currentY + winHeight >= docHeight - 60) {
+    return {
+      sectionId: 'bottom',
+      sectionOffset: 0,
+      scrollRatio: 1,
+      scrollY: currentY,
+      timestamp: Date.now()
+    };
+  }
+
+  const sectionSelectors = [
+    'section[id]',
+    'header[id]',
+    'div[id="packages"]',
+    'div[id="about"]',
+    'div[id="contact"]'
+  ];
+  const candidateElements = Array.from(document.querySelectorAll(sectionSelectors.join(', ')));
+
+  const validSections = candidateElements.filter(el => {
+    if (!el.id || el.id === 'navbar' || el.id === 'global-tooltip' || el.id === 'nav-menu') return false;
+    const rect = el.getBoundingClientRect();
+    return rect.height > 30;
+  });
+
+  const navbar = document.getElementById('navbar');
+  const navHeight = navbar ? navbar.offsetHeight : 80;
+
+  let bestSection = null;
+  let bestOffset = 0;
+  let bestScore = -Infinity;
+
+  validSections.forEach(section => {
+    const rect = section.getBoundingClientRect();
+    const sectionTop = rect.top;
+    const sectionBottom = rect.bottom;
+
+    // Check overlap with reading zone [navHeight, winHeight * 0.75]
+    const readingTop = navHeight;
+    const readingBottom = winHeight * 0.75;
+    const visibleTop = Math.max(readingTop, sectionTop);
+    const visibleBottom = Math.min(readingBottom, sectionBottom);
+    const overlapHeight = Math.max(0, visibleBottom - visibleTop);
+
+    if (sectionTop <= winHeight * 0.55 && sectionBottom > navHeight + 30) {
+      const score = overlapHeight - Math.abs(sectionTop - navHeight) * 0.4;
+      if (score > bestScore) {
+        bestScore = score;
+        bestSection = section;
+        bestOffset = Math.max(0, Math.round(navHeight - sectionTop));
+      }
+    }
+  });
+
+  if (!bestSection && validSections.length > 0) {
+    for (let i = validSections.length - 1; i >= 0; i--) {
+      const rect = validSections[i].getBoundingClientRect();
+      if (rect.top <= winHeight * 0.55) {
+        bestSection = validSections[i];
+        bestOffset = Math.max(0, Math.round(navHeight - rect.top));
+        break;
+      }
+    }
+  }
+
+  return {
+    sectionId: bestSection ? bestSection.id : null,
+    sectionOffset: bestOffset,
+    scrollRatio: scrollRatio,
+    scrollY: currentY,
+    timestamp: Date.now()
+  };
+}
+
+let currentRestoredState = null;
+
+function restoreLanguageSwitchPosition() {
+  if (currentRestoredState) return currentRestoredState;
+
+  let raw = null;
+  try {
+    raw = sessionStorage.getItem('hajj_lang_switch');
+  } catch (e) {}
+  if (!raw) return null;
+
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {}
+
+  // Remove immediately so subsequent reloads (F5) will NOT restore
+  try {
+    sessionStorage.removeItem('hajj_lang_switch');
+  } catch (e) {}
+
+  if (!data || (Date.now() - data.timestamp > 15000)) {
+    return null;
+  }
+
+  if (data.sectionId === 'top' || (data.scrollY !== undefined && data.scrollY < 100)) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    currentRestoredState = { targetY: 0, sectionId: 'top' };
+    return currentRestoredState;
+  }
+
+  const docHeight = document.documentElement.scrollHeight;
+  const winHeight = window.innerHeight;
+  const maxScroll = Math.max(0, docHeight - winHeight);
+
+  if (data.sectionId === 'bottom' || (data.scrollRatio && data.scrollRatio >= 0.98)) {
+    window.scrollTo({ top: maxScroll, behavior: 'instant' });
+    const navbar = document.getElementById('navbar');
+    if (navbar && maxScroll > 50) navbar.classList.add('scrolled');
+    currentRestoredState = { targetY: maxScroll, sectionId: 'bottom' };
+    return currentRestoredState;
+  }
+
+  let targetY = 0;
+  const navbar = document.getElementById('navbar');
+  const navHeight = navbar ? navbar.offsetHeight : 80;
+
+  if (data.sectionId) {
+    const targetEl = document.getElementById(data.sectionId);
+    if (targetEl) {
+      const rect = targetEl.getBoundingClientRect();
+      const sectionTop = rect.top + window.scrollY;
+      targetY = Math.max(0, sectionTop - navHeight + 10);
+      if (data.sectionOffset && data.sectionOffset > 0) {
+        const maxOffset = Math.max(0, targetEl.offsetHeight - winHeight + navHeight);
+        targetY += Math.min(data.sectionOffset, maxOffset);
+      }
+    }
+  }
+
+  // Fallback to proportional scrollRatio or scrollY if section wasn't found
+  if (targetY === 0 && (data.scrollRatio > 0 || data.scrollY > 0)) {
+    if (data.scrollRatio > 0 && maxScroll > 0) {
+      targetY = Math.round(data.scrollRatio * maxScroll);
+    } else if (data.scrollY > 0) {
+      targetY = Math.min(data.scrollY, maxScroll);
+    }
+  }
+
+  if (targetY > 0) {
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+    if (navbar && targetY > 50) {
+      navbar.classList.add('scrolled');
+    }
+    currentRestoredState = { targetY: targetY, sectionId: data.sectionId };
+    return currentRestoredState;
+  }
+
+  return null;
+}
+
+// Attempt immediate restore as soon as DOM is ready or script executes
+restoreLanguageSwitchPosition();
+
+// Ensure manual scroll restoration before reload/navigation unless switching language
+window.addEventListener('beforeunload', () => {
+  try {
+    if (!sessionStorage.getItem('hajj_lang_switch') && 'scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+  } catch (e) {}
+});
+
+// Restore auto scroll restoration for bfcache
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && 'scrollRestoration' in history) {
+    history.scrollRestoration = 'auto';
+  }
+});
+
+// Once page is initialized, enable standard browser scroll restoration for subsequent in-page interactions
+window.addEventListener('load', () => {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'auto';
+  }
+});
+
 
 function initAllApp() {
+  const restoredState = restoreLanguageSwitchPosition();
   initStickyNavbar();
   initMobileMenu();
   initLanguageSwitcher();
@@ -11,7 +213,7 @@ function initAllApp() {
   initPilgrimStepper();
   initJourneyNavigators();
   initVideoLectures();
-  initScrollAnimations();
+  initScrollAnimations(restoredState);
 }
 
 if (document.readyState === 'loading') {
@@ -26,7 +228,11 @@ function initStickyNavbar() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
   
-  let isScrolled = false;
+  if (window.scrollY > 50) {
+    navbar.classList.add('scrolled');
+  }
+
+  let isScrolled = window.scrollY > 50;
   let ticking = false;
   
   window.addEventListener('scroll', () => {
@@ -809,6 +1015,22 @@ function initLanguageSwitcher() {
   // Run on load and listen for hash changes
   updateLanguageLinks();
   window.addEventListener('hashchange', updateLanguageLinks);
+
+  // Capture position on language toggle click to preserve section in target language
+  const langBtns = document.querySelectorAll('.lang-toggle-btn');
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const href = btn.getAttribute('href');
+      if (!href || href === '#' || btn.classList.contains('active')) {
+        return;
+      }
+
+      const scrollContext = captureCurrentScrollContext();
+      try {
+        sessionStorage.setItem('hajj_lang_switch', JSON.stringify(scrollContext));
+      } catch (err) {}
+    });
+  });
 }
 
 
@@ -1166,7 +1388,7 @@ function initVideoLectures() {
 }
 
 // 9. Subtle & Performant Scroll-Triggered Animation Engine
-function initScrollAnimations() {
+function initScrollAnimations(restoredState) {
   // Respect user accessibility preference for reduced motion
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReducedMotion) {
@@ -1222,6 +1444,16 @@ function initScrollAnimations() {
   function registerReveal(el, effectClass = 'reveal-fade-up', delayMs = 0) {
     if (!el || el.dataset.revealBound) return;
     el.dataset.revealBound = 'true';
+
+    // If scroll position was restored to a section down the page,
+    // elements strictly above the current viewport should be immediately revealed without delay
+    if (restoredState && restoredState.targetY > 0) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < 0) {
+        el.classList.add('reveal-visible');
+        return;
+      }
+    }
 
     el.dataset.revealDelay = delayMs.toString();
     el.classList.add('reveal-init', effectClass);
