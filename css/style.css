@@ -3431,9 +3431,6 @@ html[lang="bn"] .hero-tagline {
 .reveal-init {
   opacity: 0;
   will-change: opacity, transform;
-  transition-property: opacity, transform;
-  transition-duration: 0.78s;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Transform Variants */
@@ -3469,6 +3466,9 @@ html[lang="bn"] .hero-tagline {
 .reveal-visible {
   opacity: 1 !important;
   transform: translate(0, 0) scale(1) !important;
+  transition-property: opacity, transform;
+  transition-duration: 0.78s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Stagger transition delay helper classes */
@@ -3547,7 +3547,7 @@ html[lang="bn"] .hero-tagline {
   .reveal-scale-card {
     transform: translateY(12px);
   }
-  .reveal-init {
+  .reveal-visible {
     transition-duration: 0.62s;
   }
 }
