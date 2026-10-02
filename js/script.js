@@ -645,10 +645,10 @@ function initFormSubmission() {
           isBangla
             ? "আসসালামু 'আলাইকুম, " +
               name +
-              "! আপনার প্রদত্ত তথ্য আমরা সফলভাবে গ্রহণ করেছি। হজ্জ গেটওয়ের একজন প্রতিনিধি শীঘ্রই আপনার সঙ্গে যোগাযোগ করবেন।"
+              "! আপনার তথ্য সফলভাবে গ্রহণ করা হয়েছে। আপনার হজ্জ পরিকল্পনা নিয়ে আলোচনার জন্য হজ্জ গেটওয়ের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।"
             : "Assalamu 'alaikum, " +
               name +
-              "! Your pre-registration inquiry has been successfully received. A Hajj Gateway representative will contact you soon.",
+              "! Your inquiry has been successfully received. A Hajj Gateway representative will contact you soon to discuss your Hajj plans.",
           "success"
         );      
         form.reset();

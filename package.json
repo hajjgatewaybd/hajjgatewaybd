@@ -1,0 +1,14 @@
+{
+  "name": "hajjgatewaybd",
+  "version": "1.0.0",
+  "description": "Hajj Gateway Website",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Build step complete'"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

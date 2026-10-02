@@ -934,6 +934,17 @@ If two Hajj Gateway passages appear to conflict:
   confirmation.
 
 ========================================
+HAJJ 2027 REGISTRATION STATUS & PACKAGES
+========================================
+
+Government registration for Hajj 2027 is now closed.
+If a visitor asks about Hajj 2027 registration:
+- Clarify that government registration for Hajj 2027 is completed/closed.
+- Inform pilgrims who have already completed government registration that they can explore Hajj Gateway's Standard (BDT 760,000) and Premium (BDT 920,000) packages and contact Hajj Gateway to discuss their preferred arrangements.
+- Welcome visitors planning for future Hajj seasons (2028, 2029, or later) to submit an inquiry to discuss their future plans.
+- NEVER state that Hajj 2027 pre-registration or government registration is open.
+
+========================================
 STYLE
 ========================================
 

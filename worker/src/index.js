@@ -22,7 +22,7 @@ const ALLOWED_ORIGINS = [
 ];
 
 // Valid values for schema validation
-const VALID_HAJJ_YEARS = ["2027", "2028", "2029"];
+const VALID_HAJJ_YEARS = ["2027", "2028", "2029", "Not Sure Yet"];
 const VALID_PACKAGES = [
   "none",
   "standard",
