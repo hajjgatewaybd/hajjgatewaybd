@@ -1,26 +1,25 @@
 /**
  * Hajj Gateway - Contact & Pre-Registration API Worker
- * Cloudflare Worker with Queue Producer and Consumer
+ * Cloudflare Worker with Queue Producer, Consumer & Dead-Letter Handling
  *
- * Security & Anti-Abuse Controls:
+ * Security & Reliability Controls:
  * 1. Strict Endpoint & Method Whitelisting (rejects /wp-json/*, ?rest_route=*, etc. with 404/405)
  * 2. Content-Type & Payload Size Validation (max 32 KB, enforces actual body size)
  * 3. Trustworthy Client IP Extraction (CF-Connecting-IP only in production)
  * 4. Distributed Edge Rate Limiting (Cloudflare WAF Rule + optional RATE_LIMITER binding + per-isolate burst fallback)
- * 5. Fail-Closed Cloudflare Turnstile Verification (with hostname check & safe Siteverify error handling)
+ * 5. Fail-Closed Cloudflare Turnstile Verification (hostname + action validation & safe Siteverify error handling)
  * 6. Server-Side Honeypot Detection (silent isolation/rejection without mechanism disclosure)
  * 7. Comprehensive Server-Side Schema, Type & Phone Validation (international-friendly)
- * 8. Exact Replay Prevention & Privacy-Safe Behavioural Message Repetition Detection
+ * 8. Keyed HMAC-SHA256 Replay Prevention (recorded only after queue acceptance) & Privacy-Safe Behavioural Repetition
  * 9. Configurable Rule-Based Spam Classification (NORMAL / SUSPICIOUS / SPAM)
- * 10. Spreadsheet / CSV Formula Injection Sanitization
- * 11. Queue Consumer Integrity, Graceful Classification Normalization & Schema Re-validation
+ * 10. Mandatory Queue Persistence (HTTP 5xx on missing/failed ENQUIRY_QUEUE)
+ * 11. Mandatory APPS_SCRIPT_SECRET, Full Queue Payload Re-Validation, Per-Message Batch Isolation & Recoverable DLQ
  * 12. Structured Privacy-Safe Security Logging (no secrets, tokens, or unnecessary PII)
  */
 
 import {
   CLASSIFICATIONS,
   DEFAULT_SPAM_CONFIG,
-  SPAM_CLASSIFIER_VERSION,
   buildShingleHashes,
   classifyEnquiry,
   computeSetJaccard,
@@ -45,16 +44,19 @@ const DEV_ALLOWED_TURNSTILE_HOSTNAMES = [
   "example.com"
 ];
 
+const DEFAULT_EXPECTED_TURNSTILE_ACTION = "hajj_enquiry_submit";
+
 const DEFAULT_APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbzXYHQPMm_MURizfGY7Xcfbe5EWFvBDsuJ8EK0IsmC96pjg0LHst-OdIixhi2C1dgZRXQ/exec";
 
 const MAX_PAYLOAD_BYTES = 32 * 1024;
 const TURNSTILE_TIMEOUT_MS = 5000;
 const APPS_SCRIPT_TIMEOUT_MS = 10000;
+const MAX_QUEUE_ATTEMPTS = 5;
 
 // Valid values for schema validation
-const VALID_HAJJ_YEARS = ["2027", "2028", "2029", "Not Sure Yet"];
-const VALID_PACKAGES = [
+export const VALID_HAJJ_YEARS = ["2027", "2028", "2029", "Not Sure Yet"];
+export const VALID_PACKAGES = [
   "none",
   "standard",
   "premium",
@@ -62,7 +64,7 @@ const VALID_PACKAGES = [
   "Standard Package",
   "Premium Package"
 ];
-const VALID_HEARD_ABOUT = [
+export const VALID_HEARD_ABOUT = [
   "Recommended by someone",
   "Facebook",
   "Google Search",
@@ -85,6 +87,62 @@ const MESSAGE_TRACKING_WINDOW_MS = 30 * 60 * 1000; // 30 minutes behavioural mes
 const MAX_TRACKED_MESSAGES = 250;
 const MAX_RATE_LIMIT_ENTRIES = 2000;
 const MAX_REPLAY_ENTRIES = 2000;
+
+// Ephemeral per-isolate HMAC key & shingle salt (lazy-initialized on first use; never hardcoded)
+let ephemeralHmacKeyPromise = null;
+let configuredHmacSecret = null;
+let configuredHmacKeyPromise = null;
+let ephemeralShingleSalt = null;
+
+function getShingleSalt() {
+  if (ephemeralShingleSalt === null) {
+    ephemeralShingleSalt = crypto.getRandomValues(new Uint32Array(1))[0];
+  }
+  return ephemeralShingleSalt;
+}
+
+async function getHmacKey(env) {
+  const envSecret =
+    typeof env?.FINGERPRINT_HMAC_KEY === "string" ? env.FINGERPRINT_HMAC_KEY.trim() : "";
+
+  if (envSecret.length > 0) {
+    if (configuredHmacSecret !== envSecret || !configuredHmacKeyPromise) {
+      configuredHmacSecret = envSecret;
+      const keyBytes = new TextEncoder().encode(envSecret);
+      configuredHmacKeyPromise = crypto.subtle.importKey(
+        "raw",
+        keyBytes,
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+    }
+    return configuredHmacKeyPromise;
+  }
+
+  if (!ephemeralHmacKeyPromise) {
+    const randomBytes = crypto.getRandomValues(new Uint8Array(32));
+    ephemeralHmacKeyPromise = crypto.subtle.importKey(
+      "raw",
+      randomBytes,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+  }
+  return ephemeralHmacKeyPromise;
+}
+
+/**
+ * Compute keyed HMAC-SHA256 hex digest for privacy-safe replay and similarity fingerprints.
+ */
+async function hmacSha256Hex(env, input) {
+  const key = await getHmacKey(env);
+  const msgBytes = new TextEncoder().encode(input);
+  const sig = await crypto.subtle.sign("HMAC", key, msgBytes);
+  const bytes = new Uint8Array(sig);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /**
  * Reset in-memory caches (intended for automated unit/integration testing).
@@ -161,8 +219,7 @@ async function checkRateLimit(env, clientIp) {
         return { limited: true, source: "cloudflare_binding" };
       }
     } catch (err) {
-      // Fail open on optional binding transient error and fall back to isolate guard + WAF
-      console.warn("Security Notice: RATE_LIMITER binding error, continuing with fallback:", {
+      console.warn("Security Notice: RATE_LIMITER binding error, continuing with fallback", {
         error: err?.message || String(err)
       });
     }
@@ -190,19 +247,22 @@ async function checkRateLimit(env, clientIp) {
 }
 
 /**
- * Check for exact rapid duplicate/replayed submissions (5-minute window).
+ * Read-only check for exact rapid duplicate/replayed submissions (5-minute window).
  */
-function isReplayedSubmission(hash) {
+function hasRecentReplay(hash) {
   cleanupMemoryCache();
   const now = Date.now();
   const lastSeen = recentSubmissionHashes.get(hash);
+  return Boolean(lastSeen && now - lastSeen < REPLAY_WINDOW_MS);
+}
 
-  if (lastSeen && now - lastSeen < REPLAY_WINDOW_MS) {
-    return true;
-  }
-
-  recentSubmissionHashes.set(hash, now);
-  return false;
+/**
+ * Record replay fingerprint ONLY after queue delivery succeeds so failed queue sends
+ * do not lock out legitimate user retries.
+ */
+function recordReplaySubmission(hash) {
+  cleanupMemoryCache();
+  recentSubmissionHashes.set(hash, Date.now());
 }
 
 /**
@@ -254,7 +314,6 @@ export function isValidPhone(phone) {
   const phoneRegex = /^[+]?[0-9\s\-().]{6,25}$/;
   if (!phoneRegex.test(trimmed)) return false;
 
-  // Reject consecutive punctuation spam like "---" or "..."
   if (/[\-.()]{3,}/.test(trimmed)) return false;
 
   const digits = trimmed.replace(/\D/g, "");
@@ -280,7 +339,8 @@ function getAllowedTurnstileHostnames(env, environment) {
 }
 
 /**
- * Verify Cloudflare Turnstile token server-side with fail-closed production enforcement.
+ * Verify Cloudflare Turnstile token server-side with fail-closed production enforcement,
+ * hostname validation, and action validation.
  */
 export async function verifyTurnstileToken(env, token, remoteIp) {
   const environment = String(env?.ENVIRONMENT || "production").trim().toLowerCase();
@@ -366,47 +426,48 @@ export async function verifyTurnstileToken(env, token, remoteIp) {
       };
     }
 
-    // Optional action check if explicitly configured
-    if (
+    // Enforce expected Turnstile widget action
+    const expectedAction =
       typeof env?.EXPECTED_TURNSTILE_ACTION === "string" &&
-      env.EXPECTED_TURNSTILE_ACTION.trim().length > 0 &&
-      outcome.action !== env.EXPECTED_TURNSTILE_ACTION.trim()
-    ) {
+      env.EXPECTED_TURNSTILE_ACTION.trim().length > 0
+        ? env.EXPECTED_TURNSTILE_ACTION.trim()
+        : DEFAULT_EXPECTED_TURNSTILE_ACTION;
+
+    const receivedAction =
+      typeof outcome.action === "string" ? outcome.action.trim() : "";
+
+    if (!receivedAction || receivedAction !== expectedAction) {
       return {
         success: false,
         actionMismatch: true,
+        receivedAction: receivedAction || "missing",
+        expectedAction,
         error: "Turnstile action verification failed"
       };
     }
 
     return {
       success: true,
-      hostname: receivedHostname
+      hostname: receivedHostname,
+      action: receivedAction
     };
   } catch (err) {
     return {
       success: false,
       serviceError: true,
-      error: err?.name === "TimeoutError" ? "Turnstile verification timeout" : "Turnstile verification network error"
+      error:
+        err?.name === "TimeoutError"
+          ? "Turnstile verification timeout"
+          : "Turnstile verification network error"
     };
   }
 }
 
 /**
- * Compute SHA-256 hex digest of a string.
- */
-async function sha256Hex(input) {
-  const msgBuffer = new TextEncoder().encode(input);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * Compute exact replay hash including packageInterest and normalized message,
+ * Compute keyed exact-replay fingerprint including packageInterest and normalized message,
  * so pilgrims updating their package choice or message are not blocked as duplicates.
  */
-async function computeSubmissionHash(data) {
+async function computeSubmissionHash(env, data) {
   const normalizedMsg = normalizeMessageText(data.message || "");
   const normalized = [
     (data.name || "").trim().toLowerCase(),
@@ -417,26 +478,27 @@ async function computeSubmissionHash(data) {
     String(data.numPilgrims || 1),
     normalizedMsg
   ].join("|");
-  return sha256Hex(normalized);
+  return hmacSha256Hex(env, `replay:${normalized}`);
 }
 
 /**
- * Privacy-safe behavioural check for repeated or highly similar message content
- * across recent submissions (stores only hashes and shingle integers, no PII or raw text).
+ * Compute keyed message & contact fingerprints for behavioural repetition checks
+ * (stores only keyed HMAC digests and salted 32-bit shingle hashes — zero raw PII/text).
  */
-async function checkAndRecordMessageRepetition(data) {
-  cleanupMemoryCache();
+async function prepareMessageFingerprint(env, data) {
   const normalizedMsg = normalizeMessageText(data.message || "");
   if (normalizedMsg.length < DEFAULT_SPAM_CONFIG.minMessageLengthForSimilarity) {
-    return false;
+    return null;
   }
 
-  const msgHash = await sha256Hex(normalizedMsg);
-  const contactHash = await sha256Hex(
-    `${(data.email || "").trim().toLowerCase()}|${(data.phone || "").trim()}`
+  const msgHash = await hmacSha256Hex(env, `msg:${normalizedMsg}`);
+  const contactHash = await hmacSha256Hex(
+    env,
+    `contact:${(data.email || "").trim().toLowerCase()}|${(data.phone || "").trim()}`
   );
-  const shingles = buildShingleHashes(normalizedMsg);
+  const shingles = buildShingleHashes(normalizedMsg, getShingleSalt());
 
+  cleanupMemoryCache();
   let isRepeated = false;
   for (const entry of recentMessageFingerprints.values()) {
     const exactMatch = entry.msgHash === msgHash;
@@ -450,44 +512,241 @@ async function checkAndRecordMessageRepetition(data) {
     }
   }
 
-  recentMessageFingerprints.set(`${msgHash}:${contactHash}:${Date.now()}`, {
-    msgHash,
-    contactHash,
-    shingles,
-    timestamp: Date.now()
-  });
-
-  return isRepeated;
+  return {
+    isRepeated,
+    record() {
+      cleanupMemoryCache();
+      recentMessageFingerprints.set(`${msgHash}:${contactHash}:${Date.now()}`, {
+        msgHash,
+        contactHash,
+        shingles,
+        timestamp: Date.now()
+      });
+    }
+  };
 }
 
 /**
- * Normalize classification metadata in Queue Consumer to preserve backward compatibility
- * even if an older or malformed message lacks classification fields.
+ * Validate complete queue consumer payload before forwarding to Google Apps Script.
  */
-function normalizeQueueClassification(data) {
-  const validClassifications = Object.values(CLASSIFICATIONS);
-  const classification =
-    typeof data.classification === "string" &&
-    validClassifications.includes(data.classification.trim().toUpperCase())
-      ? data.classification.trim().toUpperCase()
-      : CLASSIFICATIONS.NORMAL;
+export function validateQueuePayload(data) {
+  const errors = [];
 
-  const parsedScore = Number(data.spamScore);
-  const spamScore =
-    Number.isFinite(parsedScore) && parsedScore >= 0 ? Math.round(parsedScore) : 0;
-
-  let spamReasons = "";
-  if (Array.isArray(data.spamReasons)) {
-    spamReasons = data.spamReasons
-      .filter((r) => typeof r === "string" && r.trim().length > 0)
-      .map((r) => sanitizeString(r, 50))
-      .slice(0, 15)
-      .join(",");
-  } else if (typeof data.spamReasons === "string") {
-    spamReasons = sanitizeString(data.spamReasons, 250);
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { valid: false, errors: ["Payload must be a plain object"] };
   }
 
-  return { classification, spamScore, spamReasons };
+  if (
+    typeof data.enquiryId !== "string" ||
+    data.enquiryId.trim().length < 5 ||
+    data.enquiryId.trim().length > 50
+  ) {
+    errors.push("Invalid enquiryId");
+  }
+
+  if (
+    typeof data.name !== "string" ||
+    data.name.trim().length < 2 ||
+    data.name.trim().length > 100
+  ) {
+    errors.push("Invalid name");
+  }
+
+  if (!isValidPhone(data.phone)) {
+    errors.push("Invalid phone");
+  }
+
+  if (!isValidEmail(data.email)) {
+    errors.push("Invalid email");
+  }
+
+  if (typeof data.hajjYear !== "string" || !VALID_HAJJ_YEARS.includes(data.hajjYear.trim())) {
+    errors.push("Invalid hajjYear");
+  }
+
+  if (
+    typeof data.packageInterest !== "string" ||
+    !VALID_PACKAGES.includes(data.packageInterest.trim())
+  ) {
+    errors.push("Invalid packageInterest");
+  }
+
+  const parsedPilgrims =
+    typeof data.numPilgrims === "number"
+      ? data.numPilgrims
+      : typeof data.numPilgrims === "string" && /^\d+$/.test(data.numPilgrims.trim())
+      ? Number(data.numPilgrims.trim())
+      : NaN;
+
+  if (!Number.isInteger(parsedPilgrims) || parsedPilgrims < 1 || parsedPilgrims > 50) {
+    errors.push("Invalid numPilgrims");
+  }
+
+  if (
+    data.heardAbout !== undefined &&
+    data.heardAbout !== null &&
+    (typeof data.heardAbout !== "string" ||
+      data.heardAbout.trim().length > 50 ||
+      !VALID_HEARD_ABOUT.includes(data.heardAbout.trim()))
+  ) {
+    errors.push("Invalid heardAbout");
+  }
+
+  if (
+    data.referrerName !== undefined &&
+    data.referrerName !== null &&
+    (typeof data.referrerName !== "string" || data.referrerName.trim().length > 100)
+  ) {
+    errors.push("Invalid referrerName");
+  }
+
+  if (
+    data.message !== undefined &&
+    data.message !== null &&
+    (typeof data.message !== "string" || data.message.trim().length > 2000)
+  ) {
+    errors.push("Invalid message length or type");
+  }
+
+  const validClassifications = Object.values(CLASSIFICATIONS);
+  if (
+    typeof data.classification !== "string" ||
+    !validClassifications.includes(data.classification.trim().toUpperCase())
+  ) {
+    errors.push("Invalid or missing classification");
+  }
+
+  if (
+    typeof data.spamScore !== "number" ||
+    !Number.isInteger(data.spamScore) ||
+    data.spamScore < 0
+  ) {
+    errors.push("Invalid or missing spamScore");
+  }
+
+  if (
+    !Array.isArray(data.spamReasons) ||
+    data.spamReasons.length > 20 ||
+    data.spamReasons.some((r) => typeof r !== "string" || r.trim().length === 0 || r.length > 64)
+  ) {
+    errors.push("Invalid or missing spamReasons");
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    normalized: {
+      enquiryId: data.enquiryId.trim(),
+      name: sanitizeString(data.name, 100),
+      phone: sanitizeString(data.phone, 25),
+      email: sanitizeString(data.email, 100),
+      hajjYear: data.hajjYear.trim(),
+      packageInterest: data.packageInterest.trim(),
+      numPilgrims: parsedPilgrims,
+      heardAbout: sanitizeString(data.heardAbout || "", 50),
+      referrerName: sanitizeString(data.referrerName || "", 100),
+      message: sanitizeString(data.message || "", 2000),
+      source: sanitizeString(String(data.source || "Website Form"), 50),
+      classification: data.classification.trim().toUpperCase(),
+      spamScore: data.spamScore,
+      spamReasons: data.spamReasons.map((r) => sanitizeString(r, 50)).join(",")
+    }
+  };
+}
+
+/**
+ * Send failed or invalid queue message to explicit Dead-Letter Queue (ENQUIRY_DLQ) if bound.
+ * Returns true if safely persisted to DLQ and acknowledged, false if caller should fall back to retry().
+ */
+async function routeMessageToDeadLetterQueue(env, message, failureReason, details = []) {
+  const enquiryId =
+    message?.body && typeof message.body.enquiryId === "string"
+      ? message.body.enquiryId
+      : "unknown";
+
+  if (env?.ENQUIRY_DLQ && typeof env.ENQUIRY_DLQ.send === "function") {
+    try {
+      await env.ENQUIRY_DLQ.send({
+        deadLetteredAt: new Date().toISOString(),
+        messageId: message?.id || "unknown",
+        attempts: message?.attempts || 1,
+        failureReason,
+        details,
+        enquiryId,
+        payload: message?.body
+      });
+
+      console.error("Message routed to Dead-Letter Queue", {
+        event: "queue_dead_lettered",
+        messageId: message?.id,
+        enquiryId,
+        attempts: message?.attempts || 1,
+        failureReason
+      });
+
+      message.ack();
+      return true;
+    } catch (dlqErr) {
+      console.error("Dead-Letter Queue send failed; retaining message via retry", {
+        event: "dlq_send_failed",
+        messageId: message?.id,
+        enquiryId,
+        error: dlqErr?.message || String(dlqErr)
+      });
+      return false;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Per-message retry or dead-letter routing so one failing message never aborts the batch
+ * and messages are never silently acknowledged and dropped.
+ */
+async function handleQueueMessageFailure(env, message, failureReason, errorMessage) {
+  const attempts = Number(message?.attempts) || 1;
+  const enquiryId =
+    message?.body && typeof message.body.enquiryId === "string"
+      ? message.body.enquiryId
+      : "unknown";
+
+  if (attempts >= MAX_QUEUE_ATTEMPTS) {
+    const deadLettered = await routeMessageToDeadLetterQueue(env, message, failureReason, [
+      errorMessage
+    ]);
+    if (!deadLettered) {
+      // Rely on Cloudflare Queue consumer `dead_letter_queue` / max_retries when ENQUIRY_DLQ is unbound
+      console.error("Max attempts reached; deferring to Cloudflare Queue dead_letter_queue via retry", {
+        event: "queue_max_attempts_retry_dlq",
+        messageId: message?.id,
+        enquiryId,
+        attempts,
+        failureReason
+      });
+      if (typeof message?.retry === "function") {
+        message.retry();
+      }
+    }
+    return;
+  }
+
+  const delaySeconds = Math.min(300, 15 * Math.pow(2, Math.max(0, attempts - 1)));
+  console.warn("Scheduling queue message retry", {
+    event: "queue_message_retry",
+    messageId: message?.id,
+    enquiryId,
+    attempt: attempts,
+    delaySeconds,
+    failureReason
+  });
+
+  if (typeof message?.retry === "function") {
+    message.retry({ delaySeconds });
+  }
 }
 
 function jsonResponse(body, status, corsHeaders, extraHeaders = {}) {
@@ -635,7 +894,7 @@ export default {
     }
 
     // ==============================================================
-    // 7. Fail-Closed Cloudflare Turnstile Verification
+    // 7. Fail-Closed Cloudflare Turnstile Verification (Secret + Hostname + Action)
     // ==============================================================
     const turnstileToken = rawBody.turnstileToken || rawBody["cf-turnstile-response"] || "";
     const turnstileResult = await verifyTurnstileToken(env, turnstileToken, clientIp);
@@ -696,6 +955,25 @@ export default {
         );
       }
 
+      if (turnstileResult.actionMismatch) {
+        console.warn("Security Alert: Turnstile action mismatch", {
+          event: "turnstile_action_mismatch",
+          receivedAction: turnstileResult.receivedAction,
+          expectedAction: turnstileResult.expectedAction,
+          country,
+          rayId
+        });
+
+        return jsonResponse(
+          {
+            success: false,
+            error: "Security verification action mismatch. Please refresh and try again."
+          },
+          403,
+          corsHeaders
+        );
+      }
+
       console.warn("Security Alert: Turnstile verification failed", {
         event: "turnstile_failed",
         errorCodes: turnstileResult["error-codes"] || [],
@@ -729,7 +1007,6 @@ export default {
         rayId
       });
 
-      // Generic error without disclosing honeypot detection
       return jsonResponse(
         {
           success: false,
@@ -833,7 +1110,7 @@ export default {
     }
 
     // ==============================================================
-    // 10. Sanitization & Exact Replay Prevention
+    // 10. Sanitization & Keyed Exact-Replay Check (Read-Only Before Queue Acceptance)
     // ==============================================================
     const validatedData = {
       name: sanitizeString(rawName, 100),
@@ -847,8 +1124,8 @@ export default {
       message: sanitizeString(rawMessage || "", 2000)
     };
 
-    const submissionHash = await computeSubmissionHash(validatedData);
-    if (isReplayedSubmission(submissionHash)) {
+    const submissionHash = await computeSubmissionHash(env, validatedData);
+    if (hasRecentReplay(submissionHash)) {
       console.warn("Security Alert: Duplicate / replayed submission detected", {
         event: "duplicate_submission",
         hashPrefix: submissionHash.slice(0, 12),
@@ -868,14 +1145,33 @@ export default {
 
     // ==============================================================
     // 11. Server-Side Rule-Based Spam Classification & Repetition Check
-    //     (Never trusts frontend-supplied classification fields)
     // ==============================================================
-    const isRepeatedContent = await checkAndRecordMessageRepetition(validatedData);
-    const spamAssessment = classifyEnquiry(validatedData, { isRepeatedContent });
+    const fingerprintState = await prepareMessageFingerprint(env, validatedData);
+    const spamAssessment = classifyEnquiry(validatedData, {
+      isRepeatedContent: Boolean(fingerprintState?.isRepeated)
+    });
 
     // ==============================================================
-    // 12. Generate Secure Unique Enquiry ID and Enqueue
+    // 12. Mandatory Queue Acceptance (Fail 5xx if binding missing or send fails)
     // ==============================================================
+    if (!env?.ENQUIRY_QUEUE || typeof env.ENQUIRY_QUEUE.send !== "function") {
+      console.error("Critical Configuration Error: ENQUIRY_QUEUE binding missing", {
+        event: "queue_binding_missing",
+        environment,
+        country,
+        rayId
+      });
+
+      return jsonResponse(
+        {
+          success: false,
+          error: "Enquiry service is temporarily unavailable. Please try again shortly."
+        },
+        503,
+        corsHeaders
+      );
+    }
+
     try {
       const enquiryId =
         "HG-" +
@@ -896,10 +1192,12 @@ export default {
         classifierVersion: spamAssessment.version
       };
 
-      if (env?.ENQUIRY_QUEUE && typeof env.ENQUIRY_QUEUE.send === "function") {
-        await env.ENQUIRY_QUEUE.send(enquiryPayload);
-      } else {
-        console.warn("ENQUIRY_QUEUE binding not present. Logging validated enquiry locally.");
+      await env.ENQUIRY_QUEUE.send(enquiryPayload);
+
+      // Record replay & repetition fingerprints ONLY after confirmed queue acceptance
+      recordReplaySubmission(submissionHash);
+      if (fingerprintState) {
+        fingerprintState.record();
       }
 
       console.log("Enquiry validated and queued", {
@@ -929,6 +1227,7 @@ export default {
       console.error("Failed to enqueue enquiry", {
         event: "queue_send_failed",
         error: err?.message || String(err),
+        country,
         rayId
       });
 
@@ -944,71 +1243,87 @@ export default {
   },
 
   // ==============================================================
-  // 13. Cloudflare Queue Consumer with Trust Boundary Validation
+  // 13. Cloudflare Queue Consumer with Full Validation, Mandatory Auth & Recoverable DLQ
   // ==============================================================
   async queue(batch, env, ctx) {
     const scriptUrl =
       (typeof env?.APPS_SCRIPT_URL === "string" && env.APPS_SCRIPT_URL.trim()) ||
       DEFAULT_APPS_SCRIPT_URL;
+    const appsScriptSecret =
+      typeof env?.APPS_SCRIPT_SECRET === "string" ? env.APPS_SCRIPT_SECRET.trim() : "";
 
     for (const message of batch.messages) {
       const data = message?.body;
 
-      // Trust Boundary: Re-validate core fields without leaking PII in error logs
-      if (
-        !data ||
-        typeof data !== "object" ||
-        typeof data.name !== "string" ||
-        !data.name.trim() ||
-        typeof data.phone !== "string" ||
-        !data.phone.trim() ||
-        typeof data.email !== "string" ||
-        !data.email.trim() ||
-        typeof data.enquiryId !== "string" ||
-        !data.enquiryId.trim()
-      ) {
-        console.error("Queue Consumer Error: Discarding corrupted/malformed queue message", {
+      // Full Trust-Boundary Validation
+      const validation = validateQueuePayload(data);
+      if (!validation.valid) {
+        console.error("Queue Consumer Error: Invalid or incomplete queue payload", {
           event: "queue_message_invalid",
           messageId: message?.id,
-          attempt: message?.attempts
+          attempt: message?.attempts || 1,
+          errorCount: validation.errors.length,
+          errors: validation.errors
         });
-        message.ack();
+
+        const deadLettered = await routeMessageToDeadLetterQueue(
+          env,
+          message,
+          "invalid_queue_payload",
+          validation.errors
+        );
+        if (!deadLettered && typeof message?.retry === "function") {
+          message.retry();
+        }
         continue;
       }
 
-      const { classification, spamScore, spamReasons } = normalizeQueueClassification(data);
+      const safe = validation.normalized;
+
+      // Mandatory Apps Script Secret (fail safely and retry rather than sending unauthenticated)
+      if (!appsScriptSecret) {
+        console.error("Queue Consumer Error: Apps Script authentication secret is missing", {
+          event: "apps_script_secret_missing",
+          messageId: message?.id,
+          enquiryId: safe.enquiryId,
+          attempt: message?.attempts || 1
+        });
+
+        await handleQueueMessageFailure(
+          env,
+          message,
+          "apps_script_secret_missing",
+          "Apps Script authentication secret is not configured"
+        );
+        continue;
+      }
 
       console.log("Processing verified queue enquiry", {
         event: "queue_processing",
         messageId: message.id,
-        attempt: message.attempts,
-        enquiryId: data.enquiryId,
-        classification,
-        spamScore
+        attempt: message.attempts || 1,
+        enquiryId: safe.enquiryId,
+        classification: safe.classification,
+        spamScore: safe.spamScore
       });
 
       try {
         const params = new URLSearchParams();
-        params.append("name", sanitizeString(data.name, 100));
-        params.append("phone", sanitizeString(data.phone, 25));
-        params.append("email", sanitizeString(data.email, 100));
-        params.append("hajjYear", sanitizeString(String(data.hajjYear || ""), 20));
-        params.append("packageInterest", sanitizeString(String(data.packageInterest || ""), 50));
-        params.append("numPilgrims", String(parseInt(data.numPilgrims, 10) || 1));
-        params.append("heardAbout", sanitizeString(String(data.heardAbout || ""), 50));
-        params.append("referrerName", sanitizeString(String(data.referrerName || ""), 100));
-        params.append("message", sanitizeString(String(data.message || ""), 2000));
-        params.append("enquiryId", sanitizeString(data.enquiryId, 50));
-        params.append("source", sanitizeString(String(data.source || "Website Form"), 50));
-
-        // Backward-compatible classification fields for Google Apps Script & Sheets
-        params.append("classification", classification);
-        params.append("spamScore", String(spamScore));
-        params.append("spamReasons", spamReasons);
-
-        if (env?.APPS_SCRIPT_SECRET) {
-          params.append("token", env.APPS_SCRIPT_SECRET);
-        }
+        params.append("name", safe.name);
+        params.append("phone", safe.phone);
+        params.append("email", safe.email);
+        params.append("hajjYear", safe.hajjYear);
+        params.append("packageInterest", safe.packageInterest);
+        params.append("numPilgrims", String(safe.numPilgrims));
+        params.append("heardAbout", safe.heardAbout);
+        params.append("referrerName", safe.referrerName);
+        params.append("message", safe.message);
+        params.append("enquiryId", safe.enquiryId);
+        params.append("source", safe.source);
+        params.append("classification", safe.classification);
+        params.append("spamScore", String(safe.spamScore));
+        params.append("spamReasons", safe.spamReasons);
+        params.append("token", appsScriptSecret);
 
         const response = await fetch(scriptUrl, {
           method: "POST",
@@ -1021,52 +1336,74 @@ export default {
 
         if (!response.ok) {
           const text = await response.text().catch(() => "");
+          const isAuthFailure = response.status === 401 || response.status === 403;
           console.error("Google Apps Script HTTP error", {
-            event: "apps_script_http_error",
+            event: isAuthFailure ? "apps_script_auth_error" : "apps_script_http_error",
             status: response.status,
             responseSnippet: text.slice(0, 150),
-            enquiryId: data.enquiryId
+            enquiryId: safe.enquiryId
           });
 
-          throw new Error(`Google Apps Script returned HTTP ${response.status}`);
+          const err = new Error(
+            isAuthFailure
+              ? `Google Apps Script authentication failed (HTTP ${response.status})`
+              : `Google Apps Script returned HTTP ${response.status}`
+          );
+          err.failureReason = isAuthFailure ? "apps_script_auth_error" : "apps_script_http_error";
+          throw err;
         }
 
-        const result = await response.json();
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          console.error("Google Apps Script returned malformed JSON", {
+            event: "apps_script_malformed_json",
+            enquiryId: safe.enquiryId
+          });
+          const err = new Error("Google Apps Script returned malformed JSON response");
+          err.failureReason = "apps_script_malformed_json";
+          throw err;
+        }
+
         if (!result || result.status !== "success") {
+          const msg = String(result?.message || "Google Apps Script processing failed");
+          const isAuthFailure = /unauthorized|forbidden|invalid token|auth/i.test(msg);
           console.error("Google Apps Script reported failure status", {
-            event: "apps_script_failure",
+            event: isAuthFailure ? "apps_script_auth_error" : "apps_script_failure",
             status: result?.status || "unknown",
-            enquiryId: data.enquiryId
+            enquiryId: safe.enquiryId
           });
 
-          throw new Error(result?.message || "Google Apps Script processing failed");
+          const err = new Error(msg);
+          err.failureReason = isAuthFailure ? "apps_script_auth_error" : "apps_script_failure";
+          throw err;
         }
 
         console.log("Enquiry recorded in Google Sheets", {
           event: "apps_script_success",
-          enquiryId: data.enquiryId,
-          classification,
+          enquiryId: safe.enquiryId,
+          classification: safe.classification,
           duplicate: result.duplicate || false
         });
 
         message.ack();
       } catch (err) {
+        const failureReason = err?.failureReason || "apps_script_delivery_error";
         console.error("Queue Consumer processing failure", {
-          event: "queue_retry_or_drop",
-          enquiryId: data.enquiryId,
-          attempt: message.attempts,
+          event: "queue_processing_error",
+          enquiryId: safe.enquiryId,
+          attempt: message?.attempts || 1,
+          failureReason,
           error: err?.message || String(err)
         });
 
-        if (message.attempts >= 5) {
-          console.error("Max queue retry attempts reached. Dropping poison message", {
-            event: "queue_poison_dropped",
-            enquiryId: data.enquiryId
-          });
-          message.ack();
-        } else {
-          throw err;
-        }
+        await handleQueueMessageFailure(
+          env,
+          message,
+          failureReason,
+          err?.message || String(err)
+        );
       }
     }
   }

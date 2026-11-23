@@ -6,7 +6,7 @@
  * genuine Bangladesh and overseas Hajj/Umrah pilgrim enquiries.
  */
 
-export const SPAM_CLASSIFIER_VERSION = "1.0.0";
+export const SPAM_CLASSIFIER_VERSION = "1.1.0";
 
 export const CLASSIFICATIONS = Object.freeze({
   NORMAL: "NORMAL",
@@ -95,26 +95,26 @@ export const DEFAULT_SPAM_CONFIG = {
 
 // Promotional / B2B / directory / SEO solicitation phrases (case-insensitive)
 const PROMOTIONAL_PHRASE_PATTERNS = [
-  /\bfree\s+(?:business\s+|travel\s+|company\s+)?listing\b/i,
-  /\bcatalog\s+registration\b/i,
+  /\b(?:free|complimentary)\s+(?:business\s+|travel\s+|company\s+)?listing\b/i,
+  /\bcatalog(?:ue)?\s+registration\b/i,
   /\bquick\s+registration\s+link\b/i,
   /\bclaim\s+your\s+(?:free\s+)?(?:listing|profile|business|company|agency|page)\b/i,
-  /\b(?:travel|business|company|web|online)\s+(?:directory|catalog|catalogue)\b/i,
-  /\b(?:listed|added)\s+your\s+(?:company|business|agency|website|brand)\b/i,
-  /\bsubmit\s+your\s+(?:site|website|business|listing)\b/i,
+  /\b(?:travel|business|company|web|online|verified)\s+(?:directory|catalog|catalogue)\b/i,
+  /\b(?:listed|added|featured)\s+(?:your|in\s+our)\s+(?:company|business|agency|website|brand|directory|catalog)\b/i,
+  /\bsubmit\s+your\s+(?:site|website|business|agency|listing)\b/i,
   /\bregister\s+your\s+(?:site|website|business|agency|company|listing|profile)\b/i,
-  /\bboost\s+your\s+(?:business|brand|visibility|sales|traffic|ranking|seo)\b/i,
-  /\bgrow\s+your\s+(?:business|traffic|revenue|leads)\b/i,
-  /\b(?:seo|search\s+engine\s+optimization)\s+(?:service|services|package|packages|audit|agency|expert)\b/i,
+  /\bboost\s+your\s+(?:business|brand|visibility|sales|traffic|ranking|rankings|seo)\b/i,
+  /\bgrow\s+your\s+(?:business|traffic|revenue|leads|bookings)\b/i,
+  /\b(?:seo|search\s+engine\s+optimization)\s+(?:service|services|package|packages|audit|agency|expert|proposal)\b/i,
   /\bfirst\s+page\s+of\s+google\b/i,
   /\brank\s*(?:#?\s*1|number\s+one)\s+on\s+google\b/i,
-  /\b(?:quality\s+)?backlinks?\b/i,
+  /\b(?:quality\s+|high[\s-]da\s+)?backlinks?\b/i,
   /\bguest\s+post(?:ing|s)?\b/i,
   /\blink\s+building\b/i,
   /\b(?:increase|drive|more)\s+(?:website\s+)?traffic\b/i,
   /\blead\s+generation\b/i,
-  /\bdigital\s+marketing\s+(?:service|agency|proposal|offer)\b/i,
-  /\bwebsite\s+(?:redesign|development|design)\s+(?:service|offer|proposal)\b/i,
+  /\bdigital\s+marketing\s+(?:service|services|agency|proposal|offer)\b/i,
+  /\bwebsite\s+(?:redesign|development|design)\s+(?:service|services|offer|proposal)\b/i,
   /\badvertising\s+(?:opportunity|package|space|slot)\b/i,
   /\bsponsored\s+(?:post|article|listing)\b/i,
   /\baffiliate\s+program\b/i,
@@ -127,24 +127,28 @@ const PROMOTIONAL_PHRASE_PATTERNS = [
   /বিজ্ঞাপন\s*দিন/i
 ];
 
-// Positive B2B / unsolicited vendor pitch context (even if "hajj" is mentioned once)
+// Positive B2B / unsolicited vendor pitch context (cannot be bypassed by stuffing "Hajj" or "2027")
 const VENDOR_PITCH_PATTERNS = [
-  /\bwe\s+(?:help|offer|provide|specialize\s+in|added|listed)\b.{0,40}\b(?:agencies|businesses|websites|companies|clients|listings)\b/i,
-  /\byour\s+(?:website|site|company|agency|business|brand|domain)\b.{0,40}\b(?:listing|catalog|directory|traffic|seo|ranking|visitors|visibility|redesign)\b/i,
-  /\b(?:partner\s+with\s+us|partnership\s+proposal|business\s+proposal|collaboration\s+offer)\b/i,
+  /\bwe\s+(?:help|offer|provide|specialize\s+in|added|listed)\b.{0,45}\b(?:agencies|businesses|websites|companies|clients|listings)\b/i,
+  /\byour\s+(?:website|site|company|agency|business|brand|domain)\b.{0,45}\b(?:listing|catalog|catalogue|directory|traffic|seo|ranking|visitors|visibility|redesign)\b/i,
+  /\b(?:partner\s+with\s+us|partnership\s+proposal|business\s+proposal|collaboration\s+offer|marketing\s+partnership)\b/i,
   /\bunsubscribe\b/i,
   /\bmarketing\s+team\b/i
 ];
 
-// Genuine pilgrimage / travel enquiry signals (English + Bangla)
+// Specific pilgrimage-intent signals (requires genuine pilgrimage terminology or pilgrim-specific
+// travel phrasing so generic commercial words like "package" or "registration" alone cannot evade detection)
 const PILGRIMAGE_INTENT_PATTERNS = [
-  /\b(?:hajj|haj|umrah|omrah|pilgrim|pilgrims|pilgrimage|makkah|mecca|madinah|medina|kaaba|haram|ihram|tawaf|sai|mina|arafat|muzdalifah|ziyarat|zamzam|mahram)\b/i,
-  /\b(?:family|parents|mother|father|wife|husband|spouse|children|elderly|senior|wheelchair|accessibility|room\s*sharing|quad|triple|double|hotel|flight|visa|passport|nid|pre-?registration|registration|quota|package|2027|2028|2029|assalamu|alaikum|salam|inshaallah)\b/i,
-  /(?:হজ্জ|হজ্ব|হজ|উমরাহ|উমরা|ওমরাহ|মক্কা|মদিনা|মদীনা|হারাম|কাবা|ইহরাম|তাওয়াফ|তাওয়াফ|যিয়ারত|যিয়ারত|প্যাকেজ|স্ট্যান্ডার্ড|প্রিমিয়াম|প্রিমিয়াম|নিবন্ধন|প্রাক-নিবন্ধন|ভিসা|ফ্লাইট|হোটেল|রুম|পরিবার|মা|বাবা|স্ত্রী|স্বামী|হুইলচেয়ার|হুইলচেয়ার|বয়স্ক|যাত্রী|আসসালামু|সালাম)/
+  /\b(?:hajj|haj|umrah|omrah|pilgrim|pilgrims|pilgrimage|makkah|mecca|madinah|medina|kaaba|haram|ihram|tawaf|sai|mina|arafat|muzdalifah|ziyarat|zamzam|mahram|assalamu|alaikum|inshaallah)\b/i,
+  /\b(?:my|our)\s+(?:family|parents|mother|father|wife|husband|spouse|children|elderly|senior\s+parents|trip|group)\b/i,
+  /\b(?:wheelchair\s+assistance|room\s*sharing|quad\s+room|triple\s+room|double\s+room|standard\s+package|premium\s+package|pre-?registration|from\s+dhaka)\b/i,
+  /\b(?:inquire|inquiring|enquire|enquiring|looking\s+for|interested\s+in|book|booking)\b.{0,30}\b(?:hajj|umrah|pilgrims?)\b/i,
+  /(?:হজ্জ|হজ্ব|হজ|উমরাহ|উমরা|ওমরাহ|মক্কা|মদিনা|মদীনা|হারাম|কাবা|ইহরাম|তাওয়াফ|তাওয়াফ|যিয়ারত|যিয়ারত|হজ্জযাত্রী|আসসালামু)/
 ];
 
 // Suspicious promotional URL path or query indicators
-const PROMO_URL_INDICATOR_PATTERN = /\/(?:register|signup|sign-up|claim|listing|listings|directory|catalog|catalogue|promo|offer|seo|partner|advertise)(?:\/|\?|$)|[?&](?:ref|utm_source|utm_medium|utm_campaign|aff|promo)=/i;
+const PROMO_URL_INDICATOR_PATTERN =
+  /\/(?:register|signup|sign-up|claim|listing|listings|directory|catalog|catalogue|promo|offer|seo|partner|advertise)(?:\/|\?|$)|[?&](?:ref|utm_source|utm_medium|utm_campaign|aff|promo)=/i;
 
 /**
  * Extract URLs found in text.
@@ -183,22 +187,22 @@ export function normalizeMessageText(message) {
 }
 
 /**
- * Generate hashed 3-word shingles for privacy-preserving similarity checks.
- * Returns a Set of 32-bit FNV-1a integer hashes.
+ * Generate hashed 3-word shingles for similarity checks.
+ * Supports an optional per-isolate integer salt so stored shingle sets are keyed.
  */
-export function buildShingleHashes(normalizedText) {
+export function buildShingleHashes(normalizedText, salt = 0) {
   const words = normalizedText.split(" ").filter(Boolean);
   const hashes = new Set();
 
   if (words.length < 3) {
     if (words.length > 0) {
-      hashes.add(fnv1a32(words.join(" ")));
+      hashes.add((fnv1a32(words.join(" ")) ^ salt) >>> 0);
     }
     return hashes;
   }
 
   for (let i = 0; i <= words.length - 3; i++) {
-    hashes.add(fnv1a32(`${words[i]} ${words[i + 1]} ${words[i + 2]}`));
+    hashes.add((fnv1a32(`${words[i]} ${words[i + 1]} ${words[i + 2]}`) ^ salt) >>> 0);
   }
   return hashes;
 }
@@ -227,8 +231,8 @@ export function computeSetJaccard(setA, setB) {
 }
 
 /**
- * Detect obviously artificial or placeholder phone numbers without blocking
- * legitimate Bangladesh or international phone formats.
+ * Detect obviously artificial or placeholder phone numbers as a WEAK indicator only (+1).
+ * Never rejects international numbers or treats sequential digits as conclusive spam evidence.
  */
 export function isArtificialPhoneNumber(phone) {
   if (typeof phone !== "string") return false;
@@ -256,7 +260,7 @@ export function isArtificialPhoneNumber(phone) {
     }
   }
 
-  // Common synthetic 6-digit repeating/sequential tail (e.g., +15550100, 01700000000)
+  // Common synthetic 6+ repeating digit tail (e.g. 01700000000) or North American 555-01xx fiction block
   if (/(\d)\1{5,}$/.test(digits)) {
     return true;
   }
@@ -328,8 +332,6 @@ export function classifyEnquiry(data, options = {}) {
       );
       const hasPromoUrlSignal = PROMO_URL_INDICATOR_PATTERN.test(rawUrl);
 
-      // Flag URL only if it carries promotional signals, is a shortener,
-      // accompanies promotional phrases/vendor pitch, or multiple untrusted URLs appear without pilgrimage context.
       if (
         isShortener ||
         hasPromoUrlSignal ||
@@ -348,17 +350,20 @@ export function classifyEnquiry(data, options = {}) {
     reasons.push(REASON_CODES.EXTERNAL_PROMOTIONAL_URL);
   }
 
-  // 4. Unrelated promotional / B2B solicitation context
-  // Note: Never flags empty or short normal queries merely for lacking a "Hajj" keyword.
+  // 4. Unrelated promotional / B2B solicitation context.
+  // Triggers when vendor pitch is detected OR promotional phrases are present without genuine
+  // pilgrimage intent (or when strong multi-phrase/URL promotional pitch is combined with keyword stuffing).
+  // Never penalizes empty or short normal queries merely for omitting a specific keyword.
   if (
-    (hasVendorPitch && (promoMatchCount > 0 || hasUnsolicitedPromoUrl || !hasPilgrimageIntent)) ||
-    (promoMatchCount > 0 && !hasPilgrimageIntent)
+    hasVendorPitch ||
+    (promoMatchCount > 0 && !hasPilgrimageIntent) ||
+    (promoMatchCount >= 2 && hasUnsolicitedPromoUrl)
   ) {
     score += weights.unrelatedPromotionalContext;
     reasons.push(REASON_CODES.UNRELATED_PROMOTIONAL_CONTEXT);
   }
 
-  // 5. Artificial / placeholder phone number (weak indicator: +1)
+  // 5. Artificial / placeholder phone number (weak indicator only: +1)
   if (isArtificialPhoneNumber(phone)) {
     score += weights.artificialPhone;
     reasons.push(REASON_CODES.ARTIFICIAL_PHONE);
@@ -370,7 +375,7 @@ export function classifyEnquiry(data, options = {}) {
     reasons.push(REASON_CODES.REPEATED_MESSAGE_CONTENT);
   }
 
-  // 7. Commercial outreach / disposable email pattern (weak indicator: +1)
+  // 7. Commercial outreach / disposable email pattern (weak indicator only: +1)
   const emailParts = email.toLowerCase().trim().split("@");
   if (emailParts.length === 2) {
     const [localPart, domainPart] = emailParts;

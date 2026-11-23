@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {
+  getTrustedClientIp,
   isValidEmail,
   isValidPhone,
   resetMemoryStateForTests,
-  sanitizeFormulaInjection
+  sanitizeFormulaInjection,
+  validateQueuePayload
 } from "../src/index.js";
 import {
   CLASSIFICATIONS,
@@ -64,19 +66,68 @@ function makeBasePayload(overrides = {}) {
   };
 }
 
+function makeValidQueueBody(overrides = {}) {
+  return {
+    enquiryId: "HG-20261123000000-ABCDEF12",
+    name: "Abdullah Al Mamun",
+    phone: "01711779933",
+    email: "abdullah@example.com",
+    hajjYear: "2027",
+    packageInterest: "standard",
+    numPilgrims: 2,
+    heardAbout: "Facebook",
+    referrerName: "",
+    message: "Assalamu alaikum, inquiring about Hajj 2027.",
+    source: "Website Form",
+    classification: CLASSIFICATIONS.NORMAL,
+    spamScore: 0,
+    spamReasons: [],
+    classifierVersion: "1.1.0",
+    ...overrides
+  };
+}
+
+function createQueueMessage(body, overrides = {}) {
+  const state = {
+    id: overrides.id || "msg-1",
+    attempts: overrides.attempts ?? 1,
+    body,
+    acked: false,
+    retried: false,
+    retryArgs: undefined,
+    ack() {
+      state.acked = true;
+    },
+    retry(opts) {
+      state.retried = true;
+      state.retryArgs = opts;
+    }
+  };
+  return state;
+}
+
 function createEnv(overrides = {}) {
   const queued = [];
+  const dlq = [];
   return {
     ENVIRONMENT: "production",
     ALLOWED_TURNSTILE_HOSTNAMES: "hajjgatewaybd.com,www.hajjgatewaybd.com",
+    EXPECTED_TURNSTILE_ACTION: "hajj_enquiry_submit",
     TURNSTILE_SECRET_KEY: "test-secret-key",
     APPS_SCRIPT_SECRET: "test-apps-script-secret",
+    FINGERPRINT_HMAC_KEY: "test-hmac-key-for-deterministic-fingerprints",
     ENQUIRY_QUEUE: {
       async send(msg) {
         queued.push(msg);
       }
     },
+    ENQUIRY_DLQ: {
+      async send(msg) {
+        dlq.push(msg);
+      }
+    },
     _queued: queued,
+    _dlq: dlq,
     ...overrides
   };
 }
@@ -91,17 +142,24 @@ function withMockedFetch(mockFn, fn) {
     });
 }
 
-function turnstileOkFetch(hostname = "hajjgatewaybd.com") {
+function turnstileOkFetch(
+  hostname = "hajjgatewaybd.com",
+  action = "hajj_enquiry_submit"
+) {
   return async (url) => {
     if (String(url).includes("challenges.cloudflare.com/turnstile")) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          hostname,
-          challenge_ts: new Date().toISOString()
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
+      const payload = {
+        success: true,
+        hostname,
+        challenge_ts: new Date().toISOString()
+      };
+      if (action !== undefined && action !== null) {
+        payload.action = action;
+      }
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
     }
     throw new Error(`Unexpected fetch URL: ${url}`);
   };
@@ -260,7 +318,7 @@ test("A7: Genuine enquiry with longer detailed travel/accessibility message", as
 });
 
 // ============================================================================
-// B. SPAM CLASSIFICATION TESTS (1 - 7)
+// B. SPAM CLASSIFICATION TESTS (1 - 8)
 // ============================================================================
 
 test("B1: Tourist Sun directory/catalog regression test case classified as SPAM", async () => {
@@ -373,29 +431,30 @@ test("B5: Repeated promotional submissions with slightly modified names/emails",
   });
 });
 
-test("B6: Clearly artificial placeholder phone number acts as weak indicator, not solo SPAM", async () => {
+test("B6: Sequential / artificial phone number acts as weak indicator (+1), never conclusive SPAM", async () => {
   assert.equal(isArtificialPhoneNumber("0000000000"), true);
   assert.equal(isArtificialPhoneNumber("0123456789"), true);
   assert.equal(isArtificialPhoneNumber("+966 50 123 4567"), true);
   assert.equal(isArtificialPhoneNumber("01711779933"), false);
   assert.equal(isArtificialPhoneNumber("+966 50 482 9134"), false);
 
-  const soloArtificial = classifyEnquiry({
-    name: "Test Pilgrim",
-    phone: "0000000000",
-    email: "pilgrim@example.com",
-    message: "Please contact me by email about 2028."
+  const soloSequential = classifyEnquiry({
+    name: "Tariq Overseas",
+    phone: "+966 50 123 4567",
+    email: "tariq@example.com",
+    message: "Please contact me by email about 2028 arrangements."
   });
-  assert.equal(soloArtificial.score, 1);
-  assert.equal(soloArtificial.classification, CLASSIFICATIONS.NORMAL);
-  assert.deepEqual(soloArtificial.reasons, [REASON_CODES.ARTIFICIAL_PHONE]);
+  assert.equal(soloSequential.score, 1);
+  assert.equal(soloSequential.classification, CLASSIFICATIONS.NORMAL);
+  assert.deepEqual(soloSequential.reasons, [REASON_CODES.ARTIFICIAL_PHONE]);
 
   // Combined weak + medium indicators -> SUSPICIOUS (score 3..5)
   const suspiciousCase = classifyEnquiry({
     name: "Vendor Inquiry",
     phone: "0000000000",
     email: "pilgrim@example.com",
-    message: "Please review this partner link for 2027 Hajj package: https://partner-offer.example/register"
+    message:
+      "Please review this link for 2027 group arrangements: https://partner-offer.example/register"
   });
   assert.equal(suspiciousCase.classification, CLASSIFICATIONS.SUSPICIOUS);
   assert.ok(suspiciousCase.score >= 3 && suspiciousCase.score < 6);
@@ -413,8 +472,32 @@ test("B7: Multiple combined indicators classify as SPAM", async () => {
   assert.ok(combined.score >= 8);
 });
 
+test("B8: Commercial keyword-stuffing with generic terms (package/registration/hotel/2027/hajj) cannot evade SPAM", async () => {
+  const stuffedGeneric = classifyEnquiry({
+    name: "Hotel Directory Promo",
+    phone: "+1 312 555 0144",
+    email: "outreach@hotelpromo.biz",
+    message:
+      "Get a free listing for your hotel package and registration for 2027 on our travel directory: https://hotelpromo.biz/register?utm_source=form"
+  });
+  assert.equal(stuffedGeneric.classification, CLASSIFICATIONS.SPAM);
+  assert.ok(stuffedGeneric.reasons.includes(REASON_CODES.UNRELATED_PROMOTIONAL_CONTEXT));
+  assert.ok(stuffedGeneric.reasons.includes(REASON_CODES.PROMOTIONAL_PHRASE));
+
+  const stuffedHajjVendor = classifyEnquiry({
+    name: "Biz Growth",
+    phone: "+1 415 555 0190",
+    email: "promo@bizgrowth.io",
+    message:
+      "We listed your Hajj company in our web directory! Claim your free listing and SEO package with this quick registration link: https://bizgrowth.io/claim"
+  });
+  assert.equal(stuffedHajjVendor.classification, CLASSIFICATIONS.SPAM);
+  assert.ok(stuffedHajjVendor.reasons.includes(REASON_CODES.UNRELATED_PROMOTIONAL_CONTEXT));
+  assert.ok(stuffedHajjVendor.score >= 10);
+});
+
 // ============================================================================
-// C. SECURITY TESTS (1 - 15)
+// C. SECURITY, TURNSTILE, RELIABILITY & QUEUE CONSUMER TESTS (1 - 22)
 // ============================================================================
 
 test("C1: Missing Turnstile token is rejected with 403", async () => {
@@ -445,7 +528,7 @@ test("C2: Invalid Turnstile token is rejected with 403", async () => {
   });
 });
 
-test("C3: Expired or reused Turnstile token & hostname mismatch are rejected with 403", async () => {
+test("C3: Expired token, hostname mismatch & Turnstile action mismatch are rejected with 403; dev bypass only under explicit dev config", async () => {
   resetMemoryStateForTests();
   const env = createEnv();
 
@@ -459,11 +542,48 @@ test("C3: Expired or reused Turnstile token & hostname mismatch are rejected wit
     assert.equal(res.status, 403);
   });
 
+  // Hostname mismatch -> 403
   await withMockedFetch(turnstileOkFetch("evil-phish.example"), async () => {
     const res = await worker.fetch(makeRequest(makeBasePayload()), env);
     assert.equal(res.status, 403);
     assert.equal(env._queued.length, 0);
   });
+
+  // Wrong action -> 403
+  await withMockedFetch(turnstileOkFetch("hajjgatewaybd.com", "different_widget_action"), async () => {
+    const res = await worker.fetch(makeRequest(makeBasePayload()), env);
+    const body = await res.json();
+    assert.equal(res.status, 403);
+    assert.match(body.error, /action mismatch/i);
+    assert.equal(env._queued.length, 0);
+  });
+
+  // Missing action -> 403
+  await withMockedFetch(turnstileOkFetch("hajjgatewaybd.com", null), async () => {
+    const res = await worker.fetch(makeRequest(makeBasePayload()), env);
+    assert.equal(res.status, 403);
+    assert.equal(env._queued.length, 0);
+  });
+
+  // Explicit bypass flag MUST NOT work in production when secret is missing
+  const prodBypassAttemptEnv = createEnv({
+    ENVIRONMENT: "production",
+    ALLOW_DEV_TURNSTILE_BYPASS: "true",
+    TURNSTILE_SECRET_KEY: ""
+  });
+  const prodRes = await worker.fetch(makeRequest(makeBasePayload()), prodBypassAttemptEnv);
+  assert.equal(prodRes.status, 503);
+
+  // Explicit development-only bypass works only when both flags are set and secret absent
+  resetMemoryStateForTests();
+  const devBypassEnv = createEnv({
+    ENVIRONMENT: "development",
+    ALLOW_DEV_TURNSTILE_BYPASS: "true",
+    TURNSTILE_SECRET_KEY: ""
+  });
+  const devRes = await worker.fetch(makeRequest(makeBasePayload()), devBypassEnv);
+  assert.equal(devRes.status, 200);
+  assert.equal(devBypassEnv._queued.length, 1);
 });
 
 test("C4: Missing production Turnstile secret fails closed with 503", async () => {
@@ -540,8 +660,6 @@ test("C8: Rate-limit threshold exceeded (isolate fallback & RATE_LIMITER binding
     omitConnectingIp: true,
     headers: { "X-Forwarded-For": "1.2.3.4" }
   });
-  // Verify helper resolves "unknown" in prod when CF-Connecting-IP missing
-  const { getTrustedClientIp } = await import("../src/index.js");
   assert.equal(getTrustedClientIp(noCfReq, "production"), "unknown");
 
   await withMockedFetch(turnstileOkFetch(), async () => {
@@ -662,104 +780,298 @@ test("C13: Forged frontend spam classification is ignored; server classification
   });
 });
 
-test("C14: Queue message with missing or malformed classification fields is handled gracefully", async () => {
-  const env = createEnv();
-  let capturedFormBody = null;
-  let acked = false;
+test("C14: Missing ENQUIRY_QUEUE binding fails with HTTP 503 (never returns 200)", async () => {
+  resetMemoryStateForTests();
+  const env = createEnv({ ENQUIRY_QUEUE: undefined });
 
-  await withMockedFetch(async (url, init) => {
+  await withMockedFetch(turnstileOkFetch(), async () => {
+    const res = await worker.fetch(makeRequest(makeBasePayload()), env);
+    const data = await res.json();
+    assert.equal(res.status, 503);
+    assert.equal(data.success, false);
+  });
+});
+
+test("C15: Queue send failure returns HTTP 500 and allows subsequent legitimate retry without 409 or repetition penalty", async () => {
+  resetMemoryStateForTests();
+  let shouldFailQueue = true;
+  const queued = [];
+  const env = createEnv({
+    ENQUIRY_QUEUE: {
+      async send(msg) {
+        if (shouldFailQueue) {
+          throw new Error("Queue write timeout");
+        }
+        queued.push(msg);
+      }
+    },
+    _queued: queued
+  });
+
+  const payload = makeBasePayload();
+
+  await withMockedFetch(turnstileOkFetch(), async () => {
+    // 1st attempt: queue.send throws -> HTTP 500
+    const failedRes = await worker.fetch(makeRequest(payload), env);
+    const failedBody = await failedRes.json();
+    assert.equal(failedRes.status, 500);
+    assert.equal(failedBody.success, false);
+    assert.equal(queued.length, 0);
+
+    // 2nd attempt with exact same payload after transient failure -> must succeed (200), not 409
+    shouldFailQueue = false;
+    const retryRes = await worker.fetch(makeRequest(payload), env);
+    const retryBody = await retryRes.json();
+    assert.equal(retryRes.status, 200);
+    assert.equal(retryBody.success, true);
+    assert.equal(queued.length, 1);
+    assert.equal(queued[0].classification, CLASSIFICATIONS.NORMAL);
+    assert.equal(queued[0].spamScore, 0);
+
+    // 3rd attempt with exact same payload AFTER confirmed queue acceptance -> blocked as 409 replay
+    const dupRes = await worker.fetch(makeRequest(payload), env);
+    assert.equal(dupRes.status, 409);
+  });
+});
+
+test("C16: Queue consumer rejects invalid/incomplete payloads to DLQ without calling Apps Script, and sanitizes valid payloads", async () => {
+  const invalidPayloads = [
+    makeValidQueueBody({ hajjYear: "2035" }),
+    makeValidQueueBody({ packageInterest: "vip-gold" }),
+    makeValidQueueBody({ numPilgrims: 99 }),
+    makeValidQueueBody({ message: "x".repeat(2001) }),
+    makeValidQueueBody({ classification: "INVALID_FORGED" }),
+    makeValidQueueBody({ spamScore: "not-a-number" }),
+    makeValidQueueBody({ spamReasons: "not-an-array" })
+  ];
+
+  for (const invalid of invalidPayloads) {
+    assert.equal(validateQueuePayload(invalid).valid, false);
+  }
+
+  const env = createEnv();
+  let appsScriptCalls = 0;
+  const badMessages = invalidPayloads.map((body, idx) =>
+    createQueueMessage(body, { id: `bad-${idx}` })
+  );
+
+  await withMockedFetch(async () => {
+    appsScriptCalls++;
+    return new Response(JSON.stringify({ status: "success" }), { status: 200 });
+  }, async () => {
+    await worker.queue({ messages: badMessages }, env);
+  });
+
+  assert.equal(appsScriptCalls, 0);
+  assert.equal(env._dlq.length, invalidPayloads.length);
+  assert.ok(badMessages.every((m) => m.acked === true && m.retried === false));
+  assert.equal(env._dlq[0].failureReason, "invalid_queue_payload");
+
+  // Valid queue payload with formula injection attempt -> forwarded safely with secret
+  const env2 = createEnv();
+  let capturedFormBody = null;
+  const validMsg = createQueueMessage(
+    makeValidQueueBody({ name: "=cmd|' /C calc'!A0" }),
+    { id: "msg-formula" }
+  );
+
+  await withMockedFetch(async (_url, init) => {
     capturedFormBody = new URLSearchParams(init.body);
     return new Response(JSON.stringify({ status: "success" }), { status: 200 });
   }, async () => {
-    await worker.queue(
-      {
-        messages: [
-          {
-            id: "msg-legacy",
-            attempts: 1,
-            body: {
-              enquiryId: "HG-20261123000000-ABCDEF12",
-              name: "=cmd|' /C calc'!A0",
-              phone: "01711779933",
-              email: "pilgrim@example.com",
-              hajjYear: "2027",
-              packageInterest: "standard",
-              numPilgrims: 2,
-              classification: "INVALID_FORGED",
-              spamScore: "not-a-number",
-              spamReasons: 12345
-            },
-            ack() {
-              acked = true;
-            }
-          }
-        ]
-      },
-      env
-    );
+    await worker.queue({ messages: [validMsg] }, env2);
   });
 
-  assert.equal(acked, true);
-  assert.equal(capturedFormBody.get("classification"), CLASSIFICATIONS.NORMAL);
-  assert.equal(capturedFormBody.get("spamScore"), "0");
-  assert.equal(capturedFormBody.get("spamReasons"), "");
-  // Verify formula injection defense remains intact
+  assert.equal(validMsg.acked, true);
   assert.equal(capturedFormBody.get("name"), "'=cmd|' /C calc'!A0");
+  assert.equal(capturedFormBody.get("token"), "test-apps-script-secret");
   assert.equal(sanitizeFormulaInjection("+SUM(1,2)"), "'+SUM(1,2)");
 });
 
-test("C15: Queue retry on upstream failure & poison drop at attempt 5", async () => {
+test("C17: Missing APPS_SCRIPT_SECRET fails safely and retries (never sends unauthenticated request)", async () => {
+  const env = createEnv({ APPS_SCRIPT_SECRET: "" });
+  let fetchCalled = false;
+
+  const msgAttempt1 = createQueueMessage(makeValidQueueBody(), {
+    id: "msg-no-secret-1",
+    attempts: 1
+  });
+  const msgAttempt5 = createQueueMessage(makeValidQueueBody(), {
+    id: "msg-no-secret-5",
+    attempts: 5
+  });
+
+  await withMockedFetch(async () => {
+    fetchCalled = true;
+    return new Response(JSON.stringify({ status: "success" }), { status: 200 });
+  }, async () => {
+    await worker.queue({ messages: [msgAttempt1, msgAttempt5] }, env);
+  });
+
+  assert.equal(fetchCalled, false);
+  assert.equal(msgAttempt1.acked, false);
+  assert.equal(msgAttempt1.retried, true);
+  assert.ok(msgAttempt1.retryArgs?.delaySeconds >= 15);
+
+  assert.equal(msgAttempt5.acked, true);
+  assert.equal(env._dlq.length, 1);
+  assert.equal(env._dlq[0].failureReason, "apps_script_secret_missing");
+});
+
+test("C18: Queue retry backoff on HTTP 500, recoverable DLQ at attempt 5, and DLQ fallback retry", async () => {
   const env = createEnv();
 
   await withMockedFetch(async () => {
     return new Response("Server Error", { status: 500 });
   }, async () => {
-    let acked1 = false;
-    await assert.rejects(
-      worker.queue(
-        {
-          messages: [
-            {
-              id: "msg-retry",
-              attempts: 2,
-              body: {
-                enquiryId: "HG-20261123000000-RETRY123",
-                name: "Test User",
-                phone: "01711779933",
-                email: "user@example.com"
-              },
-              ack() {
-                acked1 = true;
-              }
-            }
-          ]
-        },
-        env
-      )
+    const msgAttempt2 = createQueueMessage(
+      makeValidQueueBody({ enquiryId: "HG-20261123000000-RETRY123" }),
+      { id: "msg-retry-2", attempts: 2 }
     );
-    assert.equal(acked1, false);
+    await worker.queue({ messages: [msgAttempt2] }, env);
+    assert.equal(msgAttempt2.acked, false);
+    assert.equal(msgAttempt2.retried, true);
+    assert.equal(msgAttempt2.retryArgs.delaySeconds, 30);
+    assert.equal(env._dlq.length, 0);
 
-    let acked5 = false;
+    const msgAttempt5 = createQueueMessage(
+      makeValidQueueBody({ enquiryId: "HG-20261123000000-POISON12" }),
+      { id: "msg-poison-5", attempts: 5 }
+    );
+    await worker.queue({ messages: [msgAttempt5] }, env);
+    assert.equal(msgAttempt5.acked, true);
+    assert.equal(env._dlq.length, 1);
+    assert.equal(env._dlq[0].enquiryId, "HG-20261123000000-POISON12");
+    assert.equal(env._dlq[0].failureReason, "apps_script_http_error");
+
+    // If ENQUIRY_DLQ fails to send, message must NOT be silently acked; it must call retry()
+    const brokenDlqEnv = createEnv({
+      ENQUIRY_DLQ: {
+        async send() {
+          throw new Error("DLQ unavailable");
+        }
+      }
+    });
+    const msgBrokenDlq = createQueueMessage(
+      makeValidQueueBody({ enquiryId: "HG-20261123000000-DLQFAIL1" }),
+      { id: "msg-dlq-fail", attempts: 5 }
+    );
+    await worker.queue({ messages: [msgBrokenDlq] }, brokenDlqEnv);
+    assert.equal(msgBrokenDlq.acked, false);
+    assert.equal(msgBrokenDlq.retried, true);
+  });
+});
+
+test("C19: Apps Script authentication failure (401/403 or auth JSON error) triggers retry & DLQ", async () => {
+  const env = createEnv();
+
+  await withMockedFetch(async () => {
+    return new Response("Forbidden", { status: 403 });
+  }, async () => {
+    const msg1 = createQueueMessage(makeValidQueueBody(), { id: "msg-auth-1", attempts: 1 });
+    const msg5 = createQueueMessage(makeValidQueueBody(), { id: "msg-auth-5", attempts: 5 });
+    await worker.queue({ messages: [msg1, msg5] }, env);
+
+    assert.equal(msg1.retried, true);
+    assert.equal(msg1.acked, false);
+    assert.equal(msg5.acked, true);
+    assert.equal(env._dlq[0].failureReason, "apps_script_auth_error");
+  });
+
+  // Also cover HTTP 200 with JSON { status: "error", message: "Unauthorized token" }
+  const env2 = createEnv();
+  await withMockedFetch(async () => {
+    return new Response(JSON.stringify({ status: "error", message: "Unauthorized token" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
+  }, async () => {
+    const msg5 = createQueueMessage(makeValidQueueBody(), { id: "msg-auth-json", attempts: 5 });
+    await worker.queue({ messages: [msg5] }, env2);
+    assert.equal(msg5.acked, true);
+    assert.equal(env2._dlq[0].failureReason, "apps_script_auth_error");
+  });
+});
+
+test("C20: Apps Script malformed JSON response fails safely and triggers retry / DLQ", async () => {
+  const env = createEnv();
+
+  await withMockedFetch(async () => {
+    return new Response("<html>Sign in to Google</html>", {
+      status: 200,
+      headers: { "Content-Type": "text/html" }
+    });
+  }, async () => {
+    const msg1 = createQueueMessage(makeValidQueueBody(), { id: "msg-html-1", attempts: 1 });
+    const msg5 = createQueueMessage(makeValidQueueBody(), { id: "msg-html-5", attempts: 5 });
+    await worker.queue({ messages: [msg1, msg5] }, env);
+
+    assert.equal(msg1.retried, true);
+    assert.equal(msg1.acked, false);
+    assert.equal(msg5.acked, true);
+    assert.equal(env._dlq[0].failureReason, "apps_script_malformed_json");
+  });
+});
+
+test("C21: Mixed batch isolation allows valid messages to succeed when another message fails", async () => {
+  const env = createEnv();
+
+  const badSchemaMsg = createQueueMessage(
+    makeValidQueueBody({ enquiryId: "HG-20261123000000-BAD00001", hajjYear: "1999" }),
+    { id: "batch-bad-schema", attempts: 1 }
+  );
+  const validMsg1 = createQueueMessage(
+    makeValidQueueBody({ enquiryId: "HG-20261123000000-GOOD0001" }),
+    { id: "batch-good-1", attempts: 1 }
+  );
+  const upstreamFailMsg = createQueueMessage(
+    makeValidQueueBody({ enquiryId: "HG-20261123000000-FAIL0001" }),
+    { id: "batch-fail-1", attempts: 2 }
+  );
+  const validMsg2 = createQueueMessage(
+    makeValidQueueBody({ enquiryId: "HG-20261123000000-GOOD0002" }),
+    { id: "batch-good-2", attempts: 1 }
+  );
+
+  await withMockedFetch(async (_url, init) => {
+    const params = new URLSearchParams(init.body);
+    if (params.get("enquiryId") === "HG-20261123000000-FAIL0001") {
+      return new Response("Temporary upstream outage", { status: 503 });
+    }
+    return new Response(JSON.stringify({ status: "success" }), { status: 200 });
+  }, async () => {
     await worker.queue(
-      {
-        messages: [
-          {
-            id: "msg-poison",
-            attempts: 5,
-            body: {
-              enquiryId: "HG-20261123000000-POISON12",
-              name: "Test User",
-              phone: "01711779933",
-              email: "user@example.com"
-            },
-            ack() {
-              acked5 = true;
-            }
-          }
-        ]
-      },
+      { messages: [badSchemaMsg, validMsg1, upstreamFailMsg, validMsg2] },
       env
     );
-    assert.equal(acked5, true);
+  });
+
+  // Invalid schema message routed to DLQ & acked
+  assert.equal(badSchemaMsg.acked, true);
+  assert.equal(env._dlq.length, 1);
+  assert.equal(env._dlq[0].enquiryId, "HG-20261123000000-BAD00001");
+
+  // Upstream failing message retried independently
+  assert.equal(upstreamFailMsg.acked, false);
+  assert.equal(upstreamFailMsg.retried, true);
+
+  // Both valid messages succeeded independently and were acknowledged
+  assert.equal(validMsg1.acked, true);
+  assert.equal(validMsg1.retried, false);
+  assert.equal(validMsg2.acked, true);
+  assert.equal(validMsg2.retried, false);
+});
+
+test("C22: Keyed HMAC fingerprinting handles empty key fallback cleanly & remains bounded", async () => {
+  resetMemoryStateForTests();
+  // Even without FINGERPRINT_HMAC_KEY, ephemeral CSPRNG key is used cleanly for both replay & similarity
+  const env = createEnv({ FINGERPRINT_HMAC_KEY: "" });
+
+  await withMockedFetch(turnstileOkFetch(), async () => {
+    const res1 = await worker.fetch(makeRequest(makeBasePayload()), env);
+    assert.equal(res1.status, 200);
+
+    const resDup = await worker.fetch(makeRequest(makeBasePayload()), env);
+    assert.equal(resDup.status, 409);
   });
 });

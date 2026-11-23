@@ -5,23 +5,35 @@ compatibility_date = "2026-08-12"
 [vars]
 ENVIRONMENT = "production"
 ALLOWED_TURNSTILE_HOSTNAMES = "hajjgatewaybd.com,www.hajjgatewaybd.com"
+EXPECTED_TURNSTILE_ACTION = "hajj_enquiry_submit"
 
 # Required Secrets (configure via `wrangler secret put` or Cloudflare Dashboard — never commit values):
 # - TURNSTILE_SECRET_KEY
 # - APPS_SCRIPT_SECRET
 #
+# Optional Secret (recommended for cross-isolate keyed replay/similarity HMAC consistency):
+# - FINGERPRINT_HMAC_KEY
+#
 # Optional Local Development (.dev.vars only, never in production):
 # ENVIRONMENT = "development"
+# ALLOW_DEV_TURNSTILE_BYPASS = "true"   # only if testing without Siteverify; prefer test key below:
 # TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+# APPS_SCRIPT_SECRET = "local-dev-secret"
 
 [[queues.producers]]
 queue = "hajj-enquiries"
 binding = "ENQUIRY_QUEUE"
 
+[[queues.producers]]
+queue = "hajj-enquiries-dlq"
+binding = "ENQUIRY_DLQ"
+
 [[queues.consumers]]
 queue = "hajj-enquiries"
 max_batch_size = 10
 max_batch_timeout = 5
+max_retries = 5
+dead_letter_queue = "hajj-enquiries-dlq"
 
 # Optional Cloudflare Workers Rate Limiting binding (requires dashboard/namespace setup):
 # Primary distributed protection should be configured via Cloudflare WAF Rate Limiting Rules.

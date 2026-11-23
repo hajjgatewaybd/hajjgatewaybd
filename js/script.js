@@ -436,11 +436,13 @@ function renderTurnstileWidget() {
 
   const sitekey = container.getAttribute('data-sitekey') || '0x4AAAAAAEcFpTmhQGZs8_GI';
   const theme = container.getAttribute('data-theme') || 'light';
+  const action = container.getAttribute('data-action') || 'hajj_enquiry_submit';
 
   try {
     turnstileWidgetId = window.turnstile.render(container, {
       sitekey: sitekey,
       theme: theme,
+      action: action,
       callback: function (token) {
         currentTurnstileToken = token;
         const statusEl = document.getElementById('form-status-message');
