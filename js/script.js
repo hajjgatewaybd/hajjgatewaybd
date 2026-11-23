@@ -571,6 +571,7 @@ function initFormSubmission() {
       const heardAbout = (formData.get('heardAbout') || '').trim();
       const referrerName = (formData.get('referrerName') || '').trim();
       const numPilgrims = parseInt(formData.get('numPilgrims'), 10) || 1;
+      const contactExt = (formData.get('contactExt') || '').trim();
 
       // Client-side pre-validation
       if (name.length < 2 || name.length > 100) {
@@ -617,6 +618,7 @@ function initFormSubmission() {
         heardAbout,
         referrerName,
         numPilgrims,
+        contactExt,
         turnstileToken
       };
       

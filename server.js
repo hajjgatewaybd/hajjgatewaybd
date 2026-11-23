@@ -130,6 +130,9 @@ app.get('/resources', (req, res) => {
 });
 
 app.get(['/bn', '/bn/'], (req, res) => {
+  if (req.path === '/bn') {
+    return res.redirect(301, '/bn/');
+  }
   res.sendFile(path.join(__dirname, 'bn', 'index.html'));
 });
 
