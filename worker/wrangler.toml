@@ -35,6 +35,14 @@ max_batch_timeout = 5
 max_retries = 5
 dead_letter_queue = "hajj-enquiries-dlq"
 
+# Private RPC to the Admin Worker; only this Worker owns the D1 binding.
+[[services]]
+binding = "ADMIN_ENQUIRY_SERVICE"
+service = "hajjgateway-admin"
+entrypoint = "EnquiryService"
+
+# Queue producer/consumer bindings remain for already-enqueued legacy messages.
+# New public submissions are persisted directly through ADMIN_ENQUIRY_SERVICE.
 # Optional Cloudflare Workers Rate Limiting binding (requires dashboard/namespace setup):
 # Primary distributed protection should be configured via Cloudflare WAF Rate Limiting Rules.
 # [[ratelimits]]
