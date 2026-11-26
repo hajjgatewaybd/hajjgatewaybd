@@ -102,8 +102,14 @@ function getShingleSalt() {
 }
 
 async function getHmacKey(env) {
-  const envSecret =
+  // Use the dedicated fingerprint secret when configured; otherwise use the
+  // mandatory Turnstile secret as a stable cross-isolate key. The ephemeral
+  // fallback remains available only for explicit local development bypasses.
+  const configuredSecret =
     typeof env?.FINGERPRINT_HMAC_KEY === "string" ? env.FINGERPRINT_HMAC_KEY.trim() : "";
+  const turnstileSecret =
+    typeof env?.TURNSTILE_SECRET_KEY === "string" ? env.TURNSTILE_SECRET_KEY.trim() : "";
+  const envSecret = configuredSecret || turnstileSecret;
 
   if (envSecret.length > 0) {
     if (configuredHmacSecret !== envSecret || !configuredHmacKeyPromise) {
@@ -1110,7 +1116,7 @@ export default {
     }
 
     // ==============================================================
-    // 10. Sanitization & Keyed Exact-Replay Check (Read-Only Before Queue Acceptance)
+    // 10. Sanitization & Keyed Exact-Replay Check (Read-Only Before D1 Persistence)
     // ==============================================================
     const validatedData = {
       name: sanitizeString(rawName, 100),
