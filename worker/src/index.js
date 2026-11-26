@@ -1,6 +1,6 @@
 /**
  * Hajj Gateway - Contact & Pre-Registration API Worker
- * Cloudflare Worker with Queue Producer, Consumer & Dead-Letter Handling
+ * Cloudflare Worker with Admin Worker Service Binding & legacy Queue Consumer
  *
  * Security & Reliability Controls:
  * 1. Strict Endpoint & Method Whitelisting (rejects /wp-json/*, ?rest_route=*, etc. with 404/405)
@@ -12,7 +12,7 @@
  * 7. Comprehensive Server-Side Schema, Type & Phone Validation (international-friendly)
  * 8. Keyed HMAC-SHA256 Replay Prevention (recorded only after queue acceptance) & Privacy-Safe Behavioural Repetition
  * 9. Configurable Rule-Based Spam Classification (NORMAL / SUSPICIOUS / SPAM)
- * 10. Mandatory Queue Persistence (HTTP 5xx on missing/failed ENQUIRY_QUEUE)
+ * 10. Mandatory Admin Worker persistence through a private Service Binding
  * 11. Mandatory APPS_SCRIPT_SECRET, Full Queue Payload Re-Validation, Per-Message Batch Isolation & Recoverable DLQ
  * 12. Structured Privacy-Safe Security Logging (no secrets, tokens, or unnecessary PII)
  */
@@ -257,8 +257,8 @@ function hasRecentReplay(hash) {
 }
 
 /**
- * Record replay fingerprint ONLY after queue delivery succeeds so failed queue sends
- * do not lock out legitimate user retries.
+ * Record replay fingerprint ONLY after Admin Worker confirms D1 acceptance so failed RPC
+ * calls do not lock out legitimate user retries.
  */
 function recordReplaySubmission(hash) {
   cleanupMemoryCache();
@@ -1152,57 +1152,49 @@ export default {
     });
 
     // ==============================================================
-    // 12. Mandatory Queue Acceptance (Fail 5xx if binding missing or send fails)
+    // 12. Mandatory persistence through the private Admin Worker RPC
     // ==============================================================
-    if (!env?.ENQUIRY_QUEUE || typeof env.ENQUIRY_QUEUE.send !== "function") {
-      console.error("Critical Configuration Error: ENQUIRY_QUEUE binding missing", {
-        event: "queue_binding_missing",
+    if (!env?.ADMIN_ENQUIRY_SERVICE ||
+        typeof env.ADMIN_ENQUIRY_SERVICE.createEnquiry !== "function") {
+      console.error("Critical Configuration Error: Admin enquiry Service Binding missing", {
+        event: "admin_enquiry_binding_missing",
         environment,
         country,
         rayId
       });
-
       return jsonResponse(
-        {
-          success: false,
-          error: "Enquiry service is temporarily unavailable. Please try again shortly."
-        },
+        { success: false, error: "Enquiry service is temporarily unavailable. Please try again shortly." },
         503,
         corsHeaders
       );
     }
 
     try {
-      const enquiryId =
-        "HG-" +
-        new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14) +
-        "-" +
-        crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
-
+      // A stable HMAC-derived ID makes a retry idempotent if D1 committed but the RPC response was lost.
+      const enquiryId = "HG-" + submissionHash.slice(0, 32).toUpperCase();
       const enquiryPayload = {
         ...validatedData,
         enquiryId,
         source: "Website Form",
-        submittedAt: new Date().toISOString(),
-        clientCountry: country,
-        rayId,
         classification: spamAssessment.classification,
         spamScore: spamAssessment.score,
-        spamReasons: spamAssessment.reasons,
-        classifierVersion: spamAssessment.version
+        spamReasons: spamAssessment.reasons
       };
 
-      await env.ENQUIRY_QUEUE.send(enquiryPayload);
-
-      // Record replay & repetition fingerprints ONLY after confirmed queue acceptance
-      recordReplaySubmission(submissionHash);
-      if (fingerprintState) {
-        fingerprintState.record();
+      const persistenceResult = await env.ADMIN_ENQUIRY_SERVICE.createEnquiry(enquiryPayload);
+      if (!persistenceResult || persistenceResult.accepted !== true ||
+          persistenceResult.enquiryId !== enquiryId) {
+        throw new Error("Admin Worker returned an invalid persistence acknowledgement");
       }
 
-      console.log("Enquiry validated and queued", {
-        event: "enquiry_queued",
+      // Record replay & repetition fingerprints ONLY after confirmed D1 acceptance.
+      recordReplaySubmission(submissionHash);
+      if (fingerprintState) fingerprintState.record();
+
+      console.log("Enquiry accepted by Admin Worker", {
+        event: "enquiry_persisted",
         enquiryId,
+        duplicate: persistenceResult.duplicate === true,
         classification: spamAssessment.classification,
         spamScore: spamAssessment.score,
         spamReasons: spamAssessment.reasons,
@@ -1215,27 +1207,19 @@ export default {
       });
 
       return jsonResponse(
-        {
-          success: true,
-          enquiryId,
-          message: "Enquiry submitted successfully"
-        },
+        { success: true, enquiryId, message: "Enquiry submitted successfully" },
         200,
         corsHeaders
       );
     } catch (err) {
-      console.error("Failed to enqueue enquiry", {
-        event: "queue_send_failed",
+      console.error("Failed to persist enquiry through Admin Worker", {
+        event: "admin_enquiry_persistence_failed",
         error: err?.message || String(err),
         country,
         rayId
       });
-
       return jsonResponse(
-        {
-          success: false,
-          error: "Unable to process enquiry at this time. Please try again later."
-        },
+        { success: false, error: "Unable to process enquiry at this time. Please try again later." },
         500,
         corsHeaders
       );
