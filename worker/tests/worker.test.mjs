@@ -116,9 +116,16 @@ function createEnv(overrides = {}) {
     TURNSTILE_SECRET_KEY: "test-secret-key",
     APPS_SCRIPT_SECRET: "test-apps-script-secret",
     FINGERPRINT_HMAC_KEY: "test-hmac-key-for-deterministic-fingerprints",
-    ENQUIRY_QUEUE: {
-      async send(msg) {
-        queued.push(msg);
+    ADMIN_ENQUIRY_SERVICE: {
+      async createEnquiry(input) {
+        queued.push(input);
+        return {
+          accepted: true,
+          enquiryId: input.enquiryId,
+          duplicate: false,
+          notificationEventsCreated: input.classification === CLASSIFICATIONS.NORMAL ? 2 :
+            input.classification === CLASSIFICATIONS.SUSPICIOUS ? 1 : 0
+        };
       }
     },
     ENQUIRY_DLQ: {
@@ -181,7 +188,7 @@ test("A1: Genuine Bangladesh enquiry with local phone number", async () => {
     const data = await res.json();
     assert.equal(res.status, 200);
     assert.equal(data.success, true);
-    assert.match(data.enquiryId, /^HG-\d{14}-[A-Z0-9]{8}$/);
+    assert.match(data.enquiryId, /^HG-[A-F0-9]{32}$/);
     assert.equal(env._queued.length, 1);
     assert.equal(env._queued[0].classification, CLASSIFICATIONS.NORMAL);
     assert.equal(env._queued[0].spamScore, 0);
@@ -780,9 +787,9 @@ test("C13: Forged frontend spam classification is ignored; server classification
   });
 });
 
-test("C14: Missing ENQUIRY_QUEUE binding fails with HTTP 503 (never returns 200)", async () => {
+test("C14: Missing Admin Worker Service Binding fails with HTTP 503 (never returns 200)", async () => {
   resetMemoryStateForTests();
-  const env = createEnv({ ENQUIRY_QUEUE: undefined });
+  const env = createEnv({ ADMIN_ENQUIRY_SERVICE: undefined });
 
   await withMockedFetch(turnstileOkFetch(), async () => {
     const res = await worker.fetch(makeRequest(makeBasePayload()), env);
@@ -792,43 +799,41 @@ test("C14: Missing ENQUIRY_QUEUE binding fails with HTTP 503 (never returns 200)
   });
 });
 
-test("C15: Queue send failure returns HTTP 500 and allows subsequent legitimate retry without 409 or repetition penalty", async () => {
+test("C15: Ambiguous Admin Worker RPC failure is safely retried with the same idempotency key", async () => {
   resetMemoryStateForTests();
-  let shouldFailQueue = true;
-  const queued = [];
+  const acceptedByD1 = [];
+  let firstCall = true;
   const env = createEnv({
-    ENQUIRY_QUEUE: {
-      async send(msg) {
-        if (shouldFailQueue) {
-          throw new Error("Queue write timeout");
+    ADMIN_ENQUIRY_SERVICE: {
+      async createEnquiry(input) {
+        if (firstCall) {
+          firstCall = false;
+          acceptedByD1.push(input);
+          throw new Error("RPC response timeout after commit");
         }
-        queued.push(msg);
+        assert.equal(input.enquiryId, acceptedByD1[0].enquiryId);
+        assert.deepEqual(input, acceptedByD1[0]);
+        return { accepted: true, enquiryId: input.enquiryId, duplicate: true, notificationEventsCreated: 2 };
       }
     },
-    _queued: queued
+    _queued: acceptedByD1
   });
 
   const payload = makeBasePayload();
-
   await withMockedFetch(turnstileOkFetch(), async () => {
-    // 1st attempt: queue.send throws -> HTTP 500
     const failedRes = await worker.fetch(makeRequest(payload), env);
     const failedBody = await failedRes.json();
     assert.equal(failedRes.status, 500);
     assert.equal(failedBody.success, false);
-    assert.equal(queued.length, 0);
+    assert.equal(acceptedByD1.length, 1);
 
-    // 2nd attempt with exact same payload after transient failure -> must succeed (200), not 409
-    shouldFailQueue = false;
     const retryRes = await worker.fetch(makeRequest(payload), env);
     const retryBody = await retryRes.json();
     assert.equal(retryRes.status, 200);
     assert.equal(retryBody.success, true);
-    assert.equal(queued.length, 1);
-    assert.equal(queued[0].classification, CLASSIFICATIONS.NORMAL);
-    assert.equal(queued[0].spamScore, 0);
+    assert.equal(retryBody.enquiryId, acceptedByD1[0].enquiryId);
+    assert.equal(acceptedByD1.length, 1);
 
-    // 3rd attempt with exact same payload AFTER confirmed queue acceptance -> blocked as 409 replay
     const dupRes = await worker.fetch(makeRequest(payload), env);
     assert.equal(dupRes.status, 409);
   });
