@@ -291,11 +291,20 @@ export function sanitizeFormulaInjection(value) {
  */
 export function sanitizeString(value, maxLength = 255) {
   if (typeof value !== "string") return "";
-  const cleaned = value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
+  const cleaned = value.replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g, "").trim();
   const truncated = cleaned.slice(0, maxLength);
   return sanitizeFormulaInjection(truncated);
 }
 
+/**
+ * Normalize user-submitted text for application storage and internal RPC.
+ * Formula-injection escaping belongs at spreadsheet/CSV export boundaries;
+ * applying it here would corrupt legitimate values such as +880 phone numbers.
+ */
+export function sanitizeInputString(value, maxLength = 255) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g, "").trim().slice(0, maxLength);
+}
 /**
  * Validate email format.
  */
@@ -1119,15 +1128,15 @@ export default {
     // 10. Sanitization & Keyed Exact-Replay Check (Read-Only Before D1 Persistence)
     // ==============================================================
     const validatedData = {
-      name: sanitizeString(rawName, 100),
-      phone: sanitizeString(rawPhone, 25),
-      email: sanitizeString(rawEmail, 100),
+      name: sanitizeInputString(rawName, 100),
+      phone: sanitizeInputString(rawPhone, 25),
+      email: sanitizeInputString(rawEmail, 100),
       hajjYear: rawHajjYear.trim(),
       packageInterest: rawPackage.trim(),
       numPilgrims: parsedPilgrims,
-      heardAbout: sanitizeString(rawHeardAbout || "", 50),
-      referrerName: sanitizeString(rawReferrer || "", 100),
-      message: sanitizeString(rawMessage || "", 2000)
+      heardAbout: sanitizeInputString(rawHeardAbout || "", 50),
+      referrerName: sanitizeInputString(rawReferrer || "", 100),
+      message: sanitizeInputString(rawMessage || "", 2000)
     };
 
     const submissionHash = await computeSubmissionHash(env, validatedData);
