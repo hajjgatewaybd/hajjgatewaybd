@@ -1,6 +1,8 @@
 name = "hajj-contact-api"
 main = "src/index.js"
 compatibility_date = "2026-08-12"
+workers_dev = false
+preview_urls = false
 
 [vars]
 ENVIRONMENT = "production"
