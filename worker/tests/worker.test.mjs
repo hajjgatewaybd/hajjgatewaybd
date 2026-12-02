@@ -6,6 +6,7 @@ import worker, {
   isValidPhone,
   resetMemoryStateForTests,
   sanitizeFormulaInjection,
+  sanitizeInputString,
   validateQueuePayload
 } from "../src/index.js";
 import {
@@ -195,6 +196,13 @@ test("A1: Genuine Bangladesh enquiry with local phone number", async () => {
   });
 });
 
+test("Input normalization preserves legitimate leading plus signs while spreadsheet sanitization remains separate", () => {
+  assert.equal(sanitizeInputString("+880 1711-779933", 25), "+880 1711-779933");
+  assert.equal(sanitizeInputString("-Abdullah", 100), "-Abdullah");
+  assert.equal(sanitizeInputString("  +44 20 7946 0921  ", 25), "+44 20 7946 0921");
+  assert.equal(sanitizeFormulaInjection("+880 1711-779933"), "'+880 1711-779933");
+});
+
 test("A2: Genuine overseas enquiry with international phone number & foreign domain", async () => {
   resetMemoryStateForTests();
   const env = createEnv();
@@ -217,6 +225,7 @@ test("A2: Genuine overseas enquiry with international phone number & foreign dom
     assert.equal(data.success, true);
     assert.equal(env._queued[0].classification, CLASSIFICATIONS.NORMAL);
     assert.equal(env._queued[0].spamScore, 0);
+    assert.equal(env._queued[0].phone, "+44 7700 900123");
   });
 });
 
