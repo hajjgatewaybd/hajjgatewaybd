@@ -22,21 +22,6 @@ EXPECTED_TURNSTILE_ACTION = "hajj_enquiry_submit"
 # TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
 # APPS_SCRIPT_SECRET = "local-dev-secret"
 
-[[queues.producers]]
-queue = "hajj-enquiries"
-binding = "ENQUIRY_QUEUE"
-
-[[queues.producers]]
-queue = "hajj-enquiries-dlq"
-binding = "ENQUIRY_DLQ"
-
-[[queues.consumers]]
-queue = "hajj-enquiries"
-max_batch_size = 10
-max_batch_timeout = 5
-max_retries = 5
-dead_letter_queue = "hajj-enquiries-dlq"
-
 # Private RPC to the Admin Worker; only this Worker owns the D1 binding.
 [[services]]
 binding = "ADMIN_ENQUIRY_SERVICE"
