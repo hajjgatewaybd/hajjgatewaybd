@@ -334,7 +334,39 @@ export function isValidPhone(phone) {
   const digits = trimmed.replace(/\D/g, "");
   return digits.length >= 6 && digits.length <= 15;
 }
+export function isValidPhone(phone) {
+  if (typeof phone !== "string") return false;
+  const trimmed = phone.trim();
+  if (trimmed.length < 6 || trimmed.length > 25) return false;
 
+  const phoneRegex = /^[+]?[0-9\s\-().]{6,25}$/;
+  if (!phoneRegex.test(trimmed)) return false;
+
+  if (/[\-.()]{3,}/.test(trimmed)) return false;
+
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 6 && digits.length <= 15;
+}
+
+/**
+ * Return non-identifying phone metadata for enquiry pipeline diagnostics.
+ * Never include the submitted value or any substring of it in logs.
+ */
+export function summarizePhoneForDiagnostics(value) {
+  const isString = typeof value === "string";
+  const candidate = isString ? value.trim() : "";
+  const digitCount = candidate.replace(/\\D/g, "").length;
+  return {
+    receivedType: typeof value,
+    receivedLength: isString ? value.length : null,
+    cleanedLength: candidate.length,
+    digitCount,
+    startsWithPlus: candidate.startsWith("+"),
+    allowedCharacterSet: /^[+]?[0-9\\s\\-().]{6,25}$/.test(candidate),
+    repeatedPunctuation: /[\\-.()]{3,}/.test(candidate),
+    digitCountValid: digitCount >= 6 && digitCount <= 15
+  };
+}
 /**
  * Parse allowed Turnstile hostnames from env config or defaults.
  */
@@ -1037,6 +1069,12 @@ export default {
     // ==============================================================
     const rawName = rawBody.name;
     const rawPhone = rawBody.phone;
+    console.info("Enquiry phone pipeline diagnostic", {
+      event: "enquiry_phone_diagnostic",
+      stage: "public_worker_request_body",
+      rayId,
+      phone: summarizePhoneForDiagnostics(rawPhone)
+    });
     const rawEmail = rawBody.email;
     const rawHajjYear = rawBody.hajjYear;
     const rawPackage = rawBody.packageInterest;
@@ -1195,6 +1233,13 @@ export default {
         spamScore: spamAssessment.score,
         spamReasons: spamAssessment.reasons
       };
+
+      console.info("Enquiry phone pipeline diagnostic", {
+        event: "enquiry_phone_diagnostic",
+        stage: "admin_worker_rpc_payload",
+        rayId,
+        phone: summarizePhoneForDiagnostics(enquiryPayload.phone)
+      });
 
       const persistenceResult = await env.ADMIN_ENQUIRY_SERVICE.createEnquiry(enquiryPayload);
       if (!persistenceResult || persistenceResult.accepted !== true ||
