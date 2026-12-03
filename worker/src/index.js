@@ -334,19 +334,6 @@ export function isValidPhone(phone) {
   const digits = trimmed.replace(/\D/g, "");
   return digits.length >= 6 && digits.length <= 15;
 }
-export function isValidPhone(phone) {
-  if (typeof phone !== "string") return false;
-  const trimmed = phone.trim();
-  if (trimmed.length < 6 || trimmed.length > 25) return false;
-
-  const phoneRegex = /^[+]?[0-9\s\-().]{6,25}$/;
-  if (!phoneRegex.test(trimmed)) return false;
-
-  if (/[\-.()]{3,}/.test(trimmed)) return false;
-
-  const digits = trimmed.replace(/\D/g, "");
-  return digits.length >= 6 && digits.length <= 15;
-}
 
 /**
  * Return non-identifying phone metadata for enquiry pipeline diagnostics.
