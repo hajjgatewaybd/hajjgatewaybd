@@ -342,19 +342,18 @@ export function isValidPhone(phone) {
 export function summarizePhoneForDiagnostics(value) {
   const isString = typeof value === "string";
   const candidate = isString ? value.trim() : "";
-  const digitCount = candidate.replace(/\\D/g, "").length;
+  const digitCount = candidate.replace(/\D/g, "").length;
   return {
     receivedType: typeof value,
     receivedLength: isString ? value.length : null,
     cleanedLength: candidate.length,
     digitCount,
     startsWithPlus: candidate.startsWith("+"),
-    allowedCharacterSet: /^[+]?[0-9\\s\\-().]{6,25}$/.test(candidate),
-    repeatedPunctuation: /[\\-.()]{3,}/.test(candidate),
+    allowedCharacterSet: /^[+]?[0-9\s\-().]{6,25}$/.test(candidate),
+    repeatedPunctuation: /[\-.()]{3,}/.test(candidate),
     digitCountValid: digitCount >= 6 && digitCount <= 15
   };
-}
-/**
+}/**
  * Parse allowed Turnstile hostnames from env config or defaults.
  */
 function getAllowedTurnstileHostnames(env, environment) {
